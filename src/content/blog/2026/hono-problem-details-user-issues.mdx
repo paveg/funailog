@@ -1,6 +1,6 @@
 ---
 title: hono-problem-details：RFC 9457でHonoのエラーレスポンスを統一するライブラリの設計と、利用者のIssueで変わったところ
-description: HonoのエラーレスポンスをRFC 9457（Problem Details）に揃えるミドルウェア「hono-problem-details」を公開して9か月。維持している設計の軸と、利用者のIssueとPRで変わったところ（サブパスの型解決、zodの二重読み込み、OpenTelemetry、Hono 5のonError）を、判断の理由とあわせて振り返ります。
+description: HonoのエラーレスポンスをRFC 9457（Problem Details）に揃えるミドルウェア「hono-problem-details」を公開して9か月。維持している設計の軸と、利用者のIssueとPRで変わったところ（サブパスの型解決、zodの二重読み込みの報告、OpenTelemetry、Hono 5のonError）を、判断の理由とあわせて振り返ります。
 published: 2026-12-11
 tags: ['Hono', 'RFC 9457', 'API設計', 'TypeScript', 'エラーハンドリング', 'OSS']
 isPublished: false
@@ -33,13 +33,10 @@ https://github.com/paveg/hono-problem-details
 ## TL;DR
 
 - `app.onError(problemDetailsHandler())` の1行で、ハンドラーやミドルウェアが投げたエラーはすべて `application/problem+json` になる（未定義のルートの404は `notFound` が返すので対象外）。この入口はv0.1.0から変えていない
-- 利用者の報告で変わったのは、どれも「自分の手元の環境では起きない」問題だった
-  - `moduleResolution: "node"` でサブパスの型が見つからない（[#67](https://github.com/paveg/hono-problem-details/issues/67)）
-  - Hono 5（5.0.0-rc.1）で `onError` の呼ばれ方が変わり、型は通るのに全エラーが `text/plain` になる（[#226](https://github.com/paveg/hono-problem-details/issues/226)）
-- 「zod が2つ入ると読み込んだ瞬間に落ちる」という報告（[#133](https://github.com/paveg/hono-problem-details/issues/133)）に対して、手元で再現しないまま破壊的変更を出した。この記事のために試し直すと、[#133](https://github.com/paveg/hono-problem-details/issues/133)と同じ例外がライブラリから出る構成は再現できなかった
+- 利用者の報告で直した不具合は2つで、どちらもこのリポジトリの開発環境では起きないものだった。[#67](https://github.com/paveg/hono-problem-details/issues/67)は `moduleResolution: "node"` でサブパスの型が見つからない不具合、[#226](https://github.com/paveg/hono-problem-details/issues/226)は Hono 5で全エラーが `text/plain` になる不具合。どちらも、同じ種類の問題を見つけるテストを CI に足した（#67の分が効くようになったのは8月から）
+- 「zod が2つ入ると読み込んだ瞬間に落ちる」という報告（[#133](https://github.com/paveg/hono-problem-details/issues/133)）には、手元で再現しないまま破壊的変更で応えた。この記事のために試し直すと、試した構成ではライブラリから同じ例外は出なかった
 - 外部の方からの PR で、レスポンスに OpenTelemetry の `traceId` が入るようになった（[#139](https://github.com/paveg/hono-problem-details/pull/139)）
-- 報告ごとに、同じ種類の問題を見つけるテストを CI に足した。ただし、[#67](https://github.com/paveg/hono-problem-details/issues/67)と同じ種類の取りこぼしを CI が拾えるようになったのは8月から
-- それでも、同じクラスが2つある不具合を、ライブラリ自身のビルドで作っていた（[#235](https://github.com/paveg/hono-problem-details/issues/235)）
+- 同じクラスが2つある不具合を、ライブラリ自身のビルドで作っていた（[#235](https://github.com/paveg/hono-problem-details/issues/235)）
 
 ---
 
@@ -99,7 +96,9 @@ Zod・Valibot・Standard Schema 向けのバリデーター hook、`@hono/zod-op
 
 ### 3. エラーハンドラーの中では例外を外に出さない
 
-`localize` や `mapError` は利用者が書くコールバックなので、例外を投げることがあります。この例外を `onError` の外に出すと、Hono 4では、その例外が `app.request()` の呼び出し元まで抜けます（ミドルウェアがあると、`onError` も呼び直されます）。Hono 5では `500 text/plain` が返ります。どちらも、Problem Details ではないレスポンスになります。そこで、コールバックが投げた例外は握りつぶして、変換前の内容で応答します（[ADR-0003](https://github.com/paveg/hono-problem-details/blob/main/docs/adr/0003-swallow-exceptions-from-localize-callback.md)、[ADR-0005](https://github.com/paveg/hono-problem-details/blob/main/docs/adr/0005-swallow-exceptions-from-map-error-callback.md)）。翻訳が壊れても、404は404のまま返ります。その代わり、コールバック自体の不具合はどこにも記録されません。気づきたい場合は、コールバックの中で例外をキャッチしてログに出してください（ADR にもそう書いています）。
+`localize` や `mapError` は利用者が書くコールバックなので、例外を投げることがあります。この例外を `onError` の外に出すと、Hono 4では、その例外が `app.request()` の呼び出し元まで抜けます（ミドルウェアがあると、`onError` も呼び直されます）。Hono 5では `500 text/plain` が返ります。どちらも、Problem Details ではないレスポンスになります。
+
+そこで、コールバックが投げた例外は握りつぶして、変換前の内容で応答します（[ADR-0003](https://github.com/paveg/hono-problem-details/blob/main/docs/adr/0003-swallow-exceptions-from-localize-callback.md)、[ADR-0005](https://github.com/paveg/hono-problem-details/blob/main/docs/adr/0005-swallow-exceptions-from-map-error-callback.md)）。翻訳が壊れても、404は404のまま返ります。その代わり、コールバック自体の不具合はどこにも記録されません。気づきたい場合は、コールバックの中で例外をキャッチしてログに出してください（ADR にもそう書いています）。
 
 この方針も、最初から守れていたわけではありません。`localize` はv0.1.8（[#77](https://github.com/paveg/hono-problem-details/pull/77)）で、`mapError` はv0.12.0（[#213](https://github.com/paveg/hono-problem-details/pull/213)）で、例外が外に漏れる穴を塞いでいます。
 
@@ -120,7 +119,7 @@ Zod や Valibot、OpenTelemetry との連携はすべて optional な peer depen
 | 2026-05 | [#139](https://github.com/paveg/hono-problem-details/pull/139) OpenTelemetry 連携の PR                | `otelApi` オプションで `traceId` を入れる        | v0.8.0   |
 | 2026-11 | [#226](https://github.com/paveg/hono-problem-details/issues/226) Hono 5で動かない                     | `onError` の2つの呼ばれ方を両方受ける            | v0.12.1  |
 
-### #67：`moduleResolution: "node"` でサブパスが import できない
+### #67 `moduleResolution: "node"` でサブパスが import できない
 
 最初に届いた外部からの Issue（[#67](https://github.com/paveg/hono-problem-details/issues/67)）は、`hono-problem-details/standard-schema` を import すると型が見つからない、という報告でした。
 
@@ -152,13 +151,15 @@ Cannot find module 'hono-problem-details/standard-schema' or its corresponding t
 
 その後、公開する型を TypeScript 5.0〜7.0で確かめる CI を段階的に足しました。ただ、この CI は `dist` を相対パスで読んでいたので、`exports` と `typesVersions` を検査できていませんでした。気づいたのは[#67](https://github.com/paveg/hono-problem-details/issues/67)から5か月後です。8月の [#192](https://github.com/paveg/hono-problem-details/pull/192) で、テストの import をパッケージ名に切り替えました。あわせて、[are-the-types-wrong](https://github.com/arethetypeswrong/arethetypeswrong.github.io)（`attw --pack`）で、pack した状態のパッケージを検査し、型が解決できるかを確かめています。対象は `node10`・`node16`・`bundler` の3つです。[#67](https://github.com/paveg/hono-problem-details/issues/67)と同じ種類の取りこぼしは、ここで見つかるはずです。
 
-### #133：手元で再現しないまま、破壊的変更を出した
+### #133 手元で再現しないまま、破壊的変更を出した
 
 5月に届いた Issue（[#133](https://github.com/paveg/hono-problem-details/issues/133)）は、Cloudflare Workers の大きなバンドル（300以上のモジュール）を `wrangler deploy` すると、`hono-problem-details/openapi` を読み込んだ時点で次の例外が出る、というものでした。
 
 ```text
 TypeError: e.string(...).openapi is not a function
 ```
+
+#### 報告者の分析と、選んだ修正
 
 報告者の分析では、原因は `./openapi` がスキーマをモジュールのトップレベルで組み立てていたことでした。
 
@@ -194,6 +195,8 @@ const ProblemDetailsSchema = getProblemDetailsSchema();
 
 再発を防ぐテストとして、モジュールを import しただけでは `.openapi()` が呼ばれないことを、spy で確かめています。
 
+#### 試した構成では、報告と同じ例外は出なかった
+
 ここまで、僕は一度も手元で再現していません。そのうえ Issue には「esbuild は zod を1つにまとめるので、まず間違いなく読み込みの順番の問題で、v0.7.0で直る」と書き込んでいます（別の原因なら防げないので、まだ落ちるなら新しい Issue を、とも添えました）。この推測も、確かめないまま書いていました。
 
 この記事を書くために、報告者に近い構成を組んで試し直しました。すると、修正前のv0.6.1でも、ライブラリから[#133](https://github.com/paveg/hono-problem-details/issues/133)の例外は出ません。理由は、`z` をどこから取ってきているかにありました。`./openapi` は `z` を `@hono/zod-openapi` から import しています。そして `@hono/zod-openapi` は、自分で zod を拡張してから、その `z` をそのまま export しています。
@@ -223,9 +226,13 @@ export { /* ... */ z };
 - CommonJS と ESM の混在
 - 循環 import
 
-v0.6.1とv0.12.3はすべての構成で、v0.7.0は一部の構成で試し、どの版でもライブラリから `.openapi is not a function` は出ませんでした（`./openapi` が対応していない zod 3.25では、v0.6.1が読み込み時に別の例外で落ちました）（Node で動かした結果で、workerd では試していません）。同じエラーが出たのは、利用者のコード自身が `import { z } from 'zod'` で別の zod を読み込み、そこで `.openapi()` を呼んだときだけでした。報告者の Worker で実際に何が起きていたのかは、今も分かりません。
+v0.6.1とv0.12.3はすべての構成で、v0.7.0は一部の構成で試しました。どの版でも、ライブラリから `.openapi is not a function` は出ませんでした。`./openapi` が対応していない zod 3.25では、v0.6.1が読み込み時に別のエラーで落ちています。どれも Node で動かした結果で、workerd では試していません。同じエラーが出たのは、利用者のコード自身が `import { z } from 'zod'` で別の zod を読み込み、そこで `.openapi()` を呼んだときだけでした。報告者の Worker で実際に何が起きていたのかは、今も分かりません。
 
-ただ、例外は出ないものの、別の問題が見つかりました。pnpm の monorepo でパッケージごとに zod のバージョンが違うと、`@asteasolutions/zod-to-openapi` が2つ入ります（npm workspaces で試した構成では1つにまとまり、消えませんでした）。この構成では、共有パッケージ（`packages/shared`）側で作ったスキーマに `.openapi()` で付けた `title` や `description` が、アプリ（`packages/app`）側の `OpenAPIHono` が生成したドキュメントから、エラーも出さずに消えます。メタデータを保存する `Map` がコピーごとに別々にあり、書き込む側と読む側で別のコピーを見てしまうためです（`.describe()` で付けた説明は残ります）。
+#### 代わりに見つかった、メタデータが消える構成
+
+例外は出ないものの、別の問題が見つかりました。pnpm の monorepo でパッケージごとに zod のバージョンが違うと、`@asteasolutions/zod-to-openapi` が2つ入ります。npm workspaces で試した構成では1つにまとまり、メタデータは消えませんでした。
+
+pnpm の構成では、共有パッケージ（`packages/shared`）側で作ったスキーマに `.openapi()` で付けた `title` や `description` が、アプリ（`packages/app`）側の `OpenAPIHono` が生成したドキュメントから消えます。エラーは出ません。メタデータを保存する `Map` がコピーごとに別々にあり、書き込む側と読む側が別のコピーを見るためです。`.describe()` で付けた説明は残ります。
 
 <Image
   src={metadataSplitFigure}
@@ -237,7 +244,7 @@ v0.6.1とv0.12.3はすべての構成で、v0.7.0は一部の構成で試し、�
 
 v0.7.0の変更は害がないので、そのままにしています（戻すと、また破壊的変更を出すことになります）。ただ、これで[#133](https://github.com/paveg/hono-problem-details/issues/133)が直ったとは言えません。報告者からの返事も、まだありません。
 
-### #139：OpenTelemetry の `traceId` を入れたい
+### #139 OpenTelemetry の `traceId` を入れたい
 
 同じ5月に、外部の方から PR（[#139](https://github.com/paveg/hono-problem-details/pull/139)）が届きました。エラーレスポンスに OpenTelemetry の `traceId` を入れて、フロントエンドからサーバーのトレースを引けるようにする、という提案です。ASP.NET Core の `DefaultProblemDetailsFactory` が同じことをしている、という事例も添えられていました。
 
@@ -253,7 +260,7 @@ app.onError(problemDetailsHandler({ otelApi }));
 
 レビューでやり取りしたあとマージし、v0.8.0で出しました。直後に、型の互換性テストへ OpenTelemetry の連携を足す PR も同じ方から届いています（[#144](https://github.com/paveg/hono-problem-details/pull/144)）。
 
-### #226：Hono 5で、型は通るのに全エラーが `text/plain` になる
+### #226 Hono 5で、型は通るのに全エラーが `text/plain` になる
 
 11月には、Hono 5（`5.0.0-rc.1`）で使うと、どのエラーも `500 text/plain` になるという報告（[#226](https://github.com/paveg/hono-problem-details/issues/226)）が届きました。
 
@@ -293,7 +300,7 @@ tsup は既定で、ESM ではチャンクを共有しますが、CommonJS で�
   width={1200}
 />
 
-ちょうど[#133](https://github.com/paveg/hono-problem-details/issues/133)で疑った「同じはずのものが2つある」状態を、ライブラリ自身のビルドで本当に作ってしまっていました。テストは `src` を直接 import していたため、ビルド後の `dist` を動かして確かめていませんでした。
+[#133](https://github.com/paveg/hono-problem-details/issues/133)で疑った「同じはずのものが2つある」状態を、今度はライブラリ自身のビルドで実際に作っていました。テストは `src` を直接 import していたため、ビルド後の `dist` を動かして確かめていませんでした。
 
 `tsup.config.ts` に `splitting: true` を足して、CommonJS でもチャンクを共有するようにしました（v0.12.3）。あわせて、`pnpm build` のあとに `dist` を CommonJS と ESM の両方から読み込み、各 hook が422を返すことを確かめるテストを CI に入れています。
 
