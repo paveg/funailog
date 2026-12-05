@@ -43,6 +43,16 @@ The site is being rebuilt on the long-lived branch `renew`. Feature PRs target `
 edited posts still go to main. Merge main into `renew` regularly. Production switches with one
 `renew` to main merge.
 
+Cloudflare Workers Builds builds every branch with the build command set in the dashboard
+(not in this repo). Until the cutover it must work on main (pnpm) and `renew` (Bun):
+
+```sh
+if [ -f bun.lock ]; then bun install --frozen-lockfile && bun run build; else pnpm install --frozen-lockfile && pnpm run build; fi
+```
+
+TODO(cutover): after `renew` merges into main, change the dashboard build command to
+`bun install --frozen-lockfile && bun run build` and delete this note.
+
 Developer docs (CLAUDE.md files, ADRs, code comments, script docs) are written in English.
 The Japanese writing rules for posts (`.claude/rules/blog-writing-style.md`, the writing skill) stay Japanese.
 
