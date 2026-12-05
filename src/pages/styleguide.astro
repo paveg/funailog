@@ -384,7 +384,7 @@ import AffiliateCard from '@/components/AffiliateCard.astro';
       <section>
         <h2>Typography — Heading Scale</h2>
         <p class="type-meta">
-          font-family: LINE Seed JP (--font-heading) / clamp() responsive sizing
+          font-family: device fonts (--font-heading) / clamp() responsive sizing
           / text-wrap: balance
         </p>
         <div class="type-heading-scale">
@@ -443,7 +443,7 @@ import AffiliateCard from '@/components/AffiliateCard.astro';
       <section>
         <h2>Typography — Body Text</h2>
         <p class="type-meta">
-          font-family: LINE Seed JP (--font-body) / max-width: 38em /
+          font-family: device fonts (--font-body) / max-width: 38em /
           line-height: 1.8 / text-wrap: pretty
         </p>
         <div class="type-body-demo">
@@ -453,8 +453,8 @@ import AffiliateCard from '@/components/AffiliateCard.astro';
             文字に相当し、視線の往復距離を適切に保ちます。
           </p>
           <p>
-            LINE Seed JP は LINE
-            が開発したユニバーサルデザインフォントです。ゴシック体をベースにしながら、文字の隙間を広くとることで視認性を高めています。ガジェットレビューや技術記事の本文にも違和感なく馴染みます。
+            本文と見出しは端末のフォントで表示します。Web
+            フォントを読み込まないので、最初の表示が速くなります。
           </p>
           <p>
             This paragraph demonstrates mixed Japanese-English text rendering.

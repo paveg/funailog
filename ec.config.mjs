@@ -8,7 +8,7 @@ export default defineEcConfig({
   },
   emitExternalStylesheet: false,
   styleOverrides: {
-    codeFontFamily: "var(--font-code, 'JetBrains Mono Variable', monospace)",
+    codeFontFamily: 'var(--font-code, ui-monospace, monospace)',
     codeFontSize: '0.875rem',
     borderRadius: '0.5rem',
     frames: {
