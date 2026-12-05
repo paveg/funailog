@@ -15,7 +15,7 @@ const props = Astro.props;
 const t = useTranslations(defaultLang);
 const isInternal = props.href.startsWith('/');
 const isAnchor = props.href.startsWith('#');
-const linkClass = cn(linkStyles.base, linkStyles.inline);
+const linkClass = linkStyles.base;
 ---
 
 {
@@ -32,10 +32,13 @@ const linkClass = cn(linkStyles.base, linkStyles.inline);
       {...props}
       target="_blank"
       rel="noopener noreferrer"
-      class={linkClass}
-      aria-label={`${props.href} (${t('a11y.externalLink')})`}
+      class={cn(linkClass, 'external-link')}
     >
       <slot />
+      <span class="external-mark" aria-hidden="true">
+        ↗
+      </span>
+      <span class="sr-only">（{t('a11y.externalLink')}）</span>
     </a>
   )
 }

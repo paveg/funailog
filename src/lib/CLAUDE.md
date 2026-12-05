@@ -33,3 +33,17 @@ OG 画像は `public/.cache/embed/{sha256}.avif`（`api.ts` が sharp で AVIF q
 `rehype-budoux.ts` は見出し（h1-h6）だけに `<wbr>` を挿入し、`a` タグを除外する。
 本文の改行は CSS レイヤ（`text-wrap: pretty` ほか）が受け持つ。
 適用範囲を変える前に `docs/adr/0001-prose-typography-layered-design.md` の 4 レイヤ設計を読む。
+
+## Body parts (rehype-prose.ts)
+
+`rehype-prose.ts` turns plain Markdown into the article's body parts; prose.css styles them.
+
+- Tables: two columns stack as label/value on a phone (`table-stack`, `data-label` per cell);
+  three or more scroll sideways in a focusable, named region with a sticky first column
+  (`table-scroll`). Number-only cells get `num` (right-aligned).
+- `> [!NOTE]` / `> [!WARNING]` become 補足 / 注意 callouts. No other kinds.
+- A quote's last paragraph starting with an em dash (—) is its source line (`quote-source`).
+- Footnote references open the note in place (HTML popover); the list at the end stays.
+
+`prose-checks.ts` warns (not errors) on lists nested over two levels and table cells wider than
+42 units; `scripts/validate-content.ts` reports them.

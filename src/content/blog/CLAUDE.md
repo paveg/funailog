@@ -44,6 +44,13 @@ import AffiliateCard from '@/components/AffiliateCard.astro';
 太字マーカー `**` が本文にそのまま残る崩れは pre-commit の `scripts/validate-content.ts` が検出する。
 textlint（AI 文体検出）も MDX に対して走る。
 
+### Body parts
+
+- Callouts: `> [!NOTE]` (補足) and `> [!WARNING]` (注意) only, GitHub alert syntax.
+- Quote sources: end the quote with a paragraph `> — [source](url)`.
+- Tables: two columns stack on a phone; three or more scroll with a sticky first column.
+  Keep cells short (validate-content warns over 42 units) and lists at most two levels deep.
+
 ## 執筆の手順
 
 新しい記事は `writing-funailog-articles` スキル（`.claude/skills/`）の工程で書く。
