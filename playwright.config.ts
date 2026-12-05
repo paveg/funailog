@@ -6,7 +6,7 @@ export default defineConfig({
     baseURL: 'http://localhost:4321',
   },
   webServer: {
-    command: 'pnpm dev --host 127.0.0.1',
+    command: 'bun run dev --host 127.0.0.1',
     port: 4321,
     reuseExistingServer: !process.env.CI,
     timeout: 30000,

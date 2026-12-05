@@ -63,7 +63,7 @@ export function getBlogPostLastmod(
  *   占めていた。Google は大半のインデックスを見送るため、送り続けると
  *   クロールが記事から逸れる。noindex は付けないので、内部リンク経由の
  *   自然なインデックスは妨げない。
- * - `/styleguide/`: `pnpm build` が astro build の後に dist から削除するため、
+ * - `/styleguide/`: `bun run build` が astro build の後に dist から削除するため、
  *   sitemap に残すと存在しない URL を送ることになる。
  * - `/demos/`: ページ側で noindex を指定している。noindex と sitemap 送信が
  *   両立すると Search Console がエラーとして報告する。

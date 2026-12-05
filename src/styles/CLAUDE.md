@@ -10,7 +10,7 @@ Tailwind v4 の CSS-first 構成。
   `--accent` は shadcn 由来のグレー面トークン（hover 背景など）で、名前に反してブランド色ではない。
 - ブランド色を変えたら `src/components/ogImage.tsx` の `ACCENT` 定数も追随させる
   （OG 画像生成は CSS 変数を読めずハードコードしている）。
-- L 値のコメントは WCAG コントラスト比の担保値。色変更後は `pnpm test:a11y` で再確認する。
+- L 値のコメントは WCAG コントラスト比の担保値。色変更後は `bun run test:a11y` で再確認する。
 
 ## import 経路
 

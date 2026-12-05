@@ -1,13 +1,13 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env bun
 /**
- * SEO 契約の検査。
+ * SEO contract check.
  *
- *   tsx scripts/seo-contract.ts extract <dist> <out.json>
- *   tsx scripts/seo-contract.ts diff <base.json> <head.json>
+ *   bun scripts/seo-contract.ts extract <dist> <out.json>
+ *   bun scripts/seo-contract.ts diff <base.json> <head.json>
  *
- * extract はビルド結果から URL・canonical・OG・RSS・sitemap・_redirects を抜き出す。
- * diff は main と PR のスナップショットを比べ、外から参照される出力が壊れていれば失敗する。
- * 意図した変更は seo-contract.allow.json に書いて通す。
+ * extract reads URLs, canonical, OG, RSS, sitemap and _redirects from a build.
+ * diff compares the main and PR snapshots and fails when output other sites depend on breaks.
+ * List intended changes in seo-contract.allow.json.
  */
 import {
   appendFileSync,
