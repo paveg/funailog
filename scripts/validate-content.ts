@@ -28,6 +28,7 @@ import {
   type DisclosureLabel,
 } from '../src/lib/content-checks';
 import { findHeadingViolations } from '../src/lib/heading-rules';
+import { findProseWarnings } from '../src/lib/prose-checks';
 
 // ── Frontmatter schema ──────────────────────────────────────────────
 
@@ -239,6 +240,24 @@ const headingAllowList: Record<string, string[]> = JSON.parse(
   readFileSync('heading-rules.allow.json', 'utf-8'),
 );
 
+async function findProseShapeWarnings(mdxBody: string) {
+  const { unified } = await import('unified');
+  const remarkParse = (await import('remark-parse')).default;
+  const remarkMdx = (await import('remark-mdx')).default;
+  const remarkGfm = (await import('remark-gfm')).default;
+  try {
+    const tree = unified()
+      .use(remarkParse)
+      .use(remarkGfm)
+      .use(remarkMdx)
+      .parse(mdxBody);
+    return findProseWarnings(tree);
+  } catch {
+    // MDX parse errors are reported separately
+    return [];
+  }
+}
+
 async function findLinkUrls(mdxBody: string): Promise<string[]> {
   const { unified } = await import('unified');
   const remarkParse = (await import('remark-parse')).default;
@@ -363,6 +382,11 @@ async function validateFile(filePath: string): Promise<FileResult> {
         );
       }
     }
+  }
+
+  // 7. Prose shape (warnings): list depth and long table cells
+  for (const { line, message } of await findProseShapeWarnings(body)) {
+    result.warnings.push(`prose at line ~${line}: ${message}`);
   }
 
   // 4. Internal links

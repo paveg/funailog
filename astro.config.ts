@@ -15,7 +15,11 @@ import rehypeMermaid from 'rehype-mermaid';
 import rehypeSlug from 'rehype-slug';
 
 import rehypeBudoux from './src/lib/rehype-budoux';
-import rehypeTableWrapper from './src/lib/rehype-table-wrapper';
+import {
+  rehypeFootnotePopovers,
+  rehypeQuotes,
+  rehypeTables,
+} from './src/lib/rehype-prose';
 import rehypeUnwrapSvgP from './src/lib/rehype-unwrap-svg-p';
 import remarkLink from './src/lib/remark-link';
 import { remarkReadingTime } from './src/lib/remark-reading-time';
@@ -114,7 +118,9 @@ export default defineConfig({
           },
         ],
         rehypeUnwrapSvgP,
-        rehypeTableWrapper,
+        rehypeTables,
+        rehypeQuotes,
+        rehypeFootnotePopovers,
         // BudouX <wbr> for headings only: gives phrase-aware wrapping on all
         // browsers (incl. iOS WebKit, where word-break: auto-phrase is ignored).
         // Runs after autolink-headings; <a> is excluded so the # anchor stays atomic.

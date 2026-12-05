@@ -1,82 +1,38 @@
 ---
+import { defaultLang } from '@/i18n/ui';
+import { useTranslations } from '@/i18n/utils';
 import { fetchLinkCard } from '@/lib/api';
 
 export type Props = {
   href: string;
 };
 
-const props = Astro.props;
+// A one-line card for a bare URL: the page title and its host. No images, so
+// a card costs no extra request and never shifts the layout.
+const { href } = Astro.props;
+const t = useTranslations(defaultLang);
 
-const { title } = await fetchLinkCard(props.href);
-const isInternal = props.href.startsWith('/');
-const isAnchor = props.href.startsWith('#');
-const hostname = new URL(props.href).hostname;
-const faviconUrl = `https://www.google.com/s2/favicons?domain=${hostname}&sz=32`;
+const { title } = await fetchLinkCard(href);
+const isInternal = href.startsWith('/') || href.startsWith('#');
+const hostname = isInternal ? 'funailog.com' : new URL(href).hostname;
+const hasTitle = !!title && title !== 'Access Denied' && title.trim() !== '';
 ---
 
-{
-  title === 'Access Denied' ? (
-    <a
-      target="_blank"
-      rel="noopener noreferrer"
-      href={props.href}
-      class="text-link hover:text-link-hover inline-flex items-center gap-1 underline-offset-3 hover:underline"
-    >
-      <slot />
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="size-3 opacity-50"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M7 17L17 7" />
-        <path d="M7 7h10v10" />
-      </svg>
-    </a>
-  ) : (
-    <a
-      {...props}
-      target={isAnchor || isInternal ? '_self' : '_blank'}
-      rel={isAnchor || isInternal ? '' : 'noopener noreferrer'}
-      class="not-prose group my-3 block"
-    >
-      <span class="border-border bg-card hover:border-foreground/20 flex items-center gap-2.5 overflow-hidden rounded border px-3 py-2 leading-none transition-all duration-200 hover:shadow-sm">
-        <img
-          src={faviconUrl}
-          alt=""
-          width="16"
-          height="16"
-          class="m-0 size-4 shrink-0 rounded-sm opacity-50 grayscale transition-all duration-200 group-hover:opacity-100 group-hover:grayscale-0"
-          loading="lazy"
-        />
-        <span class="flex min-w-0 flex-1 items-baseline gap-2">
-          <span class="text-foreground group-hover:text-link truncate text-xs font-medium transition-colors duration-150">
-            {title}
-          </span>
-          <span class="font-code text-2xs text-muted-foreground shrink-0">
-            {hostname}
-          </span>
+<a
+  href={href}
+  class="link-card"
+  {...isInternal ? {} : { target: '_blank', rel: 'noopener noreferrer' }}
+>
+  <span class="link-card-title">{hasTitle ? title : <slot />}</span>
+  <span class="link-card-host">{hostname}</span>
+  {
+    !isInternal && (
+      <>
+        <span class="external-mark" aria-hidden="true">
+          ↗
         </span>
-        {!isInternal && !isAnchor && (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="text-muted-foreground/30 group-hover:text-muted-foreground/70 size-3 shrink-0 transition-all duration-150 group-hover:translate-x-0.5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M7 17L17 7" />
-            <path d="M7 7h10v10" />
-          </svg>
-        )}
-      </span>
-    </a>
-  )
-}
+        <span class="sr-only">（{t('a11y.externalLink')}）</span>
+      </>
+    )
+  }
+</a>
