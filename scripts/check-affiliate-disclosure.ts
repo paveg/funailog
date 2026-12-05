@@ -1,4 +1,4 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env bun
 /**
  * アフィリエイト表記の棚卸しチェック。
  *
@@ -6,7 +6,7 @@
  * なければ失敗させる。ステマ規制対応を CI で担保するためのもの。
  *
  * Usage:
- *   pnpm exec tsx scripts/check-affiliate-disclosure.ts
+ *   bun scripts/check-affiliate-disclosure.ts
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';

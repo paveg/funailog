@@ -4,8 +4,9 @@ import { visit } from 'unist-util-visit';
 
 import type { Element, Root } from 'hast';
 
-// SEO 契約: 外から参照される出力（URL、canonical、OG、フィード、sitemap、リダイレクト）を
-// ビルド結果から抜き出し、変更前後で比べる。作り直しで検索流入や SNS のプレビューを壊さないための検査。
+// SEO contract: read the output other sites depend on (URLs, canonical, OG, feed, sitemap,
+// redirects) from a build and compare before and after, so the rewrite cannot break search traffic
+// or social previews.
 
 export type PageFacts = {
   canonical?: string;
@@ -29,7 +30,7 @@ export type Snapshot = {
   files: string[];
 };
 
-// 意図した変更だけを通すための許可リスト（seo-contract.allow.json）。
+// Intended changes that may pass (seo-contract.allow.json).
 export type Allowance = {
   removed?: string[];
   changed?: Record<string, Array<keyof PageFacts>>;
@@ -90,7 +91,7 @@ export const extractPage = (html: string): PageFacts => {
   return facts;
 };
 
-// dist/blog/2026/x/index.html → /blog/2026/x/、dist/404.html → /404.html
+// dist/blog/2026/x/index.html -> /blog/2026/x/, dist/404.html -> /404.html
 export const pagePath = (relativeFile: string): string => {
   const file = relativeFile.split('\\').join('/');
   if (file === 'index.html') return '/';
@@ -120,7 +121,7 @@ export const parseRedirects = (text: string): Record<string, Redirect> => {
 const isPermanent = (r: Redirect): boolean =>
   r.status === 301 || r.status === 308;
 
-// 消えたページの行き先が恒久リダイレクトで用意されているか。`/a/*` の splat も見る。
+// The permanent redirect that covers a removed page, including `/a/*` splats.
 export const redirectFor = (
   path: string,
   redirects: Record<string, Redirect>,
@@ -134,14 +135,14 @@ export const redirectFor = (
   return undefined;
 };
 
-// 変わると外部の参照が壊れる項目。許可リストに無ければエラー。
+// Fields whose change breaks outside references: an error unless allowed.
 const STRICT: Array<keyof PageFacts> = [
   'canonical',
   'ogImage',
   'ogUrl',
   'robots',
 ];
-// 記事の編集で普通に変わる項目。差分は警告として見せるだけ。
+// Fields that normal post edits change: shown as warnings only.
 const SOFT: Array<keyof PageFacts> = ['title', 'description', 'twitterCard'];
 
 const same = (a: unknown, b: unknown): boolean =>

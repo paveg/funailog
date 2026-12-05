@@ -1,7 +1,7 @@
 # src/lib/
 
 remark/rehype プラグイン群とビルド時ヘルパー。
-ユニットテストは同ディレクトリに `*.test.ts` で colocate する（vitest, `pnpm test`）。
+ユニットテストは同ディレクトリに `*.test.ts` で colocate する（vitest, `bun run test`）。
 
 ## リンクカードの経路
 

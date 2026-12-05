@@ -1,4 +1,4 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env bun
 /**
  * Blog content validator — catches issues that only surface at build/render time.
  *
@@ -10,8 +10,8 @@
  * 5. Disclosure (real name, MAC address, global IPv6 address, email address)
  *
  * Usage:
- *   pnpm validate:content                    # All blog MDX files
- *   pnpm validate:content src/content/blog/2026/my-post.mdx  # Specific files
+ *   bun run lint:content                    # All blog MDX files
+ *   bun run lint:content src/content/blog/2026/my-post.mdx  # Specific files
  */
 
 import { readFileSync, existsSync } from 'node:fs';

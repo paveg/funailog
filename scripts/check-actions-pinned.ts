@@ -1,8 +1,8 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env bun
 /**
- * GitHub Actions の `uses:` がすべてコミット SHA に固定されているかを検査する。
- * タグ（@v4 など）は書き換えられるので使わない。SHA の後ろに `# vX.Y.Z` でバージョンを残す。
- * 更新は Renovate（helpers:pinGitHubActionDigests）が SHA ごと行う。
+ * Checks that every GitHub Actions `uses:` is pinned to a commit SHA.
+ * Tags (@v4 and so on) can be moved, so they are not allowed. Keep the version as `# vX.Y.Z` after the SHA.
+ * Renovate (helpers:pinGitHubActionDigests) updates the SHAs.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

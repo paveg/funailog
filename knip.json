@@ -15,6 +15,7 @@
     "tailwindcss-animate",
     "@eslint/eslintrc",
     "@fontsource-variable/jetbrains-mono",
-    "@fontsource/line-seed-jp"
+    "@fontsource/line-seed-jp",
+    "esbuild"
   ]
 }

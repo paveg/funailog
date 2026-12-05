@@ -1,8 +1,8 @@
 name: SEO contract
 
-# 本番（main）と PR をそれぞれビルドし、外から参照される出力（URL、canonical、OG、RSS、
-# sitemap、_redirects）が壊れていないかを比べる。意図した変更は seo-contract.allow.json に書く。
-# renew（作り直し用の長期ブランチ）への PR も、比較相手は常に main。
+# Builds production (main) and the PR, then checks that output other sites depend on
+# (URLs, canonical, OG, RSS, sitemap, _redirects) did not break. List intended changes in
+# seo-contract.allow.json. PRs into renew (the long-lived rewrite branch) also compare against main.
 
 on:
   pull_request:
@@ -37,43 +37,48 @@ jobs:
           ref: main
           path: base
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          package_json_file: head/package.json
+          bun-version-file: head/package.json
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: head/.node-version
-          cache: 'pnpm'
-          cache-dependency-path: |
-            head/pnpm-lock.yaml
-            base/pnpm-lock.yaml
 
+      # main builds with pnpm until the Bun switch reaches it, then with Bun.
       - name: Build main
         working-directory: base
         run: |
-          pnpm install --frozen-lockfile
-          start=$(date +%s)
-          pnpm run build
+          if [ -f pnpm-lock.yaml ]; then
+            corepack enable
+            pnpm install --frozen-lockfile
+            start=$(date +%s); pnpm run build
+          else
+            bun install --frozen-lockfile
+            start=$(date +%s); bun run build
+          fi
           echo "BASE_BUILD_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
 
       - name: Build PR
         working-directory: head
         run: |
-          pnpm install --frozen-lockfile
+          bun install --frozen-lockfile
           start=$(date +%s)
-          pnpm run build
+          bun run build
           echo "HEAD_BUILD_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
 
+      # The rewrite is unfinished on renew, so PRs into renew only report the diff.
+      # The final renew -> main PR must pass.
       - name: Compare
         working-directory: head
+        continue-on-error: ${{ github.base_ref == 'renew' }}
         run: |
-          pnpm exec tsx scripts/seo-contract.ts extract ../base/dist ../base.json
-          pnpm exec tsx scripts/seo-contract.ts extract dist ../head.json
+          bun scripts/seo-contract.ts extract ../base/dist ../base.json
+          bun scripts/seo-contract.ts extract dist ../head.json
           echo "Build time: base ${BASE_BUILD_SECONDS}s, PR ${HEAD_BUILD_SECONDS}s" | tee -a "$GITHUB_STEP_SUMMARY"
-          pnpm exec tsx scripts/seo-contract.ts diff ../base.json ../head.json
+          bun scripts/seo-contract.ts diff ../base.json ../head.json
 
       - name: Upload snapshots
         if: always()
