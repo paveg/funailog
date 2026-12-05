@@ -56,7 +56,7 @@ export const columnCount = (table: Element): number =>
 /**
  * Two-column tables stack as label/value pairs on a phone (`table-stack`).
  * Wider tables scroll sideways in a focusable region with a sticky first
- * column (`table-scroll`). Number cells get `num`.
+ * column (`table-scroll`). All-number columns get `num`.
  */
 export const rehypeTables: Plugin<[], Root> = () => (tree) => {
   visit(tree, 'element', (node, index, parent) => {
@@ -68,15 +68,34 @@ export const rehypeTables: Plugin<[], Root> = () => (tree) => {
       : [];
     const labels = headerCells.map((cell) => toString(cell).trim());
 
-    for (const row of allRows) {
-      elementChildren(row)
-        .filter((cell) => cell.tagName === 'td')
-        .forEach((cell, column) => {
-          if (isNumberCell(toString(cell))) addClass(cell, 'num');
-          const label = labels[column];
-          if (label) cell.properties.dataLabel = label;
-        });
+    const bodyCells = allRows.map((row) =>
+      elementChildren(row).filter((cell) => cell.tagName === 'td'),
+    );
+    for (const cells of bodyCells) {
+      cells.forEach((cell, column) => {
+        const label = labels[column];
+        if (label) cell.properties.dataLabel = label;
+      });
     }
+
+    // A column right-aligns only when every body cell in it is a number, so
+    // a column never mixes alignments. This overrides the Markdown alignment
+    // (`:--`), which authors often set by habit.
+    labels.forEach((_, column) => {
+      const cells = bodyCells.flatMap((row) => row[column] ?? []);
+      if (
+        cells.length === 0 ||
+        !cells.every((cell) => isNumberCell(toString(cell)))
+      ) {
+        return;
+      }
+      for (const cell of [headerCells[column], ...cells]) {
+        if (!cell) continue;
+        addClass(cell, 'num');
+        delete cell.properties.style;
+        delete cell.properties.align;
+      }
+    });
 
     const stacked = columnCount(node) <= 2;
     const wrapper: Element = {

@@ -30,7 +30,18 @@ describe('tables', () => {
     const html = render('| 項目 | 値 |\n| --- | --- |\n| 重さ | 1.2kg |');
     expect(html).toContain('<div class="table-wrapper table-stack">');
     expect(html).toContain('<td data-label="項目">重さ</td>');
-    expect(html).toContain('<td class="num" data-label="値">1.2kg</td>');
+    expect(html).toContain('<td data-label="値" class="num">1.2kg</td>');
+  });
+
+  it('P4: a column right-aligns only when every body cell is a number', () => {
+    const html = render(
+      '| 名前 | 月額 | 備考 |\n| :-- | :-- | :-- |\n| A | 5,700円 | 約 1 年 |\n| B | -783円 | 42 |',
+    );
+    expect(html).toContain('<th class="num">月額</th>');
+    expect(html).toContain('<td data-label="月額" class="num">5,700円</td>');
+    // 備考 mixes text and numbers, so it keeps the author's alignment.
+    expect(html).toContain('<th align="left">備考</th>');
+    expect(html).not.toContain('data-label="備考" class="num"');
   });
 
   it('P2: a wider table scrolls in a named, focusable region', () => {

@@ -301,11 +301,15 @@
         font-size: var(--text-caption);
         text-decoration: underline;
         cursor: pointer;
-        vertical-align: super;
         line-height: 1;
       }
 
+      /* Opens as a sheet near the bottom, where the thumb is. Margins are set
+         here because Tailwind's preflight resets the UA's popover centring. */
       & .footnote-popover {
+        inset: auto 0 var(--space-6) 0;
+        margin-inline: auto;
+        width: max-content;
         max-width: min(32em, calc(100vw - 2 * var(--gutter)));
         padding: var(--space-4);
         border: 1px solid var(--input);
@@ -365,7 +369,7 @@
         border-bottom-color: var(--input);
       }
 
-      & td.num {
+      & .num {
         text-align: end;
         font-variant-numeric: tabular-nums;
       }
