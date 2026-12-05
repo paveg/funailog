@@ -1,0 +1,86 @@
+name: SEO contract
+
+# 本番（main）と PR をそれぞれビルドし、外から参照される出力（URL、canonical、OG、RSS、
+# sitemap、_redirects）が壊れていないかを比べる。意図した変更は seo-contract.allow.json に書く。
+# renew（作り直し用の長期ブランチ）への PR も、比較相手は常に main。
+
+on:
+  pull_request:
+    branches: [main, renew]
+    paths-ignore:
+      - '*.md'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.claude/**'
+      - 'docs/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: SEO contract
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: base
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: head/package.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: head/.node-version
+          cache: 'pnpm'
+          cache-dependency-path: |
+            head/pnpm-lock.yaml
+            base/pnpm-lock.yaml
+
+      - name: Build main
+        working-directory: base
+        run: |
+          pnpm install --frozen-lockfile
+          start=$(date +%s)
+          pnpm run build
+          echo "BASE_BUILD_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+
+      - name: Build PR
+        working-directory: head
+        run: |
+          pnpm install --frozen-lockfile
+          start=$(date +%s)
+          pnpm run build
+          echo "HEAD_BUILD_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+
+      - name: Compare
+        working-directory: head
+        run: |
+          pnpm exec tsx scripts/seo-contract.ts extract ../base/dist ../base.json
+          pnpm exec tsx scripts/seo-contract.ts extract dist ../head.json
+          echo "Build time: base ${BASE_BUILD_SECONDS}s, PR ${HEAD_BUILD_SECONDS}s" | tee -a "$GITHUB_STEP_SUMMARY"
+          pnpm exec tsx scripts/seo-contract.ts diff ../base.json ../head.json
+
+      - name: Upload snapshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: seo-snapshots
+          path: |
+            base.json
+            head.json
+          retention-days: 14
