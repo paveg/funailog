@@ -8,6 +8,8 @@
  * 3. Broken emphasis (** rendered as literal text instead of bold)
  * 4. Internal links (broken paths, missing posts, links from published posts to drafts)
  * 5. Disclosure (real name, MAC address, global IPv6 address, email address)
+ * 6. Title and heading lengths (src/lib/heading-rules.ts); existing posts are listed in
+ *    heading-rules.allow.json until they are rewritten
  *
  * Usage:
  *   bun run lint:content                    # All blog MDX files
@@ -25,6 +27,7 @@ import {
   findDisclosures,
   type DisclosureLabel,
 } from '../src/lib/content-checks';
+import { findHeadingViolations } from '../src/lib/heading-rules';
 
 // ── Frontmatter schema ──────────────────────────────────────────────
 
@@ -53,6 +56,10 @@ function validateFrontmatter(
     if (typeof data[field] !== 'string' || data[field] === '') {
       errors.push({ field, message: `required (string)` });
     }
+  }
+
+  if (data.heading !== undefined && typeof data.heading !== 'string') {
+    errors.push({ field: 'heading', message: 'must be a string' });
   }
 
   // published: required date
@@ -227,6 +234,11 @@ function loadPostIds() {
 
 const postIds = loadPostIds();
 
+/** Post id (`{year}/{slug}`) → violation keys accepted for that post. */
+const headingAllowList: Record<string, string[]> = JSON.parse(
+  readFileSync('heading-rules.allow.json', 'utf-8'),
+);
+
 async function findLinkUrls(mdxBody: string): Promise<string[]> {
   const { unified } = await import('unified');
   const remarkParse = (await import('remark-parse')).default;
@@ -326,6 +338,31 @@ async function validateFile(filePath: string): Promise<FileResult> {
     result.errors.push(
       `broken emphasis at line ~${issue.line}: literal "**" found in text → "${issue.excerpt}"`,
     );
+  }
+
+  // 6. Title and heading lengths
+  if (data && typeof data.title === 'string') {
+    const postId = rel
+      .replace(/^src\/content\/blog\//, '')
+      .replace(/\.mdx$/, '');
+    const allowed = new Set(headingAllowList[postId] ?? []);
+    const found = findHeadingViolations({
+      title: data.title,
+      heading: typeof data.heading === 'string' ? data.heading : undefined,
+      body,
+    });
+    for (const v of found) {
+      if (!allowed.has(v.key))
+        result.errors.push(`heading rules: ${v.message}`);
+    }
+    const foundKeys = new Set(found.map((v) => v.key));
+    for (const key of allowed) {
+      if (!foundKeys.has(key)) {
+        result.warnings.push(
+          `heading-rules.allow.json: "${key}" no longer applies; remove it`,
+        );
+      }
+    }
   }
 
   // 4. Internal links
