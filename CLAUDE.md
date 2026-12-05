@@ -38,5 +38,13 @@ Cloudflare Pages ではなく、SSR でもない。
 ディレクトリ別の規約は各階層の CLAUDE.md にある:
 `src/content/blog/`, `src/lib/`, `src/pages/`, `src/styles/`。
 
+## SEO 契約
+
+PR ごとに `.github/workflows/seo-contract.yml` が main と PR を両方ビルドし、
+`scripts/seo-contract.ts` で URL・canonical・og:image・og:url・robots・RSS の guid・sitemap・`_redirects`・dist のファイル一覧を比べる。
+消えたページは同じパス（または splat）の 301 があれば通る。title・description・見出しアンカーの変化は警告だけ。
+意図した変更（ページ削除、canonical や OG の変更、リダイレクトの変更）は `seo-contract.allow.json` に書いて通す。
+判定ロジックは `src/lib/seo-contract.ts`。
+
 パスエイリアス `@/` は `src/` を指す。
 import 順は ESLint が強制する（`pnpm fix` で自動整列）。
