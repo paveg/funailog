@@ -15,6 +15,18 @@ URL は `/blog/{year}/{slug}` で、年がそのまま URL に含まれる（pos
 - category を新設する場合は 3 箇所を同時に更新する:
   schema の enum、`src/config/site.ts` の CATEGORIES、`scripts/validate-content.ts` の VALID_CATEGORIES。
 
+## Title and heading lengths
+
+Headings must not wrap on a 390px phone. `bun run lint:content` checks the limits in
+`src/lib/heading-rules.ts` (full-width character = 1, other characters = 0.55):
+
+- `title` (the `<title>` and og:title): up to 32. Put the search terms first; details go in `description`.
+- `heading` (the on-page H1 and post lists): required, up to 15, one line. Keep the key term of `title`.
+- H2: up to 16. H3: up to 18.
+
+Existing posts that break a rule are listed in `heading-rules.allow.json`. Fix a post, then delete its
+entry; the check warns about entries that no longer apply. Never add entries for new posts.
+
 ## MDX 本文
 
 コンポーネントは MDX 冒頭で明示的に import する。自動 import は無い。

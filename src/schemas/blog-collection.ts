@@ -5,7 +5,10 @@ import { defineCollection } from 'astro:content';
 export const blogCollection = defineCollection({
   loader: glob({ base: './src/content/blog', pattern: '**/*.mdx' }),
   schema: z.object({
+    /** <title> and og:title: up to 32 full-width units (src/lib/heading-rules.ts). */
     title: z.string(),
+    /** On-page H1 and post lists: one line, up to 15 full-width units. */
+    heading: z.string().optional(),
     description: z.string(),
     heroImage: z.string().optional(),
     published: z.date(),
