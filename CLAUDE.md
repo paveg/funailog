@@ -38,6 +38,11 @@ Cloudflare Pages ではなく、SSR でもない。
 ディレクトリ別の規約は各階層の CLAUDE.md にある:
 `src/content/blog/`, `src/lib/`, `src/pages/`, `src/styles/`。
 
+## GitHub Actions
+
+`uses:` はすべてコミット SHA に固定し、後ろに `# vX.Y.Z` を書く。タグ指定は `pnpm lint`（`lint:actions`）で落ちる。
+新しく足すアクションも最新リリースの SHA を使う。更新は Renovate が SHA ごと行う。
+
 ## SEO 契約
 
 PR ごとに `.github/workflows/seo-contract.yml` が main と PR を両方ビルドし（`renew` ブランチへの PR も比較相手は main）、
