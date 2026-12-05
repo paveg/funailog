@@ -40,11 +40,14 @@ Cloudflare Pages ではなく、SSR でもない。
 
 ## SEO 契約
 
-PR ごとに `.github/workflows/seo-contract.yml` が main と PR を両方ビルドし、
+PR ごとに `.github/workflows/seo-contract.yml` が main と PR を両方ビルドし（`renew` ブランチへの PR も比較相手は main）、
 `scripts/seo-contract.ts` で URL・canonical・og:image・og:url・robots・RSS の guid・sitemap・`_redirects`・dist のファイル一覧を比べる。
 消えたページは同じパス（または splat）の 301 があれば通る。title・description・見出しアンカーの変化は警告だけ。
 意図した変更（ページ削除、canonical や OG の変更、リダイレクトの変更）は `seo-contract.allow.json` に書いて通す。
 判定ロジックは `src/lib/seo-contract.ts`。
+
+サイトの作り直しは長期ブランチ `renew` で進める。機能ごとの PR は `renew` に向け、記事の追加や修正は今まで通り main に出す。
+`renew` には main を定期的にマージし、本番の切り替えは `renew` から main への 1 回のマージで行う。
 
 パスエイリアス `@/` は `src/` を指す。
 import 順は ESLint が強制する（`pnpm fix` で自動整列）。

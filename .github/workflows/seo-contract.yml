@@ -1,11 +1,12 @@
 name: SEO contract
 
-# main と PR をそれぞれビルドし、外から参照される出力（URL、canonical、OG、RSS、
+# 本番（main）と PR をそれぞれビルドし、外から参照される出力（URL、canonical、OG、RSS、
 # sitemap、_redirects）が壊れていないかを比べる。意図した変更は seo-contract.allow.json に書く。
+# renew（作り直し用の長期ブランチ）への PR も、比較相手は常に main。
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, renew]
     paths-ignore:
       - '*.md'
       - 'LICENSE'
@@ -30,10 +31,10 @@ jobs:
         with:
           path: head
 
-      - name: Checkout base
+      - name: Checkout main
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: main
           path: base
 
       - name: Setup pnpm
@@ -50,7 +51,7 @@ jobs:
             head/pnpm-lock.yaml
             base/pnpm-lock.yaml
 
-      - name: Build base
+      - name: Build main
         working-directory: base
         run: |
           pnpm install --frozen-lockfile
