@@ -56,6 +56,15 @@ TODO(cutover): after `renew` merges into main, change the dashboard build comman
 Developer docs (CLAUDE.md files, ADRs, code comments, script docs) are written in English.
 The Japanese writing rules for posts (`.claude/rules/blog-writing-style.md`, the writing skill) stay Japanese.
 
+## Shop prices
+
+AffiliateCard shows Rakuten prices fetched at build time (src/lib/shop-prices.ts) with the date they
+were fetched. Typed `price` props are never shown. The build reads `RAKUTEN_APPLICATION_ID` and
+`RAKUTEN_ACCESS_KEY` (Workers Builds variables; locally .env or `op run --env-file=op.env`); without
+them cards show no price, and a failed lookup only warns. `daily-rebuild.yml` calls the Workers Builds
+deploy hook (secret `CF_DEPLOY_HOOK_URL`) at 06:00 JST so prices are at most a day old. Scheduled
+workflows run from main only, so it starts at the cutover.
+
 ## GitHub Actions
 
 Pin every `uses:` to a commit SHA followed by `# vX.Y.Z`. A tag fails `bun run lint` (`lint:actions`).
