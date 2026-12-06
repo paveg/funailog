@@ -24,7 +24,7 @@ OG 画像は `public/.cache/embed/{sha256}.avif`（`api.ts` が sharp で AVIF q
 
 `posts.ts` の `isVisible` は dev サーバでは下書き（`isPublished: false`）も表示するヘルパーで、
 ブログページ・関連記事・posts.json・OG 生成が使う。
-一方 `rss.xml.ts` と `llms.txt.ts` は raw の `isPublished` でフィルタし、dev でもフィードに下書きを出さない。
+一方 `rss.xml.ts` と `llms.txt.ts` は `isLive`（`isPublished` かつ公開日を迎えた記事）でフィルタし、dev でもフィードに下書きや予約中の記事を出さない。
 これは意図された非対称なので `isVisible` に統一しない
 （公開フィードへの下書き漏れ防止。根拠はコミット a3c79d0 / PR #151 のメッセージ）。
 

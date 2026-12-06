@@ -2,13 +2,15 @@ import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { getEntry, getCollection } from 'astro:content';
 
+import { isLive } from '@/lib/posts';
+
 export async function GET(context: APIContext) {
   const meta = await getEntry('site', 'meta');
   if (!meta) {
     throw new Error('Site meta configuration not found');
   }
   const posts = (await getCollection('blog'))
-    .filter((post) => post.data.isPublished)
+    .filter((post) => isLive(post.data))
     .sort((a, b) => a.data.published.getTime() - b.data.published.getTime())
     .reverse();
 
