@@ -9,6 +9,8 @@ import {
   rakutenPrice,
   type YahooHit,
   type YahooItem,
+  cheapestYahooHit,
+  isJan,
   yahooItemFromHref,
   yahooPrice,
 } from './prices';
@@ -98,17 +100,15 @@ const lookupRakuten = async (
 };
 
 const searchYahoo = async (
-  sellerId: string,
-  query: string,
+  params: Record<string, string>,
   appid: string,
 ): Promise<YahooHit[]> => {
   const url = new URL(YAHOO_URL);
   url.search = new URLSearchParams({
     appid,
-    seller_id: sellerId,
-    query,
     condition: 'new',
     results: '50',
+    ...params,
   }).toString();
   const response = await yahooQueue(() => fetch(url));
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -124,7 +124,7 @@ const lookupYahoo = async (
   if (!appid) return undefined;
   try {
     const yen = yahooPrice(
-      await searchYahoo(item.sellerId, keyword, appid),
+      await searchYahoo({ seller_id: item.sellerId, query: keyword }, appid),
       item,
     );
     if (yen === undefined) {
@@ -184,4 +184,43 @@ export const yahooPriceForHref = (
   return cached(`yahoo/${item.sellerId}/${item.itemId}`, () =>
     lookupYahoo(item, keyword),
   );
+};
+
+export type ShopOffer = ShopPrice & { url: string };
+
+const lookupYahooJan = async (jan: string): Promise<ShopOffer | undefined> => {
+  const appid = process.env.YAHOO_CLIENT_ID;
+  if (!appid) return undefined;
+  try {
+    const hit = cheapestYahooHit(
+      await searchYahoo({ jan_code: jan, in_stock: 'true' }, appid),
+    );
+    if (!hit) {
+      console.warn(`[prices] yahoo JAN ${jan}: no new in-stock offer`);
+      return undefined;
+    }
+    return { yen: hit.price, at: new Date(), url: hit.url };
+  } catch (error) {
+    console.warn(`[prices] yahoo JAN ${jan}: ${String(error)}`);
+    return undefined;
+  }
+};
+
+const offers = new Map<string, Promise<ShopOffer | undefined>>();
+
+/**
+ * The cheapest new, in-stock Yahoo!ショッピング offer for a JAN code: its price
+ * and item URL (wrap it in a ValueCommerce link). An invalid JAN throws, so a
+ * typo fails the build instead of hiding the button.
+ */
+export const yahooOfferForJan = (
+  jan: string,
+): Promise<ShopOffer | undefined> => {
+  if (!isJan(jan)) throw new Error(`AffiliateCard: invalid JAN "${jan}"`);
+  let offer = offers.get(jan);
+  if (!offer) {
+    offer = lookupYahooJan(jan);
+    offers.set(jan, offer);
+  }
+  return offer;
 };

@@ -126,3 +126,41 @@ export const yahooPrice = (
   if (!hit || hit.inStock === false) return undefined;
   return Number.isInteger(hit.price) && hit.price > 0 ? hit.price : undefined;
 };
+
+/** The cheapest new, in-stock hit with a sane price (JAN searches match one product). */
+export const cheapestYahooHit = (
+  hits: readonly YahooHit[],
+): YahooHit | undefined =>
+  hits
+    .filter(
+      (hit) =>
+        hit.inStock !== false && Number.isInteger(hit.price) && hit.price > 0,
+    )
+    .reduce<
+      YahooHit | undefined
+    >((best, hit) => (best && best.price <= hit.price ? best : hit), undefined);
+
+/** A ValueCommerce MyLink URL to `target`. */
+export const valueCommerceLink = (
+  sid: string,
+  pid: string,
+  target: string,
+): string => {
+  const url = new URL('https://ck.jp.ap.valuecommerce.com/servlet/referral');
+  url.search = new URLSearchParams({ sid, pid, vc_url: target }).toString();
+  return url.toString();
+};
+
+/** A JAN (EAN-13 or EAN-8) with a valid check digit. */
+export const isJan = (value: string): boolean => {
+  if (!/^(\d{8}|\d{13})$/.test(value)) return false;
+  const digits = [...value].map(Number);
+  const check = digits.pop() ?? 0;
+  const sum = digits
+    .reverse()
+    .reduce(
+      (total, digit, index) => total + digit * (index % 2 === 0 ? 3 : 1),
+      0,
+    );
+  return (10 - (sum % 10)) % 10 === check;
+};

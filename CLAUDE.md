@@ -60,7 +60,9 @@ The Japanese writing rules for posts (`.claude/rules/blog-writing-style.md`, the
 
 AffiliateCard shows Rakuten and Yahoo!ショッピング prices fetched at build time (src/lib/shop-prices.ts)
 with the date they were fetched: the price of the exact item the card links to (Rakuten `pc` URL,
-ValueCommerce `vc_url`), never the cheapest search hit. Typed `price` props are never shown. The build
+ValueCommerce `vc_url`), never the cheapest search hit. Yahoo can instead take `yahoo={{ jan }}`: the
+cheapest new, in-stock offer for that exact JAN, linked through ValueCommerce (IDs in meta.yml); without
+an offer the button links a Yahoo search for the JAN. `bun run find:jan` suggests JANs for the cards. Typed `price` props are never shown. The build
 reads `RAKUTEN_APPLICATION_ID`, `RAKUTEN_ACCESS_KEY` and `YAHOO_CLIENT_ID` (Workers Builds variables;
 locally .env or `op run --env-file=op.env`); a shop without them shows no price, and a failed lookup
 only warns. `daily-rebuild.yml` calls the Workers Builds

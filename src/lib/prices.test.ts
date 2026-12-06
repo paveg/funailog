@@ -8,6 +8,9 @@ import {
   rakutenPrice,
   yahooItemFromHref,
   yahooPrice,
+  cheapestYahooHit,
+  valueCommerceLink,
+  isJan,
 } from './prices';
 
 const affiliate = (itemUrl: string): string =>
@@ -205,5 +208,101 @@ describe('yahooPrice', () => {
     expect(yahooPrice([{ url, price: 1.5 }], item)).toBeUndefined();
     expect(yahooPrice([{ url, price: 250800 }], item)).toBe(250800);
     expect(yahooPrice([], item)).toBeUndefined();
+  });
+});
+
+describe('cheapestYahooHit', () => {
+  const hit = (price: number, inStock?: boolean) => ({
+    url: `https://store.shopping.yahoo.co.jp/s/${price}.html`,
+    price,
+    inStock,
+  });
+
+  it('takes the cheapest in-stock hit with a sane price', () => {
+    expect(
+      cheapestYahooHit([hit(300, true), hit(100, false), hit(0), hit(200)])
+        ?.price,
+    ).toBe(200);
+    expect(cheapestYahooHit([hit(1.5), hit(100, false)])).toBeUndefined();
+    expect(cheapestYahooHit([])).toBeUndefined();
+  });
+
+  it('keeps the first of equal prices', () => {
+    const first = hit(100);
+    expect(cheapestYahooHit([first, { ...hit(100), url: 'x' }])).toBe(first);
+  });
+
+  // Law: agrees with a naive model (sort a copy by price, take the first).
+  it('matches sorting by price', () => {
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.record({
+            url: fc.string(),
+            price: fc.integer({ min: -5, max: 50 }),
+            inStock: fc.option(fc.boolean(), { nil: undefined }),
+          }),
+        ),
+        (hits) => {
+          const eligible = hits.filter(
+            (h) => h.inStock !== false && h.price > 0,
+          );
+          const model = [...eligible].sort((a, b) => a.price - b.price)[0];
+          expect(cheapestYahooHit(hits)?.price).toBe(model?.price);
+        },
+      ),
+    );
+  });
+});
+
+describe('valueCommerceLink', () => {
+  it('builds a MyLink URL that yahooItemFromHref reads back', () => {
+    const link = valueCommerceLink(
+      '3766192',
+      '892767864',
+      'https://store.shopping.yahoo.co.jp/dell/u4025qw.html',
+    );
+    expect(link).toBe(
+      'https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=3766192&pid=892767864&vc_url=https%3A%2F%2Fstore.shopping.yahoo.co.jp%2Fdell%2Fu4025qw.html',
+    );
+    expect(yahooItemFromHref(link)).toEqual({
+      sellerId: 'dell',
+      itemId: 'u4025qw',
+    });
+  });
+});
+
+describe('isJan', () => {
+  it('accepts valid EAN-13 and EAN-8 codes', () => {
+    expect(isJan('4905524535815')).toBe(true);
+    expect(isJan('4902102072618')).toBe(true);
+    expect(isJan('49123456')).toBe(true);
+  });
+
+  it('rejects bad check digits, lengths and characters', () => {
+    expect(isJan('4905524535816')).toBe(false);
+    expect(isJan('490552453581')).toBe(false);
+    expect(isJan('49055245358150')).toBe(false);
+    expect(isJan('49055245358a5')).toBe(false);
+    expect(isJan('')).toBe(false);
+  });
+
+  // Law: changing any one digit of a valid code breaks the check.
+  it('catches every single-digit change', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 0, max: 12 }),
+        fc.integer({ min: 1, max: 9 }),
+        (position, delta) => {
+          const valid = '4905524535815';
+          const digit = (Number(valid[position]) + delta) % 10;
+          const changed =
+            valid.slice(0, position) +
+            String(digit) +
+            valid.slice(position + 1);
+          expect(isJan(changed)).toBe(false);
+        },
+      ),
+    );
   });
 });
