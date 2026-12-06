@@ -138,7 +138,7 @@ describe('rankOpportunities', () => {
           const expected = pages
             .filter((p) => !openPages.includes(p.page))
             .map((p) => ({ page: p.page, missed: naiveMissed(pages, p) }))
-            .filter((o) => o.missed > 0);
+            .filter((o) => o.missed >= 5);
           expect(ranked.map((o) => o.page).sort()).toEqual(
             expected.map((o) => o.page).sort(),
           );

@@ -33,6 +33,8 @@ export const MIN_IMPRESSIONS = 100;
 /** Posts younger than this are still settling and are not ranked. */
 export const MIN_POST_AGE_DAYS = 60;
 const BETTER = 1.1;
+/** Fewer missed clicks than this per 28 days is noise, not a candidate. */
+export const MIN_MISSED_CLICKS = 5;
 
 const DAY = 86_400_000;
 const toDay = (date: string) => Date.parse(`${date}T00:00:00Z`) / DAY;
@@ -114,7 +116,7 @@ export const rankOpportunities = (
         missed: Math.max(0, p.impressions * expectedCtr - p.clicks),
       };
     })
-    .filter((o) => o.missed > 0)
+    .filter((o) => o.missed >= MIN_MISSED_CLICKS)
     .sort((a, b) => b.missed - a.missed);
 };
 
