@@ -20,8 +20,22 @@ export type GrowthEntry = {
   page: string;
   change: string;
   hypothesis: string;
-  result?: { evaluated: string; verdict: Verdict; ratio: number };
+  /**
+   * What the verdict measures. Omitted: clicks against the site (`judge`).
+   * `index`: whether Google indexes the page (the unread track, seo-index.ts).
+   */
+  metric?: 'index';
+  /** `ratio` only for clicks. */
+  result?: { evaluated: string; verdict: Verdict; ratio?: number };
 };
+
+/** An index change is judged once 28 days have passed since it went live. */
+export const isIndexDue = (liveSince: string, today: string) =>
+  daysBetween(liveSince, today) >= WINDOW_DAYS;
+
+/** Indexed now: better. Still not indexed: flat (the change did not help). */
+export const judgeIndex = (indexed: boolean): Verdict =>
+  indexed ? 'better' : 'flat';
 
 export const WINDOW_DAYS = 28;
 /** Days from going live until the "after" window starts (recrawl). */

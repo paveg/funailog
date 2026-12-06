@@ -11,7 +11,9 @@ import {
   MIN_IMPRESSIONS,
   evaluationWindows,
   isDue,
+  isIndexDue,
   judge,
+  judgeIndex,
   rankOpportunities,
   recentWindows,
 } from './seo-growth';
@@ -173,6 +175,15 @@ describe('rankOpportunities', () => {
   });
 });
 
+describe('index verdicts', () => {
+  it('judges an index change 28 days after it went live', () => {
+    expect(isIndexDue('2026-12-10', '2027-01-06')).toBe(false);
+    expect(isIndexDue('2026-12-10', '2027-01-07')).toBe(true);
+    expect(judgeIndex(true)).toBe('better');
+    expect(judgeIndex(false)).toBe('flat');
+  });
+});
+
 describe('windows', () => {
   it('compares 28 days before going live with 28 days after settling', () => {
     expect(evaluationWindows('2026-12-10')).toEqual({
@@ -197,11 +208,12 @@ const growthLog = z.array(
     page: z.string().regex(/^\/blog\/\d{4}\/[^/]+\/$/),
     change: z.string().min(1),
     hypothesis: z.string().min(1),
+    metric: z.literal('index').optional(),
     result: z
       .strictObject({
         evaluated: z.iso.date(),
         verdict: z.enum(['better', 'worse', 'flat', 'insufficient']),
-        ratio: z.number().positive(),
+        ratio: z.number().positive().optional(),
       })
       .optional(),
   }),
@@ -227,5 +239,11 @@ describe('src/data/growth-log.json', () => {
   it('changes one thing per page at a time', () => {
     const open = log.filter((e) => !e.result).map((e) => e.page);
     expect(open.length).toBe(new Set(open).size);
+  });
+
+  it('gives a click verdict a ratio and an index verdict none', () => {
+    for (const e of log.filter((e) => e.result)) {
+      expect(e.result!.ratio === undefined, e.id).toBe(e.metric === 'index');
+    }
   });
 });
