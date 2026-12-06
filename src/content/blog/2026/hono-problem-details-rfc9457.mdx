@@ -1,5 +1,6 @@
 ---
 title: HonoでRFC 9457（Problem Details）のエラーレスポンスを返すミドルウェアを作った
+heading: 'Hono で RFC 9457を返す'
 description: Honoのapp.onErrorに一行足すと、HTTPExceptionを含む全エラーがRFC 9457のapplication/problem+json形式になるミドルウェア「hono-problem-details」を作りました。Zod・Valibot・OpenAPIとの統合、型安全なエラーレジストリ、ローカライズまで設計と実装を解説します。
 published: 2026-02-26
 tags:
@@ -71,7 +72,7 @@ RFC 9457（旧RFC 7807）は、HTTPエラーレスポンスの標準フォーマ
 
 さらに**拡張メンバー**（Extension Members）も自由に追加でき、バリデーションエラーの配列やリトライまでの秒数など、アプリ固有の情報を載せられます。
 
-仕様では、どのメンバーも必須ではありません（Section 3.1 は「can have the following members」と書くだけです。`type`が無いときに`about:blank`とみなす、という既定値は Section 3.1.1 が定めています）。拡張メンバー（Section 3.2）と標準フィールドの名前がぶつかったときの扱いも、仕様には書かれていません。このミドルウェアでは`type`・`status`・`title`を常に出力し、名前がぶつかったら標準フィールドを優先します。`extensions`に`status`を入れても、標準フィールドが常に勝ちます。
+仕様では、どのメンバーも必須ではありません（Section 3.1は「can have the following members」と書くだけです。`type`が無いときに`about:blank`とみなす、という既定値は Section 3.1.1が定めています）。拡張メンバー（Section 3.2）と標準フィールドの名前がぶつかったときの扱いも、仕様には書かれていません。このミドルウェアでは`type`・`status`・`title`を常に出力し、名前がぶつかったら標準フィールドを優先します。`extensions`に`status`を入れても、標準フィールドが常に勝ちます。
 
 ---
 
@@ -82,7 +83,7 @@ Honoの`HTTPException`は手軽ですが、`throw new HTTPException(404)`する�
 他のフレームワークには既に実装があります。
 
 - Express では http-errors とエラーハンドラーを組み合わせる
-- Fastify は @fastify/sensible が RFC 7807 に対応
+- Fastify は @fastify/sensible が RFC 7807に対応
 - NestJS や Spring Boot はフレームワーク組み込み
 
 Honoは軽量さが魅力のフレームワークなので、こうした仕組みは内蔵していません。そこで`app.onError`にフックするProblem Detailsミドルウェアが必要でした。
@@ -492,12 +493,12 @@ app.post(
 hono-problem-detailsは、HonoのエラーレスポンスをRFC 9457で統一するミドルウェアです。
 
 - `app.onError(problemDetailsHandler())` の一行で全エラーを構造化
-- RFC 9457 の5つの標準フィールドと拡張メンバーに対応
+- RFC 9457の5つの標準フィールドと拡張メンバーに対応
 - Zod / Valibot / Standard Schema / OpenAPI と連携可能
 - Problem Type Registry でエラーキーのタイポをコンパイル時に検出
 - 外部依存なし（peer dependency は `hono` のみ）
 - プロトタイプ汚染防止・安全なシリアライズ・ステータスコードのクランプを実装
-- テストカバレッジ 100%
+- テストカバレッジ100%
 
 GitHub: https://github.com/paveg/hono-problem-details
 

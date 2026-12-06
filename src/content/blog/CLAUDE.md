@@ -44,6 +44,12 @@ import AffiliateCard from '@/components/AffiliateCard.astro';
 太字マーカー `**` が本文にそのまま残る崩れは pre-commit の `scripts/validate-content.ts` が検出する。
 textlint（AI 文体検出）も MDX に対して走る。
 
+### Number spacing
+
+No space between a number and Japanese text (「3年」, 「89%削減」, 「HTTP 400で」); spaces between
+Latin words and Japanese stay. `lint:content` errors on it; `bun run fix:ja-spacing` fixes it
+(prose only, not code). Rule: `src/lib/ja-spacing.ts`.
+
 ### Body parts
 
 - Callouts: `> [!NOTE]` (補足) and `> [!WARNING]` (注意) only, GitHub alert syntax.
