@@ -4,26 +4,21 @@
  *
  * Usage:
  *   bun run emoji:add 🎧 🛒      # specific emoji
- *   bun run emoji:add            # every emoji used in posts that is not vendored yet
+ *   bun run emoji:add            # every topic emoji (src/lib/topics.ts) not vendored yet
  */
-import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 
 import { EMOJI_DIR, emojiFileName } from '../src/lib/emoji';
+import { TOPIC_IDS, TOPICS } from '../src/lib/topics';
 
 const TWEMOJI =
   'https://raw.githubusercontent.com/jdecked/twemoji/v17.0.3/assets/svg';
 
-const fromPosts = () =>
-  globSync('src/content/blog/**/*.mdx').flatMap((file) => {
-    const match = /^emoji:\s*['"]?(.+?)['"]?\s*$/m.exec(
-      readFileSync(file, 'utf8'),
-    );
-    return match?.[1] ? [match[1]] : [];
-  });
+const fromTopics = () => TOPIC_IDS.map((id) => TOPICS[id].emoji);
 
 const wanted = [
   ...new Set(
-    process.argv.slice(2).length ? process.argv.slice(2) : fromPosts(),
+    process.argv.slice(2).length ? process.argv.slice(2) : fromTopics(),
   ),
 ];
 let failed = false;

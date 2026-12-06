@@ -3,6 +3,7 @@ import { z } from 'astro/zod';
 import { defineCollection } from 'astro:content';
 
 import { AI_LEVELS } from '@/lib/ai-disclosure';
+import { TOPIC_IDS } from '@/lib/topics';
 
 export const blogCollection = defineCollection({
   loader: glob({ base: './src/content/blog', pattern: '**/*.mdx' }),
@@ -33,7 +34,7 @@ export const blogCollection = defineCollection({
       series: z.string().optional(),
       seriesTitle: z.string().optional(),
       seriesOrder: z.number().int().positive().optional(),
-      emoji: z.string(),
+      topic: z.enum(TOPIC_IDS),
       /** How much AI took part in writing (src/lib/ai-disclosure.ts). */
       ai: z.enum(AI_LEVELS).optional(),
     }),

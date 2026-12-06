@@ -14,9 +14,9 @@ URL は `/blog/{year}/{slug}` で、年がそのまま URL に含まれる（pos
   記事ヘッダーに表示される。何に使ったかは従来どおり導入の末尾に本文で書く。
 - `series` slug は既存 Part 記事の frontmatter を確認して一字一句揃える。
   表記揺れ（`kubernetes-the-hard-way-` と `kubernetes-hard-way-` など）があるとシリーズリンクが切れる。
-- `emoji` is required: one emoji that stands for the post. It is drawn from the vendored Twemoji SVG
-  (`src/assets/emoji/`) on the list thumbnail (posts without a hero image) and the OG card; add a new one
-  with `bun run emoji:add <emoji>`. lint:content fails on a missing or unvendored emoji.
+- `topic` is required: one of `src/lib/topics.ts` (infra, backend, frontend, indie, devenv, ai, desk,
+  smarthome, gadgets, life, travel, car). Its emoji is the post's picture on the list thumbnail (posts
+  without a hero image) and the OG card. A new topic goes in topics.ts first, then `bun run emoji:add`.
 - category を新設する場合は 3 箇所を同時に更新する:
   schema の enum、`src/config/site.ts` の CATEGORIES、`scripts/validate-content.ts` の VALID_CATEGORIES。
 
