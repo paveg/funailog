@@ -84,21 +84,16 @@ interface ServiceLink {
 }
 
 const yahooIds = meta?.data.affiliate?.yahoo;
-const [rakutenPrice, yahooOffer] = await Promise.all([
+const [rakutenPrice, yahooOffer, yahooHrefPrice] = await Promise.all([
   rakuten?.href ? rakutenPriceForHref(rakuten.href, title) : undefined,
-  yahoo?.jan
-    ? yahooOfferForJan(yahoo.jan)
-    : yahoo?.href
-      ? yahooPriceForHref(yahoo.href, title)
-      : undefined,
+  yahoo?.jan ? yahooOfferForJan(yahoo.jan) : undefined,
+  !yahoo?.jan && yahoo?.href ? yahooPriceForHref(yahoo.href, title) : undefined,
 ]);
-const yahooPrice = yahooOffer;
+const yahooPrice = yahooOffer ?? yahooHrefPrice;
 // With a JAN: the cheapest offer, or else a search for the JAN, both through
 // ValueCommerce, so the button stays when the API is unavailable.
-const yahooTarget = yahoo?.jan
-  ? yahooOffer && 'url' in yahooOffer
-    ? yahooOffer.url
-    : `https://shopping.yahoo.co.jp/search?p=${yahoo.jan}`
+const yahooTarget: string | undefined = yahoo?.jan
+  ? (yahooOffer?.url ?? `https://shopping.yahoo.co.jp/search?p=${yahoo.jan}`)
   : undefined;
 const yahooHref =
   yahooTarget && yahooIds
