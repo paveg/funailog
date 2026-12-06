@@ -8,13 +8,10 @@ on:
       - 'LICENSE'
       - '.gitignore'
       - '.cursor/**'
+  # No paths-ignore on PRs: the ci job is a required check, and a workflow that never starts
+  # blocks the merge. The changes job skips it on docs-only PRs; a skipped job counts as passed.
   pull_request:
     branches: [main]
-    paths-ignore:
-      - '*.md'
-      - 'LICENSE'
-      - '.gitignore'
-      - '.cursor/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -24,8 +21,33 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Changed files
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - name: Look for files other than root Markdown, LICENSE, .gitignore and .cursor/
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename')
+          if echo "$files" | grep -Ev '^([^/]+\.md|LICENSE|\.gitignore|\.cursor/.*)$' | grep -q .; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   ci:
     name: Lint, Type Check & Build
+    needs: changes
+    # Runs on push, on PRs with code, and when the changes job failed.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
