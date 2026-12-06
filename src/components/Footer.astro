@@ -86,15 +86,22 @@ const socials = [
     </ul>
   </nav>
 
-  <p class="text-muted-foreground mt-4 text-(length:--text-caption)">
-    &copy; {startYear}&ndash;{currentYear}
-    {meta.data.author.name} · Emoji:
-    <a
-      href="https://github.com/jdecked/twemoji"
-      class="underline underline-offset-3">Twemoji</a
-    > (<a
-      href="https://creativecommons.org/licenses/by/4.0/"
-      class="underline underline-offset-3">CC-BY 4.0</a
-    >)
-  </p>
+  {/* Two short lines, each kept whole, so neither breaks mid-phrase. */}
+  <div
+    class="text-muted-foreground mt-4 flex flex-wrap gap-x-4 text-(length:--text-caption)"
+  >
+    <p class="m-0 whitespace-nowrap">
+      &copy; {startYear}&ndash;{currentYear}
+      {meta.data.author.name}
+    </p>
+    <p class="m-0 whitespace-nowrap">
+      Emoji: <a
+        href="https://github.com/jdecked/twemoji"
+        class="underline underline-offset-3">Twemoji</a
+      >, <a
+        href="https://creativecommons.org/licenses/by/4.0/"
+        class="underline underline-offset-3">CC-BY 4.0</a
+      >
+    </p>
+  </div>
 </footer>

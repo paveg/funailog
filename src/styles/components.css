@@ -122,3 +122,44 @@
   width: var(--target);
   height: var(--target);
 }
+
+/* ─── Affiliate card (AffiliateCard.astro) ───────────── */
+.affiliate-card {
+  @apply border-border my-6 grid grid-cols-[minmax(0,1fr)] gap-3 rounded-(--radius-md) border p-4;
+}
+.affiliate-card:has(.affiliate-card-image) {
+  @apply grid-cols-[5rem_minmax(0,1fr)] sm:grid-cols-[7.5rem_minmax(0,1fr)];
+}
+.affiliate-card-image {
+  @apply bg-muted flex aspect-square items-center justify-center overflow-hidden rounded-(--radius-md) p-2;
+}
+.affiliate-card-image img {
+  @apply m-0 max-h-full w-auto object-contain;
+}
+.affiliate-card-title {
+  @apply text-foreground m-0 text-base font-semibold;
+}
+.affiliate-card-pr {
+  @apply text-muted-foreground border-input ml-2 inline-block rounded-sm border px-1 align-middle text-(length:--text-caption) leading-snug font-normal;
+}
+.affiliate-card-description {
+  @apply text-muted-foreground m-0 mt-1 line-clamp-2 text-sm;
+}
+.affiliate-card-shops,
+.affiliate-card-note {
+  grid-column: 1 / -1;
+}
+.affiliate-card-shops {
+  @apply grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2;
+}
+.affiliate-shop {
+  @apply border-input text-foreground inline-flex min-h-(--target) items-center justify-between gap-2 rounded-(--radius-md) border px-3 text-sm font-medium no-underline transition-colors;
+}
+@media (hover: hover) {
+  .affiliate-shop:hover {
+    @apply bg-muted;
+  }
+}
+.affiliate-card-note {
+  @apply text-muted-foreground m-0 text-(length:--text-caption);
+}

@@ -4,8 +4,6 @@ import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 
 import Budoux from '@/components/Budoux.astro';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { formatYen, priceDateLabel, valueCommerceLink } from '@/lib/prices';
 import {
   rakutenPriceForHref,
@@ -80,7 +78,8 @@ interface ServiceLink {
   href: string;
   /** A price fetched at build time, shown with its date. */
   price: string | undefined;
-  colorClass: string;
+  /** A small brand-coloured dot, so the shop is recognisable at a glance. */
+  dotClass: string;
 }
 
 const yahooIds = meta?.data.affiliate?.yahoo;
@@ -118,7 +117,7 @@ if (amazon) {
     label: 'Amazon',
     href,
     price: undefined,
-    colorClass: 'bg-[#FF9900] hover:bg-[#FF9900]/90 text-black',
+    dotClass: 'bg-[#FF9900]',
   });
 }
 
@@ -128,7 +127,7 @@ if (rakuten) {
     label: '楽天',
     href: rakuten.href || '#',
     price: rakutenPrice && formatYen(rakutenPrice.yen),
-    colorClass: 'bg-[#BF0000] hover:bg-[#BF0000]/90 text-white',
+    dotClass: 'bg-[#BF0000]',
   });
 }
 
@@ -138,7 +137,7 @@ if (yahooHref) {
     label: 'Yahoo!',
     href: yahooHref,
     price: yahooPrice && formatYen(yahooPrice.yen),
-    colorClass: 'bg-[#FF0033] hover:bg-[#FF0033]/90 text-white',
+    dotClass: 'bg-[#FF0033]',
   });
 }
 
@@ -148,112 +147,68 @@ if (other) {
     label: other.label,
     href: other.href || '#',
     price: undefined,
-    colorClass: 'bg-secondary hover:bg-secondary/90 text-secondary-foreground',
+    dotClass: 'bg-muted-foreground',
   });
 }
 ---
 
-<div class="not-prose my-6">
-  <Card className="relative overflow-hidden">
-    {/* PRバッジ */}
+{
+  /* Same language as the rest of the page: a bordered panel, no shadow, one
+    button style for every shop (brand colour only as a dot), 48px targets. */
+}
+<aside class="affiliate-card not-prose" aria-label={title}>
+  {
+    image && (
+      <div class="affiliate-card-image">
+        {typeof image === 'string' ? (
+          <img src={image} alt="" loading="lazy" />
+        ) : (
+          <Image src={image} alt="" height={160} loading="lazy" />
+        )}
+      </div>
+    )
+  }
+  <div class="min-w-0">
+    <p class="affiliate-card-title" data-budoux>
+      <Budoux text={title} />
+      {!hidePrBadge && <span class="affiliate-card-pr">PR</span>}
+    </p>
     {
-      !hidePrBadge && (
-        <div class="absolute top-2 right-2 z-10">
-          <Badge
-            variant="outline"
-            className="bg-background/80 backdrop-blur-sm"
-          >
-            PR
-          </Badge>
-        </div>
+      description && (
+        <p class="affiliate-card-description" data-budoux>
+          <Budoux text={description} />
+        </p>
       )
     }
-
-    <div class="flex flex-col sm:flex-row">
-      {/* 商品画像 */}
-      {
-        image && (
-          <div class="bg-muted flex shrink-0 items-center justify-center p-4 sm:w-[180px]">
-            {typeof image === 'string' ? (
-              <img
-                src={image}
-                alt={title}
-                class="m-0 max-h-[140px] w-auto object-contain"
-                loading="lazy"
-              />
-            ) : (
-              <Image
-                src={image}
-                alt={title}
-                height={140}
-                class="m-0 max-h-[140px] w-auto object-contain"
-                loading="lazy"
-              />
-            )}
-          </div>
-        )
-      }
-
-      {/* 商品情報 */}
-      <div class="flex flex-1 flex-col">
-        <CardHeader className="pb-2">
-          <h3
-            class="text-foreground m-0 line-clamp-2 text-base font-medium"
-            data-budoux
-          >
-            <Budoux text={title} />
-          </h3>
-          {
-            description && (
-              <p
-                class="text-muted-foreground m-0 line-clamp-2 text-sm"
-                data-budoux
-              >
-                <Budoux text={description} />
-              </p>
-            )
-          }
-        </CardHeader>
-
-        <CardContent className="pt-0">
-          {/* サービスリンクボタン */}
-          <div class="flex flex-wrap gap-2">
-            {
-              services.map((service) => (
-                <a
-                  href={service.href}
-                  target="_blank"
-                  rel="noopener noreferrer sponsored"
-                  data-affiliate-shop={service.shop}
-                  data-affiliate-item={title}
-                  class:list={[
-                    'inline-flex items-center gap-1.5 rounded-md px-3 py-2',
-                    'text-sm font-medium no-underline',
-                    'duration-fast transition-colors',
-                    service.colorClass,
-                  ]}
-                >
-                  <span>{service.label}</span>
-                  {service.price && (
-                    <span class="tabular-nums">{service.price}</span>
-                  )}
-                </a>
-              ))
-            }
-          </div>
-          {
-            priceDate && (
-              <p class="text-muted-foreground m-0 mt-2 text-sm">
-                {`価格は${priceDateLabel(priceDate)}のものです。最新の価格は各ショップでご確認ください。`}
-              </p>
-            )
-          }
-        </CardContent>
-      </div>
-    </div>
-  </Card>
-</div>
-
+  </div>
+  <div class="affiliate-card-shops">
+    {
+      services.map((service) => (
+        <a
+          href={service.href}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          data-affiliate-shop={service.shop}
+          data-affiliate-item={title}
+          class="affiliate-shop"
+        >
+          <span class="flex items-center gap-2">
+            <span class:list={['size-2 rounded-full', service.dotClass]} />
+            {service.label}
+          </span>
+          {service.price && <span class="tabular-nums">{service.price}</span>}
+        </a>
+      ))
+    }
+  </div>
+  {
+    priceDate && (
+      <p class="affiliate-card-note">
+        {`価格は${priceDateLabel(priceDate)}のものです。最新の価格は各ショップでご確認ください。`}
+      </p>
+    )
+  }
+</aside>
 <script>
   document.addEventListener('click', (event) => {
     if (!window.zaraz) return;
