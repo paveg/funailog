@@ -2,6 +2,7 @@ import type { APIContext } from 'astro';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
 import { CATEGORIES, type Category } from '@/config/site';
+import { isLive } from '@/lib/posts';
 
 const CATEGORY_LABELS: Record<Category, string> = {
   programming: 'Programming',
@@ -36,7 +37,7 @@ export async function GET(context: APIContext): Promise<Response> {
   }
 
   const posts = (await getCollection('blog'))
-    .filter((post) => post.data.isPublished)
+    .filter((post) => isLive(post.data))
     .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 
   const postsByCategory = new Map<Category, CollectionEntry<'blog'>[]>();

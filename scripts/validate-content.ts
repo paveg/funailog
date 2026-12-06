@@ -15,6 +15,7 @@ import {
 import { findHeadingViolations } from '../src/lib/heading-rules';
 import { hasNumberSpacing } from '../src/lib/ja-spacing';
 import { findKatakanaTerms } from '../src/lib/ja-terms';
+import { isLive } from '../src/lib/posts';
 import {
   findBrokenFragmentLinks,
   findProseWarnings,
@@ -230,6 +231,18 @@ function isKnownRoute(path: string): boolean {
   );
 }
 
+/** Scheduled posts (future `published`) count as drafts until their day: links to them would 404. */
+function isLiveFrontmatter(data: Record<string, unknown> | null | undefined) {
+  if (data?.isPublished !== true) return false;
+  const published =
+    data.published instanceof Date
+      ? data.published
+      : new Date(String(data.published));
+  return (
+    !isNaN(published.getTime()) && isLive({ isPublished: true, published })
+  );
+}
+
 function loadPostIds() {
   const publishedPosts = new Set<string>();
   const draftPosts = new Set<string>();
@@ -238,7 +251,7 @@ function loadPostIds() {
       .replace(/^src\/content\/blog\//, '')
       .replace(/\.mdx$/, '');
     const { data } = extractFrontmatter(readFileSync(file, 'utf-8'));
-    (data?.isPublished === true ? publishedPosts : draftPosts).add(postId);
+    (isLiveFrontmatter(data) ? publishedPosts : draftPosts).add(postId);
   }
   return { publishedPosts, draftPosts };
 }
@@ -526,7 +539,7 @@ async function validateFile(filePath: string): Promise<FileResult> {
   for (const url of await findLinkUrls(body)) {
     const linkError = checkInternalLink(url, {
       ...postIds,
-      isSourcePublished: data?.isPublished === true,
+      isSourcePublished: isLiveFrontmatter(data),
       isKnownRoute,
     });
     if (linkError) {
