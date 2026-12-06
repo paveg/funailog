@@ -1,6 +1,7 @@
 ---
-title: 'Vercel の React Best Practices を個人開発アプリに適用したら、GC イベントが 22% 増えた'
-description: Vercel の React Best Practices (Agent Skills) を read-it-later アプリ Tuck に適用したところ、GC イベントが 22.3% 増えました。計測結果と、このガイドラインが向く規模・向かない規模を実体験から整理します。
+title: 'Vercel の React Best Practices を個人開発アプリに適用したら、GC イベントが22%増えた'
+heading: 'React 最適化で GC が22%増'
+description: Vercel の React Best Practices (Agent Skills) を read-it-later アプリ Tuck に適用したところ、GC イベントが22.3%増えました。計測結果と、このガイドラインが向く規模・向かない規模を実体験から整理します。
 published: 2026-01-15
 tags: ['React', 'Performance', 'Vercel', '個人開発', 'TypeScript']
 heroImage: /premature-optimization-og.jpg
@@ -22,7 +23,7 @@ https://vercel.com/blog/introducing-react-best-practices
 
 「これは便利だ」と思い、個人開発アプリに適用できるか試してみました。
 
-**結果、GC イベントが 22% 増加しました。**
+**結果、GC イベントが22%増加しました。**
 
 この記事では、read-it-later アプリ「[Tuck](https://gettuck.app)」での実体験をもとに、ベストプラクティスをそのまま適用する危うさと、どんな規模のプロジェクトに向いているかをまとめます。
 
@@ -180,7 +181,7 @@ export const CategoryChart = memo(function CategoryChart({
 
 | 観点           | 内容                                         |
 | :------------- | :------------------------------------------- |
-| データ量       | `distribution` は通常 6 件程度               |
+| データ量       | `distribution` は通常6件程度                 |
 | 計算コスト     | `Math.max()` も `slice()` も一瞬で完了       |
 | オーバーヘッド | `memo()` の props 比較コストの方が高い可能性 |
 
@@ -357,7 +358,7 @@ function useMemo(factory, deps) {
 
 ### 3. Layout 時間の改善 (-37.6%)
 
-いちばん大きな改善です。ただし絶対値は 15.7ms → 9.8ms で、ユーザーが体感できるレベルではありません（60fps = 16.67ms/frame）。
+いちばん大きな改善です。ただし絶対値は15.7ms → 9.8ms で、ユーザーが体感できるレベルではありません（60fps = 16.67ms/frame）。
 
 ---
 
@@ -469,7 +470,7 @@ Vercel の React Best Practices がどういう前提で書かれているかも
 | Layout 時間      | -37.6% | ほぼなし     |
 | FunctionCall時間 |  -7.7% | ほぼなし     |
 
-絶対値で見ると、Layout 時間は 15.7ms → 9.8ms。60fps のフレーム時間（16.67ms）以下なので、ユーザーが体感できる改善ではありません。
+絶対値で見ると、Layout 時間は15.7ms → 9.8ms。60fps のフレーム時間（16.67ms）以下なので、ユーザーが体感できる改善ではありません。
 
 ### 悪化した DX
 
@@ -543,7 +544,7 @@ https://github.com/paveg/tuck/pull/215
 
 ## まとめ
 
-「最適化」を試した結果、GC イベントが 22% 増加していました。
+「最適化」を試した結果、GC イベントが22%増加していました。
 
 ### チェックリスト
 
@@ -564,7 +565,7 @@ Donald Knuth が1974年の論文 "Structured Programming with go to Statements" 
 
 > "We should forget about small efficiencies, say about 97% of the time: premature optimization is the root of all evil. **Yet we should not pass up our opportunities in that critical 3%.**"
 
-つまり、「97% のケースでは小さな効率を気にするな。ただし、**本当に重要な 3% は見逃すな**」ということ。
+つまり、「97%のケースでは小さな効率を気にするな。ただし、**本当に重要な3%は見逃すな**」ということ。
 
 今回の僕の失敗は、まさにこの「97%」に `memo()` を適用してしまったケースです。6件の配列を `slice()` する処理は、最適化が必要な「3%」ではありませんでした。
 
