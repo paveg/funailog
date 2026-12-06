@@ -10,6 +10,8 @@ URL は `/blog/{year}/{slug}` で、年がそのまま URL に含まれる（pos
 
 - `published`（公開日）と `isPublished`（公開フラグ）は別項目で、どちらも必須。
   下書きは `isPublished: false` のままにし、公開する PR で `true` に変える。
+- `ai`（AI の関与: `none` / `assisted` / `drafted`）は 2026-12-06 以降に公開する記事で必須。
+  記事ヘッダーに表示される。何に使ったかは従来どおり導入の末尾に本文で書く。
 - `series` slug は既存 Part 記事の frontmatter を確認して一字一句揃える。
   表記揺れ（`kubernetes-the-hard-way-` と `kubernetes-hard-way-` など）があるとシリーズリンクが切れる。
 - category を新設する場合は 3 箇所を同時に更新する:

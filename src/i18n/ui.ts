@@ -58,6 +58,8 @@ export const ui = {
     // Article
     'article.updated': 'updated',
     'article.minRead': '{min} min read',
+    'article.ai.assisted': 'AI を補助に使用',
+    'article.ai.drafted': 'AI が下書き・筆者が校正',
     // Footer
     'footer.description':
       'ガジェット・仕事道具・乗り物、そして技術について綴る個人メディア。',
@@ -122,6 +124,8 @@ export const ui = {
     // Article
     'article.updated': 'updated',
     'article.minRead': '{min} min read',
+    'article.ai.assisted': 'AI-assisted',
+    'article.ai.drafted': 'AI-drafted, edited by the author',
     // Footer
     'footer.description':
       'A personal media about gadgets, work tools, vehicles, and technology.',
