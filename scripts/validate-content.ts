@@ -547,6 +547,17 @@ async function validateFile(filePath: string): Promise<FileResult> {
     }
   }
 
+  // 6. Open review notes block publishing
+  if (data?.isPublished === true) {
+    body.split('\n').forEach((text, i) => {
+      if (/\{\/\*\s*要確認/.test(text)) {
+        result.errors.push(
+          `line ~${i + 1}: resolve {/* 要確認 */} before isPublished: true`,
+        );
+      }
+    });
+  }
+
   return result;
 }
 

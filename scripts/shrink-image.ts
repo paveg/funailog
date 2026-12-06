@@ -2,6 +2,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 import sharp from 'sharp';
 
+import { stripExif } from '../src/lib/image-metadata';
+
 const LONG_EDGE = 2000;
 
 export const shrinkImage = async (
@@ -19,7 +21,9 @@ export const shrinkImage = async (
     extension === 'jpg'
       ? await image.jpeg({ quality: 80, mozjpeg: true }).toBuffer()
       : await image.toBuffer();
-  return output.length < input.length ? new Uint8Array(output) : input;
+  return output.length < input.length
+    ? new Uint8Array(output)
+    : (stripExif(input) ?? input);
 };
 
 if (import.meta.main) {
