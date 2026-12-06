@@ -8,8 +8,6 @@ import { useTranslations } from '@/i18n/utils';
 
 export type Props = {
   title: string;
-  /** Small line above the title, such as "カテゴリ". */
-  eyebrow?: string | undefined;
   posts: UnifiedPost[];
   /** Chips under the title (categories); the one whose href is `current` is marked. */
   nav?: NavItem[] | undefined;
@@ -18,7 +16,7 @@ export type Props = {
   byYear?: boolean;
 };
 
-const { title, eyebrow, posts, nav, current, byYear = false } = Astro.props;
+const { title, posts, nav, current, byYear = false } = Astro.props;
 const t = useTranslations(defaultLang);
 
 const groups: { year: number | undefined; posts: UnifiedPost[] }[] = [];
@@ -36,10 +34,7 @@ if (byYear) {
 
 <div class="py-8">
   <header class="mb-6">
-    {eyebrow && <p class="text-muted-foreground mb-1 text-sm">{eyebrow}</p>}
-    <h1
-      class="font-heading text-foreground text-(length:--text-h1) font-bold capitalize"
-    >
+    <h1 class="font-heading text-foreground text-(length:--text-h1) font-bold">
       {title}
     </h1>
     <p class="text-muted-foreground mt-1 text-sm">

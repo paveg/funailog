@@ -78,7 +78,7 @@ const nav = categoryNav(allCategories, t('categories.all'));
   ]}
 >
   <PostIndex
-    title={category}
+    title={category.charAt(0).toUpperCase() + category.slice(1)}
     posts={sortedPosts}
     nav={nav}
     current={`/blog/categories/${category}/`}

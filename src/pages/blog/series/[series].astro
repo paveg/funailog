@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
-import PostRow from '@/components/PostRow.astro';
+import PostIndex from '@/components/PostIndex.astro';
 import { defaultLang } from '@/i18n/ui';
 import { useTranslations, generateHreflangs } from '@/i18n/utils';
 import Layout from '@/layouts/Layout.astro';
@@ -82,13 +82,5 @@ const unifiedPosts = posts.map(blogToUnified);
     ]),
   ]}
 >
-  <header class="mb-8">
-    <p class="text-muted-foreground mb-1 text-sm">{t('series.prefix')}</p>
-    <h1 class="font-heading text-foreground text-2xl font-bold md:text-3xl">
-      {seriesTitle}
-    </h1>
-  </header>
-  <div class="border-border border-t">
-    {unifiedPosts.map((post) => <PostRow post={post} as="h2" />)}
-  </div>
+  <PostIndex title={seriesTitle} posts={unifiedPosts} />
 </Layout>

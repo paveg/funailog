@@ -1,8 +1,18 @@
 @reference "./theme.css";
 
 /* ─── Category badge ──────────────────────────────────── */
-.category-badge {
-  @apply bg-muted hover:bg-accent hover:text-foreground rounded px-1.5 py-0.5 text-xs capitalize transition-colors;
+.article-meta {
+  @apply flex flex-wrap gap-x-3;
+}
+.article-meta a,
+.article-meta-link {
+  @apply transition-colors;
+}
+@media (hover: hover) {
+  .article-meta a:hover,
+  .article-meta-link:hover {
+    @apply text-foreground underline underline-offset-3;
+  }
 }
 
 /* ─── Tag link ────────────────────────────────────────── */
@@ -117,7 +127,8 @@
   @apply brightness-75;
 }
 
-/* Code block copy button: expressive-code draws it at 40px; tap targets are --target. */
+/* Code block copy button: a bare icon in the corner (no box over the code),
+   still a --target tap area. */
 :root .expressive-code .copy button {
   width: var(--target);
   height: var(--target);

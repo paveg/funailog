@@ -6,7 +6,7 @@ import { useTranslations, generateHreflangs } from '@/i18n/utils';
 import Layout from '@/layouts/Layout.astro';
 import { isVisible } from '@/lib/posts';
 import { BreadcrumbLd, CollectionPageLd } from '@/lib/rich-results';
-import { formatDateEn } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
 import {
   blogToUnified,
   sortUnifiedPosts,
@@ -83,7 +83,7 @@ const years = [...postsByYear.keys()].sort((a, b) => b - a);
                   datetime={post.date.toISOString()}
                   class="font-code text-muted-foreground text-xs"
                 >
-                  {formatDateEn(post.date)}
+                  {formatDate(post.date)}
                 </time>
               </li>
             ))}

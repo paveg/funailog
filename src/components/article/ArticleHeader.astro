@@ -3,11 +3,11 @@ import type { CollectionEntry } from 'astro:content';
 
 import { defaultLang } from '@/i18n/ui';
 import { useTranslations } from '@/i18n/utils';
-import { formatDateEn } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
 
 export type Props = {
   post: CollectionEntry<'blog'>;
-  minRead: string;
+  minRead: number;
   seriesInfo?:
     | {
         id: string;
@@ -32,90 +32,39 @@ const { collection } = post;
 const hasDistinctUpdate = !!lastUpdatedOnly && lastUpdatedOnly !== dateOnly;
 ---
 
-<div class="font-code text-muted-foreground my-4 space-y-3 text-xs">
-  {/* Date + Category + Reading time */}
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-    <a href={`/${collection}/categories/${category}/`} class="category-badge">
+{/* Same plain caption line as a post row's meta: no badge box, no icons. */}
+<div class="text-muted-foreground my-4 space-y-1 text-sm">
+  <p class="article-meta m-0">
+    <a href={`/${collection}/categories/${category}/`} class="capitalize">
       {category}
     </a>
-    <span class="flex items-center gap-1">
-      <svg
-        class="size-3.5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        ><rect x="3" y="4" width="18" height="18" rx="2"></rect><path
-          d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"
-        ></path></svg
-      >
-      <time datetime={published.toISOString()}>
-        {formatDateEn(published)}
-      </time>
-    </span>
+    <time datetime={published.toISOString()}>{formatDate(published)}</time>
     {
       hasDistinctUpdate && lastUpdated && (
-        <span class="flex items-center gap-1">
-          <svg
-            class="size-3.5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <>
-              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-              <path d="M21 3v5h-5" />
-            </>
-          </svg>
+        <span>
+          {t('article.updated')}{' '}
           <time datetime={lastUpdated.toISOString()}>
-            {formatDateEn(lastUpdated)}
+            {formatDate(lastUpdated)}
           </time>
         </span>
       )
     }
-    <span class="text-muted-foreground flex items-center gap-1">
-      <svg
-        class="size-3.5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        ><circle cx="12" cy="12" r="10"></circle><polyline
-          points="12 6 12 12 16 14"></polyline></svg
-      >
-      {minRead}
-    </span>
-    {
-      seriesInfo && (
-        <span class="flex items-center gap-1">
-          <svg
-            class="size-3.5 shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
-          </svg>
-          <a
-            href={`/blog/series/${seriesInfo.id}/`}
-            class="text-muted-foreground hover:text-link hover:underline"
-          >
-            {seriesInfo.title} {seriesInfo.current}/{seriesInfo.total}
-          </a>
-        </span>
-      )
-    }
-  </div>
-
-  {aiLabel && <p data-testid="ai-disclosure">{aiLabel}</p>}
+    <span>{t('article.minRead').replace('{min}', String(minRead))}</span>
+  </p>
+  {
+    seriesInfo && (
+      <p class="m-0">
+        <a href={`/blog/series/${seriesInfo.id}/`} class="article-meta-link">
+          {seriesInfo.title} {seriesInfo.current}/{seriesInfo.total}
+        </a>
+      </p>
+    )
+  }
+  {
+    aiLabel && (
+      <p class="m-0" data-testid="ai-disclosure">
+        {aiLabel}
+      </p>
+    )
+  }
 </div>

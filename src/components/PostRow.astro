@@ -2,7 +2,7 @@
 import type { UnifiedPost } from '@/types/unified-post';
 
 import { postThumbnailPath, THUMB_HEIGHT, THUMB_WIDTH } from '@/lib/og-image';
-import { formatDateEn } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
 
 export type Props = {
   post: UnifiedPost;
@@ -25,7 +25,7 @@ const thumbnail = post.originalPost
       <p class="post-row-meta">
         {post.category && <span class="capitalize">{post.category}</span>}
         <time datetime={post.date.toISOString()}>
-          {formatDateEn(post.date)}
+          {formatDate(post.date)}
         </time>
       </p>
       <Heading class="post-row-heading">{post.heading}</Heading>
