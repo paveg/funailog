@@ -30,6 +30,12 @@ them in the body.
 
 ## 3. One change
 
+One change a week, from one of two tracks. Take the click track when the newest
+growth-log entry has a `metric` of `index`, or the log is empty; otherwise the
+index track. When the chosen track has nothing to do, take the other.
+
+### Click track
+
 Take the first candidate. Run the `seo-auditor` agent with the post's path, its CSV
 from the report and the report's window. Skip to the next candidate when the
 auditor's verdict is 「そのまま」 or 「検索以外で読ませる」, or its proposals repeat
@@ -56,9 +62,26 @@ Run `bun scripts/seo-auto-merge.ts` before pushing and say in the PR body whethe
 will merge on its own. Open the PR `SEO: <slug> <what>` with the auditor's table in the body. Quote only
 the queries the change targets; the repository is public.
 
+### Index track
+
+The report's "Not indexed" table runs every live post through URL Inspection.
+Take the first row whose action is `link` and that has no open change. Add one
+sentence with a link to the post in the body of the first post under "link from"
+that fits the text; never add a section or rewrite a sentence around it. Log it
+with `"metric": "index"` and a `change` of `internal link: <source page> → <page>`;
+its verdict is whether Google indexes the page 28 days after it goes live.
+
+The other actions are for Ryota: put each in the reply, never in a PR.
+`consolidate` names the post it overlaps (merge with a 301?), `refresh` means the
+post is linked and crawled but still not indexed (update the body?), `fix` is a
+technical fault (noindex, redirect, error) to fix first. A manual "Request
+indexing" in Search Console helps every row: on 2026-12-06 it got 10 of 12 posts
+indexed within minutes.
+
 ## 4. Reply
 
-Site totals, verdicts, the PR links, and the next candidate. Nothing else.
+Site totals, verdicts, the PR links, the next candidate, and the not-indexed
+posts with their action and full URL (for a manual request). Nothing else.
 
 ## Setup (once, by Ryota)
 
