@@ -44,33 +44,30 @@ export const ui = {
     'a11y.readingProgress': '読了率',
     'a11y.externalLink': '外部リンク',
     // TOC
-    'toc.title': 'Contents',
+    'toc.title': '目次',
     'toc.ariaLabel': '目次',
     // Share
-    'share.label': 'Share',
+    'share.label': 'シェア',
     'share.x': 'Xでシェア',
     'share.facebook': 'Facebookでシェア',
     'share.hatena': 'はてなブックマークに追加',
     'share.copyLink': 'リンクをコピー',
     'share.copied': 'コピーしました',
     // Related
-    'related.title': 'Related',
+    'related.title': '関連記事',
     // Article
-    'article.updated': 'updated',
-    'article.minRead': '{min} min read',
+    'article.updated': '更新',
+    'article.minRead': '{min}分で読めます',
+    'article.ai.assisted': 'AI を補助に使用',
+    'article.ai.drafted': 'AI が下書き・筆者が校正',
     // Footer
     'footer.description':
       'ガジェット・仕事道具・乗り物、そして技術について綴る個人メディア。',
     'footer.descriptionShort': 'ガジェット・道具・乗り物・技術の個人メディア。',
     // Post list / Search
-    'postList.searchPlaceholder': '記事を検索…',
-    'postList.searchAriaLabel': '記事を検索',
-    'postList.clearSearch': '検索をクリア',
-    'postList.searchResults': '「{query}」の検索結果: {count}件',
-    'postList.noResults': '検索結果が見つかりませんでした',
-    'postList.noPosts': '記事がありません',
-    'postList.loading': '読み込み中…',
-    'postList.allShown': 'すべての記事を表示しました',
+    'postList.count': '{count}本の記事',
+    'categories.all': 'すべて',
+    'tags.eyebrow': 'タグ',
   },
   en: {
     'main.title': 'Funailog',
@@ -122,19 +119,16 @@ export const ui = {
     // Article
     'article.updated': 'updated',
     'article.minRead': '{min} min read',
+    'article.ai.assisted': 'AI-assisted',
+    'article.ai.drafted': 'AI-drafted, edited by the author',
     // Footer
     'footer.description':
       'A personal media about gadgets, work tools, vehicles, and technology.',
     'footer.descriptionShort': 'Gadgets, tools, vehicles, and tech.',
     // Post list / Search
-    'postList.searchPlaceholder': 'Search posts…',
-    'postList.searchAriaLabel': 'Search posts',
-    'postList.clearSearch': 'Clear search',
-    'postList.searchResults': 'Results for "{query}": {count}',
-    'postList.noResults': 'No results found',
-    'postList.noPosts': 'No posts',
-    'postList.loading': 'Loading…',
-    'postList.allShown': 'All posts displayed',
+    'postList.count': '{count} posts',
+    'categories.all': 'All',
+    'tags.eyebrow': 'Tag',
   },
 } as const;
 

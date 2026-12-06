@@ -1,5 +1,6 @@
 ---
 title: Cloudflare D1 + Hono + Reactでサプリ管理PWAを個人開発した話【維持費ほぼ0円】
+heading: 'D1 + Hono でサプリ管理 PWA'
 description: Cloudflare Workers + D1 + Hono + Reactで構築したサプリメント摂取管理PWA「DailyDose」の技術的な詳細を解説。動的OGP生成、AI活用、コスト最適化戦略など。
 published: 2025-12-02
 tags:
@@ -15,6 +16,7 @@ tags:
   ]
 isPublished: true
 category: programming
+topic: indie
 ---
 
 ## はじめに
@@ -250,7 +252,7 @@ daily-dose/
 
 ### キャッシュ戦略
 
-- ブラウザキャッシュでは、静的アセットを長期キャッシュする
+- ブラウザーキャッシュでは、静的アセットを長期キャッシュする
 - React Query は staleTime を5分に設定して API 負荷を軽減する
 - R2 キャッシュで OGP 画像を7日間キャッシュする
 - D1 キャッシュテーブルでは、AI コンテンツを永続キャッシュする（product_ai_content テーブル）

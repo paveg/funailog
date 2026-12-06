@@ -1,0 +1,325 @@
+{
+  "2019/best-buy-2019": [
+    "title",
+    "h2:5位: Nature Remo レビュー｜スマートホーム化の第一歩",
+    "h2:4位: タワー型電源タップ｜スマートホームの必需品",
+    "h2:3位: Sesame mini レビュー｜鍵を持ち歩かない生活へ",
+    "h2:2位: Panasonic Cuble ドラム式洗濯乾燥機｜生活を変えた家電",
+    "h2:1位: Triumph Street Triple RS｜2019年のベストバイ"
+  ],
+  "2019/oculus-quest-review": ["title"],
+  "2019/oura-ring-review": [
+    "title",
+    "h2:Oura Ringとは？フィンランド発のスマートリング",
+    "h3:なぜOura Ringを選んだのか｜Apple Watchとの違い",
+    "h2:デザインと装着感｜普通の指輪に見えるシンプルさ",
+    "h2:購入方法と価格｜公式サイトが圧倒的に安い",
+    "h2:総評｜睡眠トラッキングに特化した完成度の高いデバイス"
+  ],
+  "2020/shure-rmce-bt2-review": [
+    "title",
+    "h2:RMCE-BT2とは？MMCXイヤホンをワイヤレス化するBluetoothケーブル",
+    "h2:おすすめポイント｜aptX HD対応の高音質ワイヤレス",
+    "h2:デメリット・注意点｜Shure以外のイヤホンとの互換性",
+    "h2:Shureイヤホンとの組み合わせなら最適",
+    "h2:代替案: FiiO BTR5｜どんなイヤホンでも使えるBluetoothレシーバー"
+  ],
+  "2021/mac-to-windows-build-pc": [
+    "title",
+    "h2:なぜMacBookからWindows自作PCへ乗り換えたのか",
+    "h2:自作PC パーツ構成一覧｜AMD Ryzen + RTX 3070",
+    "h3:CPU: AMD Ryzen 7 3700X｜8コア16スレッドの高コスパCPU",
+    "h3:マザーボード: ASUS ROG STRIX B550-F｜Bluetooth内蔵で拡張性抜群",
+    "h3:GPU: ZOTAC GAMING GeForce RTX 3070｜FHD 144fps余裕の性能",
+    "h3:メモリ: Crucial DDR4-3200 32GB｜開発作業も余裕の容量",
+    "h3:電源: Corsair RM850x 850W Gold｜RTX 30シリーズ対応の大容量",
+    "h2:自作PC組み立て手順｜9ステップで完成",
+    "h2:総評｜MacBookとWindows PCの使い分けがベスト"
+  ],
+  "2023/fish-to-zsh": ["h3:「ログインシェルをfishに変えるな高校校歌」"],
+  "2023/kanademono-desk-review": [
+    "title",
+    "h2:KANADEMONO（かなでもの）の評判・口コミと、実際に使った結論",
+    "h3:KANADEMONOのデスクの素材やサイズはどんな感じですか？",
+    "h3:KANADEMONOからPREDUCTSに買い替えた理由は？壊れたのですか？",
+    "h3:PREDUCTSと迷ったらどちらを選ぶべきですか？"
+  ],
+  "2023/mx-ergo-review": [
+    "title",
+    "h2:トラックボールが向いている人・向いていない人"
+  ],
+  "2023/popular-articles-with-google-analytics-4": [
+    "title",
+    "h2:Google Analytics Data API (GA4) の使い方"
+  ],
+  "2023/preducts-first-impression": [
+    "title",
+    "h2:PREDUCTSデスクの評判・使ってみたレビュー",
+    "h3:PREDUCTSのデスクに鬼目ナットは必須ですか？",
+    "h3:FlexiSpot E7とPREDUCTSの天板は組み合わせられますか？",
+    "h3:PREDUCTSとかなでもの、どちらを選ぶべきですか？",
+    "h3:スタンディングで使わないなら昇降デスクは不要ですか？"
+  ],
+  "2023/travel-hokkaido-1": ["title"],
+  "2023/travel-hokkaido-2": ["title", "h2:前回のあらすじとメンバーのおさらい"],
+  "2024/blog-replacement": ["title"],
+  "2024/handle-jsonld-on-astro": [
+    "h3:再利用性を高めるためにコンポーネントやライブラリとして分割する"
+  ],
+  "2024/preducts-desk-controller": ["title"],
+  "2024/review-insta360flow": ["title"],
+  "2024/review-monitors-u4025qw-dell": [
+    "title",
+    "h3:モニターアーム / ディスプレイアームについて",
+    "h3:USB-Cの給電やUSBハブとしての接続端子はどうなっていますか？",
+    "h3:PBP/PIPは実際どのくらい使っていますか？"
+  ],
+  "2024/uncovered-lc250": ["title"],
+  "2025/best-buy-2025": [
+    "h2:Edifier M60 レビュー｜VGP2025金賞のコスパ最強デスクトップスピーカー",
+    "h2:GARMIN Instinct 3レビュー｜ソーラー充電対応のタフネスGPSスマートウォッチ",
+    "h2:SanDisk 1TB microSD レビュー｜4K動画撮影に最適な超高速ストレージ",
+    "h2:サロモン TRAILBLAZER 10レビュー｜スキー・トレランに最適な軽量10Lザック",
+    "h2:CIO スパイラルケーブル レビュー｜PD 240W対応でデスク周りがスッキリ"
+  ],
+  "2025/dailydose-pwa-development": [
+    "title",
+    "h3:1. Cloudflare Workersでの動的OGP生成",
+    "h3:2. トレーニーモード（オプション機能）の状態管理"
+  ],
+  "2025/dotfiles-migration-to-dots": [
+    "title",
+    "h2:devbox: Nixベースの開発環境管理"
+  ],
+  "2025/modern-edge-tech-stack": [
+    "title",
+    "h2:理由1: Speed is a Feature（速度は機能である）",
+    "h3:1. API をユーザーの近くで動かす (Workers)",
+    "h3:2. 通信待ち時間をゼロに (Optimistic Updates)",
+    "h3:3. インターネットさえも不要に (Offline Persistence)",
+    "h2:理由2: Developer Experience（個人開発の継続性）",
+    "h2:理由3: Cost Efficiency（持続可能な運営）"
+  ],
+  "2025/zero-friction-workout-app-ux": [
+    "h2:課題: ジムでのスマホ操作は「苦痛」である",
+    "h3:Cognitive Tunneling（認知トンネル）問題",
+    "h2:解決策1: Smart Pre-fill（文脈を読む重量提案）",
+    "h2:解決策2: Intent-Based Timer（意図駆動タイマー）"
+  ],
+  "2025/zod-to-valibot-migration": [
+    "title",
+    "h3:例3: オプショナルフィールドとデフォルト値"
+  ],
+  "2026/alertmanager-discord-empty-embed-400": [
+    "title",
+    "h2:復旧したあとも Discord が400で拒否した",
+    "h2:原因は Alertmanager が必ず embed を送ること",
+    "h2:修正して、テストのアラートで確かめる"
+  ],
+  "2026/development-environment-2026": [
+    "title",
+    "h2:2026年のトレンドと自分の立ち位置",
+    "h3:Alacritty + Zellij → Ghostty への移行",
+    "h2:シェル: zsh + zinit turbo mode"
+  ],
+  "2026/eml-single-operator-paper-implementation": [
+    "title",
+    "h2:なんでこれがすごいのか（Claude Code に説明してもらった）",
+    "h3:JavaScript だと論文と同じバグを踏む"
+  ],
+  "2026/harness-engineering-landscape": [
+    "title",
+    "h3:Anthropic: モデルが良くなったらハーネスを削れ",
+    "h3:Zenn おしお: 「9割はGit Workflow移植」",
+    "h3:Zenn watany: 内部ハーネスと外部ハーネス",
+    "h3:multi-agent-shogun: ゼロAPIコスト通信",
+    "h3:Qiita nogataka: エスカレーションラダー",
+    "h3:SpeakerDeck 梶川 琢馬: CIが通っても完了にしない",
+    "h3:harness (revfactory): ハーネスを作るハーネス",
+    "h3:逆瀬川ちゃん: 7原則 + アンチパターン + MVH"
+  ],
+  "2026/harness-engineering-meetup-tokyo-1-report": [
+    "title",
+    "h2:トップバッター: Kinopeeさんによる「ハーネスエンジニアリングとは？」",
+    "h2:Kuuさん: 各自の見解とポジションの比較",
+    "h2:OpenAI 石田さん: タイトなフィードバックループを作る",
+    "h2:Gotaさん「ハーネスをやりすぎた話」：5万行/8時間の裏面",
+    "h3:cc-sdd の思想ドキュメントにあった言葉",
+    "h2:Bitkey: アーキテクチャ自体がハーネス",
+    "h3:「アーキテクチャ自体がハーネス」という見方",
+    "h2:osushi_crさん: 小説執筆のハーネスエンジニアリング",
+    "h2:藤川裕一さん（Alibaba）: モデルルーティングによるコスト最適化",
+    "h2:Anthropic提唱のエージェントの2つの限界",
+    "h2:「現在地」記事に追加したい4つのこと",
+    "h3:1. 5流派の系譜分類を「共通パターン」と並立して紹介する",
+    "h3:2. ハーネス vs ガードレール の用語分離",
+    "h2:逆方向：「現在地」記事からMeetupに持ち込みたい3つの論点",
+    "h3:1. Gotaさんの肥大化と、IFScale / Chroma の量的接続",
+    "h3:2. MCP税という、モデルルーティングの隣にある盲点",
+    "h3:3. ハーネス自体の最適化：研究は先行、現場（Meetup）が追いついていない",
+    "h2:ここから先の課題：チームでハーネスを回すこと",
+    "h3:レビューがそのままハーネス更新速度の上限になる",
+    "h3:監査要件（SOCなど）があるとさらに厳しい",
+    "h3:設計フェーズの厚みで吸収する、という仮説",
+    "h3:Stacked PR は根本的な解決になるか？",
+    "h3:1. 考え方の軸が（予想通り）ブレていなかったことの再確認",
+    "h3:2. Codex 側エコシステムに触れられたこと"
+  ],
+  "2026/home-assistant-m920q-proxmox": [
+    "title",
+    "h2:ハード選定：Home Assistant Green と中古 Tiny PC を比べる",
+    "h2:中古機の受け入れ検査：保証がないなら自分で検品する",
+    "h2:Proxmox に転んだ経緯：自分の決定を自分で覆す",
+    "h2:本題：VLAN をまたぐ HA の置き場所問題",
+    "h2:ハマりどころ：オンボード NIC の持病"
+  ],
+  "2026/home-assistant-multi-vendor-integration": [
+    "title",
+    "h2:全体像：制御は Nature、センシングは Aqara",
+    "h2:本題：Aqara を IR ハブにする計画が崩れた",
+    "h2:Nature Remo を Home Assistant につなぐ：HACS 統合と IR 制御"
+  ],
+  "2026/hono-idempotency-middleware": [
+    "h3:Cloudflare本番: KV / D1 / Durable Objects"
+  ],
+  "2026/hono-problem-details-rfc9457": [
+    "title",
+    "h2:なぜ作ったのか：HTTPException はプレーンテキストを返す"
+  ],
+  "2026/icl-surgery-experience": [
+    "h2:はじめに：眼鏡なしでは何も見えない生活",
+    "h2:費用の話：自由の対価は「69.3万円」"
+  ],
+  "2026/isp-migration-nuro-to-enhikari": [
+    "h3:比較記事の情報は業界再編で古くなっている",
+    "h2:開通日の構築：UCG Fiber で MAP-E を終端する",
+    "h3:つまずきポイント: MAP-E 対応は Early Access 扱い",
+    "h3:WAN の IP が「KDDI」「au one net」表示になるが、正常です"
+  ],
+  "2026/kubernetes-go-disruption-tolerant-workloads": [
+    "title",
+    "h3:Job の終了コードは「仕事が終わったか」を表す",
+    "h2:ステートフルなサービスは別に考える",
+    "h3:tail sampling の Collector を1台消す",
+    "h3:do-not-disrupt には保護の期間を付ける"
+  ],
+  "2026/kubernetes-hard-way-apple-silicon-part1-environment": [
+    "title",
+    "h2:lima 起動でのハマりポイント (前半)",
+    "h2:socket_vmnet 化：全 VM 同 IP 問題",
+    "h3:Step 1: socket_vmnet をインストール",
+    "h3:Step 3: /opt/socket_vmnet/ に手動コピー",
+    "h3:Step 4: 各 VM に shared network を追加",
+    "h2:machines.txt と /etc/hosts 配布",
+    "h3:Debian cloud image に 127.0.1.1 行がない"
+  ],
+  "2026/kubernetes-hard-way-apple-silicon-part2-bootstrap": [
+    "title",
+    "h2:Chapter 4: PKI で CA と8証明書を発行",
+    "h2:Chapter 5: kubeconfig を5つ作る",
+    "h2:Chapter 6: Encryption Config と隠れていた G20",
+    "h2:Chapter 7: etcd Bootstrap で SSH host key が変わっていた (G21)",
+    "h2:Chapter 8: kube-apiserver が無言で死ぬ (G22)",
+    "h2:Chapter 9-11: Worker は tmux sync で並列、Pod ネットワークは static route",
+    "h2:Chapter 12: Smoke Test と port-forward Forbidden 事件 (G23)"
+  ],
+  "2026/kubernetes-hard-way-apple-silicon-part3-tier1-and-upstream-bug": [
+    "title",
+    "h2:完走後の観察: kubeadm が隠しているもの",
+    "h2:Tier 1 B: etcd backup / restore で G24 を踏む",
+    "h3:Step 2: G24 etcdctl snapshot restore が消えていた",
+    "h3:Step 4: etcd 入れ替え (本番想定の手順)",
+    "h3:Step 5: K8s state 検証 (jumpbox から)",
+    "h2:Tier 1 A: CoreDNS を手動 deploy する",
+    "h3:Step 1-2: CoreDNS manifest 取得 + apply",
+    "h3:Step 3: G25 発覚、CoreDNS が READY 0/1で停滞",
+    "h2:G25 の正体: テンプレート2ファイル間の値の不整合",
+    "h3:解決: cert を再発行 (key 維持、SAN に10.0.0.1追加)"
+  ],
+  "2026/lexus-nx350f-car-camping-gear": [
+    "title",
+    "h2:NX350 F SPORT の荷室で寝られるか",
+    "h3:寝袋：mont-bell シームレス バロウバッグ #2とダウンハガー",
+    "h3:荷物入れ：リス トランクカーゴ TC-50S",
+    "h2:マイナス10℃の夜をポータブル電源と電気毛布で越える"
+  ],
+  "2026/mbti-labeling-stance": [
+    "title",
+    "h2:「君ってENFPっぽいよね」は許されて、性的指向で同じことを言うのは許されない",
+    "h2:「本人が診断を受けたから失礼ではない」は成立しない",
+    "h2:仮に科学的に妥当でも乗らない、という立場"
+  ],
+  "2026/moving-with-claude-code-and-todoist": [
+    "title",
+    "h2:はじめに：引っ越しは「並列タスク処理」だった",
+    "h2:きっかけ：これは「チケット管理」だと気づいた",
+    "h2:やったこと：Claude CodeにTodoistを喋らせる",
+    "h2:出てきたのが、ただのToDoじゃなかった",
+    "h2:「入居後確認」がスマートホームの下見だった"
+  ],
+  "2026/nyxis-adversarial-review": [
+    "title",
+    "h3:「残りを AI に任せても」の「残り」が広い"
+  ],
+  "2026/premature-optimization-react-best-practices": [
+    "title",
+    "h2:個人開発アプリに適用できるか試した",
+    "h2:Vercel の React Best Practices とは",
+    "h3:2. useCallback() でハンドラーを安定化",
+    "h3:3. barrel import を直接 import に変更",
+    "h3:教訓: Premature Optimization is the Root of All Evil",
+    "h3:Vercel の React Best Practices が有効な場面"
+  ],
+  "2026/react-query-offline-first": [
+    "title",
+    "h2:パターン1: 配列へのデータ追加（Create）- 一時IDで即座にUI反映",
+    "h2:パターン2: 配列内の要素更新（Update）- map()で該当要素を置換",
+    "h2:パターン3: 配列から要素を削除（Delete）- filter()で対象を除外",
+    "h2:パターン4: ネストされたオブジェクトプロパティの更新 - Computed propertyで動的キーを設定",
+    "h2:高度なトピック: キャッシュバージョニング戦略"
+  ],
+  "2026/secrid-slimwallet-from-kamino": [
+    "title",
+    "h2:これまで使っていた KAMINO の財布"
+  ],
+  "2026/smarthome-design-overview": [
+    "h3:フェーズ1: 本格展開（引越後3〜6ヶ月）",
+    "h3:フェーズ1.5: Wi-Fi のアップグレード",
+    "h3:フェーズ2: 10G 有線 LAN（条件付き）",
+    "h2:ISP: NURO 1G から en ひかりクロス 10G へ",
+    "h2:ネットワーク: UCG Fiber を選んだ理由",
+    "h2:IoT: Home Assistant 中心のハイブリッド構成",
+    "h3:プロトコルの方針: ローカル通信を優先する",
+    "h2:リモートアクセス: Tailscale でポート開放不要",
+    "h2:あなたのスマートホームはどのフェーズ？"
+  ],
+  "2026/swe-to-sre-foundation-spiral": [
+    "h2:これから／同じ場所に立っている人へ"
+  ],
+  "2026/tailf-embedding-fts5-hybrid-search": [
+    "h2:技術記事スコアリング：BGE-M3 embedding"
+  ],
+  "2026/tuck-read-it-later-indie-dev": [
+    "title",
+    "h3:課題2: Claude Codeをもっと活用したい",
+    "h3:課題3: 既存サービスの日本語対応が微妙",
+    "h2:5日間で作り上げた｜個人開発の開発スピード",
+    "h2:技術スタック｜Cloudflare Workers + Hono + React 19",
+    "h2:AI機能の実装｜要約とセマンティック検索",
+    "h2:競合との比較｜Pocket・Raindrop・CuraQとの違い",
+    "h2:学んだこと｜Cloudflare D1とVectorizeの実運用Tips",
+    "h3:Claude Code + hookifyで開発効率アップ",
+    "h2:開発コスト｜初年度約$120、Cloudflareの利用料はほぼ0円",
+    "h2:現状の数字｜Product Huntローンチ前のリアル",
+    "h3:Product Huntローンチ後にやりたいこと"
+  ],
+  "2026/unifi-network-vlan-wifi7": [
+    "title",
+    "h2:ハマりどころ：AP のアップリンクが 1G に落ちていた"
+  ],
+  "2026/valibot-fullstack-type-safety": [
+    "title",
+    "h2:Zodとの比較 - なぜValibotなのか",
+    "h3:API設計の工夫 - パイプ構文でTree-shakingを効かせやすくする"
+  ]
+}

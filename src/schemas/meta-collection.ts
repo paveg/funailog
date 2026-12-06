@@ -28,6 +28,12 @@ export const metaCollection = defineCollection({
             associateId: z.string(),
           })
           .optional(),
+        yahoo: z
+          .object({
+            sid: z.string(),
+            pid: z.string(),
+          })
+          .optional(),
       })
       .optional(),
   }),

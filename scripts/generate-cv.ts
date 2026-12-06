@@ -1,13 +1,6 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env bun
 /**
  * CV Generator CLI Script
- *
- * Usage:
- *   pnpm cv            # Generate Japanese CV (default: all roles)
- *   pnpm cv:en         # Generate English CV
- *   pnpm cv --en       # Generate English CV
- *   pnpm cv --years=3  # Include last 3 years of experience
- *   pnpm cv --roles=3  # Show max 3 roles per company
  *
  * Environment variables (from .env):
  *   CV_ADDRESS - Your address (private)

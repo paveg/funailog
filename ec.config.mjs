@@ -8,11 +8,14 @@ export default defineEcConfig({
   },
   emitExternalStylesheet: false,
   styleOverrides: {
-    codeFontFamily: "var(--font-code, 'JetBrains Mono Variable', monospace)",
+    codeFontFamily: 'var(--font-code, ui-monospace, monospace)',
     codeFontSize: '0.875rem',
     borderRadius: '0.5rem',
     frames: {
       tooltipSuccessBackground: 'var(--accent)',
+      frameBoxShadowCssValue: 'none',
+      inlineButtonBorder: 'transparent',
+      inlineButtonBackgroundIdleOpacity: '0',
     },
     copyButton: {
       size: '1.5rem',

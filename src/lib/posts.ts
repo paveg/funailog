@@ -7,3 +7,8 @@ import type { CollectionEntry } from 'astro:content';
 export function isVisible(post: CollectionEntry<'blog'>): boolean {
   return import.meta.env.DEV || post.data.isPublished;
 }
+
+export const displayHeading = (data: {
+  title: string;
+  heading?: string | undefined;
+}): string => data.heading ?? data.title;

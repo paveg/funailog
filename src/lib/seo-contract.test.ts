@@ -143,6 +143,31 @@ describe('diffSnapshots', () => {
     ).toEqual([]);
   });
 
+  it('allows a change for every page under a `/path/*` or `*` pattern', () => {
+    const base = snapshot({
+      pages: {
+        '/blog/2026/a/': page(),
+        '/blog/tags/x/': page(),
+      },
+    });
+    const head = snapshot({
+      pages: {
+        '/blog/2026/a/': page({ ogImage: 'https://x/new.png' }),
+        '/blog/tags/x/': page({ robots: 'noindex' }),
+      },
+    });
+    expect(
+      diffSnapshots(base, head, {
+        changed: { '*': ['ogImage'], '/blog/tags/*': ['robots'] },
+      }).errors,
+    ).toEqual([]);
+    expect(
+      diffSnapshots(base, head, {
+        changed: { '/blog/tags/*': ['ogImage', 'robots'] },
+      }).errors,
+    ).toHaveLength(1);
+  });
+
   it('only warns when a title or a heading anchor changes', () => {
     const head = snapshot({
       pages: { '/blog/2026/a/': page({ title: 'B', headingIds: [] }) },

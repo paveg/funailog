@@ -2,11 +2,12 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
-import { InfinitePostList } from '@/components/InfinitePostList';
+import PostIndex from '@/components/PostIndex.astro';
 import { defaultLang } from '@/i18n/ui';
 import { useTranslations, generateHreflangs } from '@/i18n/utils';
 import Layout from '@/layouts/Layout.astro';
-import { segmentJapanese } from '@/lib/budoux-segments';
+import { categoryLabel } from '@/lib/categories';
+import { categoryNav } from '@/lib/post-index';
 import { isVisible } from '@/lib/posts';
 import { BreadcrumbLd, CollectionPageLd } from '@/lib/rich-results';
 import { blogToUnified, sortUnifiedPosts } from '@/types/unified-post';
@@ -22,17 +23,21 @@ export const getStaticPaths: GetStaticPaths = async () => {
     params: { category },
     props: {
       posts: publishedPosts.filter((post) => post.data.category === category),
+      allCategories: publishedPosts.map((post) => post.data.category),
     },
   }));
 };
 
-type Props = { posts: CollectionEntry<'blog'>[] };
+type Props = {
+  posts: CollectionEntry<'blog'>[];
+  allCategories: string[];
+};
 
 const { category } = Astro.params;
 if (!category || typeof category !== 'string') {
   return Astro.redirect('/404');
 }
-const { posts } = Astro.props as Props;
+const { posts, allCategories } = Astro.props as Props;
 const lang = defaultLang;
 const t = useTranslations(lang);
 const site = Astro.site ?? '';
@@ -45,25 +50,13 @@ const pageUrl = new URL(`/${basePath}/`, site).toString();
 const homeUrl = new URL('/', site).toString();
 const blogUrl = new URL('/blog/', site).toString();
 
+const label = categoryLabel(category);
 const sortedPosts = sortUnifiedPosts(posts.map(blogToUnified));
-
-// Serialize posts for client-side component
-const serializedPosts = sortedPosts.map((post) => ({
-  type: post.type,
-  slug: post.slug,
-  title: post.title,
-  titleSegments: segmentJapanese(post.title),
-  description: post.originalPost?.data.description,
-  date: post.date.toISOString(),
-  lastUpdated: post.lastUpdated?.toISOString(),
-  category: post.category,
-  tags: post.tags,
-  url: post.url,
-}));
+const nav = categoryNav(allCategories, t('categories.all'));
 ---
 
 <Layout
-  title={`${t('categories.prefix')}${category} | ${t('main.title')}`}
+  title={`${t('categories.prefix')}${label} | ${t('main.title')}`}
   description={t('categories.description')}
   path={`/blog/categories/${category}`}
   lang={lang}
@@ -73,7 +66,7 @@ const serializedPosts = sortedPosts.map((post) => ({
   hreflangs={generateHreflangs(basePath)}
   jsonLdSchema={[
     CollectionPageLd({
-      name: `${t('categories.prefix')}${category}`,
+      name: `${t('categories.prefix')}${label}`,
       description: t('categories.description'),
       url: pageUrl,
       meta,
@@ -82,15 +75,15 @@ const serializedPosts = sortedPosts.map((post) => ({
     BreadcrumbLd([
       { name: t('main.title'), url: homeUrl },
       { name: t('blog.index'), url: blogUrl },
-      { name: category, url: pageUrl },
+      { name: label, url: pageUrl },
     ]),
   ]}
 >
-  <div>
-    <InfinitePostList
-      client:idle
-      initialPosts={serializedPosts}
-      title={category}
-    />
-  </div>
+  <PostIndex
+    title={label}
+    posts={sortedPosts}
+    nav={nav}
+    current={`/blog/categories/${category}/`}
+    byYear
+  />
 </Layout>

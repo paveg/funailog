@@ -1,10 +1,12 @@
 ---
 title: バンドルサイズ1.5KBのValibotで型安全なフルスタック開発 - モノレポAPIスキーマ共有パターン
+heading: 'Valibot で型安全に'
 description: Valibotを使ってバックエンド（Hono）とフロントエンド（React Native）間でAPIスキーマ共有による型安全性を保証しながら、バンドルサイズを最小化する設計パターンを解説します。
 published: 2026-01-03
 tags: ['Valibot', '型安全', 'TypeScript', 'Hono', 'React Native']
 isPublished: true
 category: programming
+topic: backend
 ---
 
 「APIのレスポンス型が変わったのに、フロントエンドで気づかず本番でクラッシュ」
@@ -227,7 +229,7 @@ workouts.post(
 );
 ```
 
-`vValidator`でできることは次の 3 つです。
+`vValidator`でできることは次の3つです。
 
 1. リクエストボディを自動でバリデーションする
 2. バリデーションに失敗したら400エラーを自動で返す
@@ -235,7 +237,7 @@ workouts.post(
 
 ### エラーレスポンスのカスタマイズ
 
-デフォルトのエラーメッセージを変えたい場合は、第 3 引数にフックを渡します。
+デフォルトのエラーメッセージを変えたい場合は、第3引数にフックを渡します。
 
 ```typescript
 import { vValidator } from '@hono/valibot-validator';
@@ -333,7 +335,7 @@ const handleSubmit = (formData: unknown) => {
 
 > Valibotのフルスタック型共有は、公開中の筋トレ記録アプリ **Attain** に実装しています。
 >
-> **[Attainをブラウザで試す](https://attain-app.com/lp)**
+> **[Attainをブラウザーで試す](https://attain-app.com/lp)**
 
 ---
 
@@ -419,7 +421,7 @@ Valibotでフルスタックの型を共有すると、開発は次のように�
 | 本番でクラッシュして気づく | ビルド時に型エラーで検出  |
 | 巨大なバンドル             | Tree-shakingで最小化      |
 
-スキーマを 1 か所にまとめておくだけで、型のずれは本番ではなくビルドの時点で見つかるようになります。
+スキーマを1か所にまとめておくだけで、型のずれは本番ではなくビルドの時点で見つかるようになります。
 
 ---
 

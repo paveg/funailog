@@ -1,0 +1,144 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+import { displayHeading } from '@/lib/posts';
+
+export type Props = {
+  mode: 'end' | 'rail';
+  series: { id: string; title: string };
+  posts: CollectionEntry<'blog'>[];
+  currentId: string;
+};
+
+const { mode, series, posts, currentId } = Astro.props;
+const index = posts.findIndex((p) => p.id === currentId);
+const previous = index > 0 ? posts[index - 1] : undefined;
+const next = index >= 0 ? posts[index + 1] : undefined;
+const href = (post: CollectionEntry<'blog'>) => `/blog/${post.id}/`;
+---
+
+{
+  mode === 'end' ? (
+    (previous || next) && (
+      <nav class="series-end" aria-label={`シリーズ「${series.title}」`}>
+        <p class="series-end-title">
+          <a href={`/blog/series/${series.id}/`}>{series.title}</a>
+          <span>
+            {index + 1}/{posts.length}
+          </span>
+        </p>
+        {previous && (
+          <a class="series-row" href={href(previous)} rel="prev">
+            <span class="series-row-label">前の記事</span>
+            <span class="series-row-heading">
+              {displayHeading(previous.data)}
+            </span>
+          </a>
+        )}
+        {next && (
+          <a class="series-row" href={href(next)} rel="next">
+            <span class="series-row-label">次の記事</span>
+            <span class="series-row-heading">{displayHeading(next.data)}</span>
+          </a>
+        )}
+      </nav>
+    )
+  ) : (
+    <nav class="series-rail" aria-label={`シリーズ「${series.title}」`}>
+      <p class="series-rail-title">
+        <a href={`/blog/series/${series.id}/`}>{series.title}</a>
+      </p>
+      <ol>
+        {posts.map((post) => (
+          <li>
+            {post.id === currentId ? (
+              <span aria-current="page">{displayHeading(post.data)}</span>
+            ) : (
+              <a href={href(post)}>{displayHeading(post.data)}</a>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<style>
+  .series-end {
+    margin-block: var(--space-12) var(--space-8);
+    border-top: 1px solid var(--border);
+  }
+
+  .series-end-title {
+    display: flex;
+    justify-content: space-between;
+    padding-block: var(--space-3);
+    font-size: var(--text-caption);
+    color: var(--muted-foreground);
+  }
+
+  .series-end-title a {
+    color: inherit;
+  }
+
+  .series-row {
+    display: block;
+    min-height: var(--target);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--border);
+    color: var(--foreground);
+    text-decoration: none;
+  }
+
+  .series-row-label {
+    display: block;
+    font-size: var(--text-caption);
+    color: var(--muted-foreground);
+  }
+
+  .series-row-heading {
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    .series-row:hover .series-row-heading {
+      color: var(--link);
+      text-decoration: underline;
+    }
+  }
+
+  .series-rail {
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+    font-size: var(--text-small);
+  }
+
+  .series-rail-title {
+    margin-bottom: var(--space-3);
+    font-weight: 600;
+  }
+
+  .series-rail-title a {
+    color: var(--muted-foreground);
+  }
+
+  .series-rail ol {
+    list-style: decimal;
+    padding-left: 1.5em;
+    color: var(--muted-foreground);
+  }
+
+  .series-rail li {
+    padding-block: var(--space-1);
+  }
+
+  .series-rail a {
+    color: var(--muted-foreground);
+  }
+
+  .series-rail [aria-current] {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+</style>

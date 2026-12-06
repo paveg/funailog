@@ -384,7 +384,7 @@ import AffiliateCard from '@/components/AffiliateCard.astro';
       <section>
         <h2>Typography — Heading Scale</h2>
         <p class="type-meta">
-          font-family: LINE Seed JP (--font-heading) / clamp() responsive sizing
+          font-family: device fonts (--font-heading) / clamp() responsive sizing
           / text-wrap: balance
         </p>
         <div class="type-heading-scale">
@@ -443,7 +443,7 @@ import AffiliateCard from '@/components/AffiliateCard.astro';
       <section>
         <h2>Typography — Body Text</h2>
         <p class="type-meta">
-          font-family: LINE Seed JP (--font-body) / max-width: 38em /
+          font-family: device fonts (--font-body) / max-width: 38em /
           line-height: 1.8 / text-wrap: pretty
         </p>
         <div class="type-body-demo">
@@ -453,8 +453,8 @@ import AffiliateCard from '@/components/AffiliateCard.astro';
             文字に相当し、視線の往復距離を適切に保ちます。
           </p>
           <p>
-            LINE Seed JP は LINE
-            が開発したユニバーサルデザインフォントです。ゴシック体をベースにしながら、文字の隙間を広くとることで視認性を高めています。ガジェットレビューや技術記事の本文にも違和感なく馴染みます。
+            本文と見出しは端末のフォントで表示します。Web
+            フォントを読み込まないので、最初の表示が速くなります。
           </p>
           <p>
             This paragraph demonstrates mixed Japanese-English text rendering.
@@ -528,9 +528,9 @@ export default config;`}
 
         <div style="margin-top: 1.5rem;">
           <Code
-            code={`pnpm build && pnpm preview
+            code={`bun run build && bun run preview
 # or
-pnpm dev`}
+bun run dev`}
             lang="bash"
             title="Terminal"
           />
@@ -806,8 +806,8 @@ pnpm dev`}
           title="Dell U4025QW 39.7インチ 曲面モニター"
           description="5K2K 解像度、Thunderbolt 4 対応、KVM 内蔵の究極のウルトラワイドモニター"
           image="https://placehold.co/180x140/f5f5f5/666?text=U4025QW"
-          amazon={{ asin: 'B0DK1VQ1YZ', price: '¥199,800' }}
-          rakuten={{ href: '#rakuten', price: '¥198,000' }}
+          amazon={{ asin: 'B0DK1VQ1YZ' }}
+          rakuten={{ href: '#rakuten' }}
         />
       </section>
 

@@ -13,7 +13,6 @@ import { TailwindIndicator } from '@/components/tailwind-indicator';
 import { ui, defaultLang, type SupportedLang } from '@/i18n/ui';
 import { useTranslations } from '@/i18n/utils';
 import { ensureTrailingSlash } from '@/lib/utils';
-import fontsCssUrl from '@/styles/fonts.css?url';
 
 export type Props = {
   title: string;
@@ -35,10 +34,20 @@ export type Props = {
     hreflang: keyof typeof ui | 'x-default';
   }[];
   jsonLdSchema?: JsonLdSchema | JsonLdSchema[];
+  wide?: boolean;
 };
 
-const { title, description, path, og, lang, noindex, hreflangs, jsonLdSchema } =
-  Astro.props;
+const {
+  title,
+  description,
+  path,
+  og,
+  lang,
+  noindex,
+  hreflangs,
+  jsonLdSchema,
+  wide = false,
+} = Astro.props;
 const tLayout = useTranslations(
   (lang && lang in ui ? lang : defaultLang) as SupportedLang,
 );
@@ -59,15 +68,6 @@ if (!meta) {
     <meta charset="utf-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link
-      rel="stylesheet"
-      href={fontsCssUrl}
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link rel="stylesheet" href={fontsCssUrl} />
-    </noscript>
     <link
       rel="canonical"
       href={new URL(ensureTrailingSlash(path), site).toString()}
@@ -181,7 +181,12 @@ if (!meta) {
       {tLayout('a11y.skipToContent')}
     </a>
     <Header />
-    <div class="mx-auto max-w-4xl space-y-4 px-4 py-5">
+    <div
+      class:list={[
+        'mx-auto space-y-4 px-(--gutter) py-5',
+        wide ? 'max-w-[64rem]' : 'max-w-4xl',
+      ]}
+    >
       <main id="main-content" class="grow leading-7">
         <slot />
       </main>

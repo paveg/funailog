@@ -1,18 +1,4 @@
-#!/usr/bin/env tsx
-/**
- * Blog content validator — catches issues that only surface at build/render time.
- *
- * Checks:
- * 1. Frontmatter schema (required fields, valid category enum, date format)
- * 2. MDX parse errors (syntax issues caught before build)
- * 3. Broken emphasis (** rendered as literal text instead of bold)
- * 4. Internal links (broken paths, missing posts, links from published posts to drafts)
- * 5. Disclosure (real name, MAC address, global IPv6 address, email address)
- *
- * Usage:
- *   pnpm validate:content                    # All blog MDX files
- *   pnpm validate:content src/content/blog/2026/my-post.mdx  # Specific files
- */
+#!/usr/bin/env bun
 
 import { readFileSync, existsSync } from 'node:fs';
 import { globSync } from 'node:fs';
@@ -20,11 +6,24 @@ import { resolve, relative } from 'node:path';
 
 import { parse as parseYAML } from 'yaml';
 
+import { aiFieldError } from '../src/lib/ai-disclosure';
 import {
   checkInternalLink,
   findDisclosures,
   type DisclosureLabel,
 } from '../src/lib/content-checks';
+import { findHeadingViolations } from '../src/lib/heading-rules';
+import { hasNumberSpacing } from '../src/lib/ja-spacing';
+import { findKatakanaTerms } from '../src/lib/ja-terms';
+import {
+  findBrokenFragmentLinks,
+  findProseWarnings,
+  findUnknownCallouts,
+} from '../src/lib/prose-checks';
+import { CALLOUTS } from '../src/lib/rehype-prose';
+import { isRemoteImage } from '../src/lib/remote-images';
+import { tagProblems } from '../src/lib/tags';
+import { isTopic, TOPIC_IDS } from '../src/lib/topics';
 
 // ── Frontmatter schema ──────────────────────────────────────────────
 
@@ -55,6 +54,10 @@ function validateFrontmatter(
     }
   }
 
+  if (data.heading !== undefined && typeof data.heading !== 'string') {
+    errors.push({ field: 'heading', message: 'must be a string' });
+  }
+
   // published: required date
   if (data.published == null) {
     errors.push({ field: 'published', message: 'required (date)' });
@@ -79,6 +82,21 @@ function validateFrontmatter(
       field: 'category',
       message: `invalid: "${data.category}" (valid: ${[...VALID_CATEGORIES].join(', ')})`,
     });
+  }
+
+  const published =
+    data.published instanceof Date
+      ? data.published
+      : new Date(String(data.published));
+  if (!isNaN(published.getTime())) {
+    if (!isTopic(data.topic)) {
+      errors.push({
+        field: 'topic',
+        message: `required, one of ${TOPIC_IDS.join(', ')} (src/lib/topics.ts)`,
+      });
+    }
+    const aiError = aiFieldError(data.ai, published);
+    if (aiError) errors.push({ field: 'ai', message: aiError });
   }
 
   // tags: optional but must be string array
@@ -227,6 +245,92 @@ function loadPostIds() {
 
 const postIds = loadPostIds();
 
+const allTags = globSync('src/content/blog/*/*.mdx').flatMap((file) => {
+  const { data } = extractFrontmatter(readFileSync(file, 'utf-8'));
+  return Array.isArray(data?.tags) ? data.tags.map(String) : [];
+});
+
+// The allow list holds only posts that predate the heading rules (PR #243).
+const HEADING_RULES_SINCE = new Date('2026-12-05');
+
+const headingAllowList: Record<string, string[]> = JSON.parse(
+  readFileSync('heading-rules.allow.json', 'utf-8'),
+);
+
+async function findJaTextIssues(mdxBody: string) {
+  const { unified } = await import('unified');
+  const remarkParse = (await import('remark-parse')).default;
+  const remarkMdx = (await import('remark-mdx')).default;
+  const remarkGfm = (await import('remark-gfm')).default;
+  const { visit } = await import('unist-util-visit');
+  const found: { line: number; text: string }[] = [];
+  try {
+    const tree = unified()
+      .use(remarkParse)
+      .use(remarkGfm)
+      .use(remarkMdx)
+      .parse(mdxBody);
+    visit(tree, 'text', (node, _index, parent) => {
+      if (parent?.type === 'link' && parent.url === node.value) return;
+      if (hasNumberSpacing(node.value)) {
+        found.push({
+          line: node.position?.start.line ?? 0,
+          text: `number spacing: "${node.value.slice(0, 40)}" (bun run fix:ja)`,
+        });
+      }
+      for (const { found: term, canonical } of findKatakanaTerms(node.value)) {
+        found.push({
+          line: node.position?.start.line ?? 0,
+          text: `write ${canonical}, not ${term} (bun run fix:ja)`,
+        });
+      }
+    });
+  } catch {
+    // MDX parse errors are reported separately
+  }
+  return found;
+}
+
+async function parseMdx(mdxBody: string) {
+  const { unified } = await import('unified');
+  const remarkParse = (await import('remark-parse')).default;
+  const remarkMdx = (await import('remark-mdx')).default;
+  const remarkGfm = (await import('remark-gfm')).default;
+  try {
+    return unified()
+      .use(remarkParse)
+      .use(remarkGfm)
+      .use(remarkMdx)
+      .parse(mdxBody);
+  } catch {
+    return undefined;
+  }
+}
+
+async function findRemoteImages(mdxBody: string) {
+  const { unified } = await import('unified');
+  const remarkParse = (await import('remark-parse')).default;
+  const remarkMdx = (await import('remark-mdx')).default;
+  const remarkGfm = (await import('remark-gfm')).default;
+  const { visit } = await import('unist-util-visit');
+  const found: { line: number; url: string }[] = [];
+  try {
+    const tree = unified()
+      .use(remarkParse)
+      .use(remarkGfm)
+      .use(remarkMdx)
+      .parse(mdxBody);
+    visit(tree, 'image', (node) => {
+      if (isRemoteImage(node.url)) {
+        found.push({ line: node.position?.start.line ?? 0, url: node.url });
+      }
+    });
+  } catch {
+    // MDX parse errors are reported separately
+  }
+  return found;
+}
+
 async function findLinkUrls(mdxBody: string): Promise<string[]> {
   const { unified } = await import('unified');
   const remarkParse = (await import('remark-parse')).default;
@@ -321,11 +425,101 @@ async function validateFile(filePath: string): Promise<FileResult> {
   }
 
   // 3. Broken emphasis
+  for (const { line, message } of findUnknownCallouts(
+    body,
+    Object.keys(CALLOUTS),
+  )) {
+    result.errors.push(`line ~${line}: ${message}`);
+  }
+
+  for (const [card] of body.matchAll(/<AffiliateCard[\s\S]*?\/>/g)) {
+    if (/\bprice\s*:/.test(card)) {
+      result.errors.push(
+        'AffiliateCard: remove the typed price; prices come from the shop APIs at build time',
+      );
+    }
+  }
+
   const emphasisIssues = await findBrokenEmphasis(body);
   for (const issue of emphasisIssues) {
     result.errors.push(
       `broken emphasis at line ~${issue.line}: literal "**" found in text → "${issue.excerpt}"`,
     );
+  }
+
+  if (data && typeof data.title === 'string') {
+    const postId = rel
+      .replace(/^src\/content\/blog\//, '')
+      .replace(/\.mdx$/, '');
+    const allowed = new Set(headingAllowList[postId] ?? []);
+    if (
+      allowed.size > 0 &&
+      new Date(String(data.published)) >= HEADING_RULES_SINCE
+    ) {
+      result.errors.push(
+        'heading-rules.allow.json lists a post published after the heading rules; fix its headings instead',
+      );
+    }
+    const found = findHeadingViolations({
+      title: data.title,
+      heading: typeof data.heading === 'string' ? data.heading : undefined,
+      body,
+    });
+    for (const v of found) {
+      if (!allowed.has(v.key))
+        result.errors.push(`heading rules: ${v.message}`);
+    }
+    const foundKeys = new Set(found.map((v) => v.key));
+    for (const key of allowed) {
+      if (!foundKeys.has(key)) {
+        result.warnings.push(
+          `heading-rules.allow.json: "${key}" no longer applies; remove it`,
+        );
+      }
+    }
+  }
+
+  for (const key of ['title', 'heading', 'description'] as const) {
+    const value = data?.[key];
+    if (typeof value === 'string' && hasNumberSpacing(value)) {
+      result.errors.push(
+        `number spacing in ${key}: "${value}" (bun run fix:ja)`,
+      );
+    }
+  }
+  const proseFields = [
+    ...(['title', 'heading', 'description'] as const).map((key) => data?.[key]),
+    ...(Array.isArray(data?.tags) ? data.tags : []),
+  ].filter((value): value is string => typeof value === 'string');
+  for (const value of proseFields) {
+    for (const { found, canonical } of findKatakanaTerms(value)) {
+      result.errors.push(
+        `frontmatter: write ${canonical}, not ${found} (bun run fix:ja)`,
+      );
+    }
+  }
+  for (const problem of tagProblems(
+    Array.isArray(data?.tags) ? data.tags.map(String) : [],
+    allTags,
+  )) {
+    result.errors.push(`frontmatter: ${problem}`);
+  }
+  for (const { line, text } of await findJaTextIssues(body)) {
+    result.errors.push(`line ~${line}: ${text}`);
+  }
+
+  for (const { line, url } of await findRemoteImages(body)) {
+    result.errors.push(
+      `remote image at line ~${line}: ${url} (put it in src/assets)`,
+    );
+  }
+
+  const tree = await parseMdx(body);
+  for (const { line, message } of tree ? findProseWarnings(tree) : []) {
+    result.warnings.push(`prose at line ~${line}: ${message}`);
+  }
+  for (const { line, message } of tree ? findBrokenFragmentLinks(tree) : []) {
+    result.errors.push(`line ~${line}: ${message}`);
   }
 
   // 4. Internal links

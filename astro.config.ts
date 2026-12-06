@@ -15,7 +15,11 @@ import rehypeMermaid from 'rehype-mermaid';
 import rehypeSlug from 'rehype-slug';
 
 import rehypeBudoux from './src/lib/rehype-budoux';
-import rehypeTableWrapper from './src/lib/rehype-table-wrapper';
+import {
+  rehypeFootnotePopovers,
+  rehypeQuotes,
+  rehypeTables,
+} from './src/lib/rehype-prose';
 import rehypeUnwrapSvgP from './src/lib/rehype-unwrap-svg-p';
 import remarkLink from './src/lib/remark-link';
 import { remarkReadingTime } from './src/lib/remark-reading-time';
@@ -36,10 +40,6 @@ function readContent(path: string): string | undefined {
 
 // https://astro.build/config
 export default defineConfig({
-  // Dev server binds to localhost only (Astro default).
-  // Do NOT set `server.host: true` without explicit intent — exposing
-  // the Vite dev server on 0.0.0.0 lets anyone on the same LAN read
-  // arbitrary project files via known Vite CVEs.
   integrations: [
     react(),
     embeds({
@@ -65,12 +65,6 @@ export default defineConfig({
     format: 'directory',
     inlineStylesheets: 'always',
   },
-  image: {
-    // ブログ記事で参照するリモート画像（microCMS 添付・imgix 経由の手動アップロード）を
-    // ビルド時最適化の対象にする。未登録のリモートドメインは astro:assets の <Image> で
-    // 最適化がスキップされる。
-    domains: ['images.microcms-assets.io', 'funailog.imgix.net'],
-  },
   prefetch: {
     defaultStrategy: 'hover',
     prefetchAll: true,
@@ -86,7 +80,7 @@ export default defineConfig({
     processor: unified({
       smartypants: false,
       remarkRehype: {
-        footnoteLabel: 'footnote',
+        footnoteLabel: '脚注',
         footnoteBackLabel: '↩',
       },
       remarkPlugins: [remarkLink, remarkReadingTime],
@@ -114,7 +108,9 @@ export default defineConfig({
           },
         ],
         rehypeUnwrapSvgP,
-        rehypeTableWrapper,
+        rehypeTables,
+        rehypeQuotes,
+        rehypeFootnotePopovers,
         // BudouX <wbr> for headings only: gives phrase-aware wrapping on all
         // browsers (incl. iOS WebKit, where word-break: auto-phrase is ignored).
         // Runs after autolink-headings; <a> is excluded so the # anchor stays atomic.

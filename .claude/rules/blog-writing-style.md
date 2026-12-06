@@ -153,6 +153,15 @@ paths: src/content/blog/**
 
 ## フォーマット規則
 
+### 数字の間隔とカタカナ語の長音
+
+`bun run lint:content` が検査し、`bun run fix:ja` が直す（規則は `src/lib/ja-spacing.ts`、`src/lib/ja-terms.ts`）。
+
+### タグ
+
+新しいタグを作る前に `/blog/tags/` の既存タグを使えないか確認する。
+一般的な概念は日本語（シェル）、固有名詞は公式の表記（Ghostty）。
+
 ### リンク
 
 - 裸URLは自動的にリンクカードになるため、単独行に配置

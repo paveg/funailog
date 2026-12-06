@@ -1,5 +1,5 @@
 main:
-  defaultImage: https://funailog.imgix.net/defaultImage.png?auto=format,compress,enhance
+  defaultImage: https://www.funailog.com/og-default.png
 rss:
   title: フナイログ
   description: ガジェットやエンジニアリングがメインのライフログ
@@ -13,3 +13,7 @@ links:
 affiliate:
   amazon:
     associateId: 'funailog-22'
+  # ValueCommerce MyLink for Yahoo!ショッピング (site フナイログ). Public: every link carries them.
+  yahoo:
+    sid: '3766192'
+    pid: '892767864'

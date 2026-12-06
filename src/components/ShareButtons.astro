@@ -31,26 +31,21 @@ const platforms = [
 const hatenaHref = `https://b.hatena.ne.jp/entry/${encodeURIComponent(url)}`;
 ---
 
-<div class="mt-12">
-  <div class="flex flex-wrap items-center justify-center gap-2">
+<div class="not-prose mt-2 flex items-center gap-2">
+  <span class="text-muted-foreground mr-1 text-sm">{t('share.label')}</span>
+  <div class="-mx-1 flex items-center">
     {
       platforms.map((p) => (
         <a
           href={p.href}
           target="_blank"
           rel="noopener noreferrer"
-          class="border-border hover:bg-accent hover:text-accent-foreground text-muted-foreground inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs transition-colors"
+          class="share-icon"
           aria-label={p.label}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="size-3.5"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-          >
+          <svg class="size-[18px]" viewBox="0 0 24 24" fill="currentColor">
             <path d={p.pathD} />
           </svg>
-          {p.name}
         </a>
       ))
     }
@@ -58,36 +53,18 @@ const hatenaHref = `https://b.hatena.ne.jp/entry/${encodeURIComponent(url)}`;
       href={hatenaHref}
       target="_blank"
       rel="noopener noreferrer"
-      class="border-border hover:bg-accent hover:text-accent-foreground text-muted-foreground inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs transition-colors"
-      aria-label={t('share.hatena')}
+      class="share-icon font-sans text-[15px] font-bold tracking-tight"
+      aria-label={t('share.hatena')}>B!</a
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="size-3.5"
-        viewBox="0 0 24 24"
-        fill="currentColor"
-      >
-        <text
-          x="12"
-          y="17"
-          text-anchor="middle"
-          font-size="16"
-          font-weight="bold"
-          font-family="system-ui">B!</text
-        >
-      </svg>
-      Hatena
-    </a>
     <button
       id="copy-link-btn"
       type="button"
-      class="border-border hover:bg-accent hover:text-accent-foreground text-muted-foreground inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs transition-colors"
+      class="share-icon"
       aria-label={t('share.copyLink')}
       data-url={url}
     >
       <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="size-3.5"
+        class="size-[18px]"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -100,12 +77,13 @@ const hatenaHref = `https://b.hatena.ne.jp/entry/${encodeURIComponent(url)}`;
         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
         ></path>
       </svg>
-      <span
-        data-copy-label={t('share.copyLink')}
-        data-copied-label={t('share.copied')}>{t('share.copyLink')}</span
-      >
     </button>
   </div>
+  <span
+    id="copy-link-status"
+    class="text-muted-foreground text-sm"
+    role="status"
+    data-copied-label={t('share.copied')}></span>
 </div>
 
 <script>
@@ -115,7 +93,8 @@ const hatenaHref = `https://b.hatena.ne.jp/entry/${encodeURIComponent(url)}`;
     _copyLinkController?.abort();
 
     const btn = document.getElementById('copy-link-btn');
-    if (!btn) return;
+    const status = document.getElementById('copy-link-status');
+    if (!btn || !status) return;
 
     _copyLinkController = new AbortController();
     const { signal } = _copyLinkController;
@@ -128,16 +107,10 @@ const hatenaHref = `https://b.hatena.ne.jp/entry/${encodeURIComponent(url)}`;
 
         try {
           await navigator.clipboard.writeText(url);
-          const label = btn.querySelector('span');
-          if (label) {
-            const orig = label.dataset.copyLabel ?? label.textContent;
-            label.textContent = label.dataset.copiedLabel ?? 'Copied!';
-            btn.classList.add('text-foreground', 'bg-accent');
-            setTimeout(() => {
-              label.textContent = orig;
-              btn.classList.remove('text-foreground', 'bg-accent');
-            }, 2000);
-          }
+          status.textContent = status.dataset.copiedLabel ?? 'Copied';
+          setTimeout(() => {
+            status.textContent = '';
+          }, 2000);
         } catch {
           console.warn('Failed to copy to clipboard');
         }

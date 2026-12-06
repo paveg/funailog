@@ -1,13 +1,56 @@
 @reference "./theme.css";
 
 /* ─── Category badge ──────────────────────────────────── */
-.category-badge {
-  @apply bg-muted hover:bg-accent hover:text-foreground rounded px-1.5 py-0.5 text-xs capitalize transition-colors;
+.article-meta {
+  @apply flex flex-wrap gap-x-3;
+}
+.article-meta a,
+.article-meta-link {
+  @apply transition-colors;
+}
+@media (hover: hover) {
+  .article-meta a:hover,
+  .article-meta-link:hover {
+    @apply text-foreground underline underline-offset-3;
+  }
 }
 
 /* ─── Tag link ────────────────────────────────────────── */
 .tag-link {
-  @apply text-muted-foreground hover:text-foreground text-xs transition-colors;
+  @apply text-muted-foreground inline-flex min-h-(--target) items-center text-sm transition-colors;
+}
+.footer-link {
+  @apply text-muted-foreground inline-flex min-h-(--target) items-center transition-colors;
+}
+.footer-icon {
+  @apply text-muted-foreground inline-flex size-(--target) items-center justify-center transition-colors;
+}
+@media (hover: hover) {
+  .footer-link:hover,
+  .footer-icon:hover {
+    @apply text-foreground;
+  }
+}
+
+.share-icon {
+  @apply text-muted-foreground inline-flex size-(--target) items-center justify-center rounded-full transition-colors;
+}
+@media (hover: hover) {
+  .share-icon:hover {
+    @apply text-foreground;
+  }
+}
+
+.tag-row {
+  @apply flex gap-x-4 overflow-x-auto whitespace-nowrap;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+@media (hover: hover) {
+  .tag-link:hover {
+    @apply text-foreground;
+  }
 }
 
 /* ─── Post title (in lists/cards) ─────────────────────── */
@@ -17,4 +60,104 @@
 
 .post-title-hover {
   @apply group-hover:text-link;
+}
+
+.post-row-link {
+  @apply border-border grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-b py-4 no-underline;
+}
+.post-row-meta {
+  @apply text-muted-foreground mt-0 mb-1 flex flex-wrap gap-x-2 text-(length:--text-caption) leading-normal;
+}
+.post-row-heading {
+  @apply font-heading text-foreground m-0 text-base font-semibold text-balance transition-colors duration-150;
+}
+@media (hover: hover) {
+  .post-row-link:hover .post-row-heading {
+    @apply text-link;
+  }
+}
+.post-row-description {
+  @apply text-muted-foreground mt-1 mb-0 line-clamp-2 text-sm;
+}
+.post-row-thumb {
+  @apply border-border bg-muted aspect-[1200/630] w-24 rounded-(--radius-md) border object-cover sm:w-40;
+}
+
+.post-nav-list {
+  @apply mb-6 flex flex-wrap gap-2;
+}
+.post-nav-chip {
+  @apply border-input text-muted-foreground inline-flex min-h-(--target) items-center gap-1.5 rounded-full border px-3 text-sm transition-colors;
+}
+@media (hover: hover) {
+  .post-nav-chip:hover {
+    @apply text-foreground;
+  }
+}
+
+.post-nav {
+  @apply border-border mb-6 overflow-x-auto border-b;
+  margin-inline: calc(-1 * var(--gutter));
+  scrollbar-width: none;
+}
+.post-nav ul {
+  @apply flex gap-4 whitespace-nowrap;
+  padding-inline: var(--gutter);
+}
+.post-nav .post-nav-chip {
+  @apply -mb-px rounded-none border-0 border-b-2 border-transparent px-0;
+}
+.post-nav .post-nav-chip[aria-current='page'] {
+  @apply text-foreground border-foreground font-semibold;
+}
+.post-nav-count {
+  @apply font-code text-(length:--text-caption);
+}
+.dark .post-row-thumb[src^='/api/thumb/'] {
+  @apply brightness-75;
+}
+
+:root .expressive-code .copy button {
+  width: var(--target);
+  height: var(--target);
+}
+
+.affiliate-card {
+  @apply border-border my-6 grid grid-cols-[minmax(0,1fr)] gap-3 rounded-(--radius-md) border p-4;
+}
+.affiliate-card:has(.affiliate-card-image) {
+  @apply grid-cols-[5rem_minmax(0,1fr)] sm:grid-cols-[7.5rem_minmax(0,1fr)];
+}
+.affiliate-card-image {
+  @apply bg-muted flex aspect-square items-center justify-center overflow-hidden rounded-(--radius-md) p-2;
+}
+.affiliate-card-image img {
+  @apply m-0 max-h-full w-auto object-contain;
+}
+.affiliate-card-title {
+  @apply text-foreground m-0 text-base font-semibold;
+}
+.affiliate-card-pr {
+  @apply text-muted-foreground border-input ml-2 inline-block rounded-sm border px-1 align-middle text-(length:--text-caption) leading-snug font-normal;
+}
+.affiliate-card-description {
+  @apply text-muted-foreground m-0 mt-1 line-clamp-2 text-sm;
+}
+.affiliate-card-shops,
+.affiliate-card-note {
+  grid-column: 1 / -1;
+}
+.affiliate-card-shops {
+  @apply grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2;
+}
+.affiliate-shop {
+  @apply border-input text-foreground inline-flex min-h-(--target) items-center justify-between gap-2 rounded-(--radius-md) border px-3 text-sm font-medium no-underline transition-colors;
+}
+@media (hover: hover) {
+  .affiliate-shop:hover {
+    @apply bg-muted;
+  }
+}
+.affiliate-card-note {
+  @apply text-muted-foreground m-0 text-(length:--text-caption);
 }

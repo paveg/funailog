@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 
 import ogImage from '@/components/ogImage';
 import { isVisible } from '@/lib/posts';
+import { TOPICS } from '@/lib/topics';
 
 const docs = await getCollection('page');
 const posts = (await getCollection('blog')).filter(isVisible);
@@ -25,8 +26,8 @@ export const GET: APIRoute = async ({ params }) => {
         isPost
           ? (article.data.lastUpdated ?? article.data.published)
           : undefined,
-        article.data.emoji ?? undefined,
         isPost ? article.data.category : undefined,
+        isPost ? TOPICS[article.data.topic].emoji : undefined,
       );
       res = new Response(image as unknown as BodyInit);
     }

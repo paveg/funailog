@@ -63,7 +63,7 @@ description: Use when writing a new funailog blog article or turning notes in .a
 
 - `origin/main` から記事用のブランチを切ります
 - `isPublished: false` のまま書きます
-- 導入の末尾に、AI を使った範囲を書きます（例: 「調査・事実確認に AI（Claude）を使い、AI が書いた下書きを僕が校正する形で執筆しています」）。実際に担った作業に合わせ、工程 10 で筆者に確かめます
+- 導入の末尾に、AI を使った範囲を書きます（例: 「調査・事実確認に AI（Claude）を使い、AI が書いた下書きを僕が校正する形で執筆しています」）。実際に担った作業に合わせ、工程 10 で筆者に確かめます。frontmatter の `ai` にも同じ程度を入れます（AI の下書きを校正したら `drafted`、調査や校正の補助だけなら `assisted`、使っていなければ `none`）
 - 読者が判断に使わない細かい数値は丸めます。根拠になる数値は残します
 - 自然な日本語で言い切れるカタカナ語は置き換えます。API の項目名や定着した語は残します
 - 金額は円で書きます。別の概念を同じ語でまとめません。筆者が未経験の領域は、そう明記します
@@ -116,7 +116,7 @@ verify-doc-claims src/content/blog/{year}/{slug}.mdx .ai/{slug}-diagrams.md
 
 - `fact-check.md` §5 の開示チェックを、本文、frontmatter、図の中の文字に対して行う。地名は、自宅や勤務先など筆者の居場所につながるものを伏せ、旅先の地名は残す
 - 「公開しない」リストとドラフトを照合する
-- `pnpm lint:content` を実行する（伏せる情報で拾うのは、本名、MAC アドレス、グローバル IPv6、メールアドレスだけです）
+- `bun run lint:content` を実行する（伏せる情報で拾うのは、本名、MAC アドレス、グローバル IPv6、メールアドレスだけです）
 - 載せる画像を 1 枚ずつ開く。frontmatter の `heroImage`、`public/` の画像、外部 URL の画像も含む。画像の中の ID やホスト名、顔、車のナンバー、部屋番号、映り込み、撮影禁止の場所を見て、画面の数値が本文と一致するかも確かめる
 - `identify -verbose {画像} | grep -E 'exif:(Make|Model|GPS|DateTime)'` で、リポジトリに入れる画像に撮影情報が無いことを確かめる（出力が無ければ合格）。`public/` の画像と、`astro.config.ts` の `image.domains` に無いドメインの画像は、ビルドで変換されずそのまま配信されます
 
@@ -150,8 +150,8 @@ verify-doc-claims src/content/blog/{year}/{slug}.mdx .ai/{slug}-diagrams.md
 
 1. `isPublished: true` にする
 2. 関連する既存の記事があれば、そこからこの記事へリンクを 1 本張る（公開記事から下書きへのリンクは検査で落ちるので、ここで張ります）。足した文は `skeptic` で本文と照合する。関連する記事が無ければ、その旨を完成レポートに書く
-3. 新しい外部 URL を単独行に置いたなら `pnpm link-cards:warm` を実行し、`src/data/link-cards.json` の更新もコミットに含める
-4. `pnpm lint` と `pnpm build` を実行する
+3. 新しい外部 URL を単独行に置いたなら `bun run link-cards:warm` を実行し、`src/data/link-cards.json` の更新もコミットに含める
+4. `bun run lint` と `bun run build` を実行する
 5. ローカルにコミットする。push はまだしません
 6. 実行した工程と結果を完成レポートにまとめ、`writing` の Phase 7 の項目（最終稿を含む）とあわせて報告する。リポジトリは公開なので、push した内容は履歴に残ります。依頼に PR が含まれていても、筆者が最終稿を読むまで push しません
 7. 筆者の返答のあとで push して PR を作り、auto-merge を有効にする。素材ノートや grill の答えを PR 本文やコミットメッセージに写しません

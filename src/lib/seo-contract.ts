@@ -4,9 +4,6 @@ import { visit } from 'unist-util-visit';
 
 import type { Element, Root } from 'hast';
 
-// SEO 契約: 外から参照される出力（URL、canonical、OG、フィード、sitemap、リダイレクト）を
-// ビルド結果から抜き出し、変更前後で比べる。作り直しで検索流入や SNS のプレビューを壊さないための検査。
-
 export type PageFacts = {
   canonical?: string;
   title?: string;
@@ -29,7 +26,6 @@ export type Snapshot = {
   files: string[];
 };
 
-// 意図した変更だけを通すための許可リスト（seo-contract.allow.json）。
 export type Allowance = {
   removed?: string[];
   changed?: Record<string, Array<keyof PageFacts>>;
@@ -90,7 +86,6 @@ export const extractPage = (html: string): PageFacts => {
   return facts;
 };
 
-// dist/blog/2026/x/index.html → /blog/2026/x/、dist/404.html → /404.html
 export const pagePath = (relativeFile: string): string => {
   const file = relativeFile.split('\\').join('/');
   if (file === 'index.html') return '/';
@@ -120,7 +115,6 @@ export const parseRedirects = (text: string): Record<string, Redirect> => {
 const isPermanent = (r: Redirect): boolean =>
   r.status === 301 || r.status === 308;
 
-// 消えたページの行き先が恒久リダイレクトで用意されているか。`/a/*` の splat も見る。
 export const redirectFor = (
   path: string,
   redirects: Record<string, Redirect>,
@@ -134,18 +128,34 @@ export const redirectFor = (
   return undefined;
 };
 
-// 変わると外部の参照が壊れる項目。許可リストに無ければエラー。
-const STRICT: Array<keyof PageFacts> = [
+const ERROR_FIELDS: Array<keyof PageFacts> = [
   'canonical',
   'ogImage',
   'ogUrl',
   'robots',
 ];
-// 記事の編集で普通に変わる項目。差分は警告として見せるだけ。
-const SOFT: Array<keyof PageFacts> = ['title', 'description', 'twitterCard'];
+const WARNING_FIELDS: Array<keyof PageFacts> = [
+  'title',
+  'description',
+  'twitterCard',
+];
 
 const same = (a: unknown, b: unknown): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
+
+const allowedChanges = (
+  path: string,
+  changed: Allowance['changed'] = {},
+): Set<keyof PageFacts> =>
+  new Set(
+    Object.entries(changed)
+      .filter(([pattern]) =>
+        pattern.endsWith('*')
+          ? path.startsWith(pattern.slice(0, -1))
+          : pattern === path,
+      )
+      .flatMap(([, keys]) => keys),
+  );
 
 export const diffSnapshots = (
   base: Snapshot,
@@ -166,14 +176,14 @@ export const diffSnapshots = (
       else errors.push(`${path}: page removed without a 301 redirect`);
       continue;
     }
-    const changedOk = new Set(allow.changed?.[path] ?? []);
-    for (const key of STRICT) {
+    const changedOk = allowedChanges(path, allow.changed);
+    for (const key of ERROR_FIELDS) {
       if (same(before[key], after[key]) || changedOk.has(key)) continue;
       errors.push(
         `${path}: ${key} changed from ${String(before[key])} to ${String(after[key])}`,
       );
     }
-    for (const key of SOFT) {
+    for (const key of WARNING_FIELDS) {
       if (same(before[key], after[key])) continue;
       warnings.push(
         `${path}: ${key} changed from ${String(before[key])} to ${String(after[key])}`,

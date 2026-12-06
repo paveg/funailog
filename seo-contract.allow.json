@@ -1,5 +1,8 @@
 {
-  "removed": [],
-  "changed": {},
+  "removed": ["/api/cv.pdf"],
+  "changed": {
+    "*": ["ogImage"],
+    "/blog/tags/*": ["robots"]
+  },
   "redirects": []
 }

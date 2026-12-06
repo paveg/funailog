@@ -1,17 +1,21 @@
 ---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 
 import Budoux from '@/components/Budoux.astro';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { formatYen, priceDateLabel, valueCommerceLink } from '@/lib/prices';
+import {
+  rakutenPriceForHref,
+  yahooOfferForJan,
+  yahooPriceForHref,
+} from '@/lib/shop-prices';
 
 export interface AffiliateLink {
   /** 商品ページURL（Amazon以外、またはASINを使わない場合） */
   href?: string;
   /** Amazon ASIN（自動でアフィリエイトリンク生成） */
   asin?: string;
-  /** 価格表示（例: "¥12,980"） */
-  price?: string;
 }
 
 export interface Props {
@@ -19,14 +23,16 @@ export interface Props {
   title: string;
   /** 商品説明（任意） */
   description?: string;
-  /** 商品画像URL */
-  image?: string;
+  /**
+   * Product image: your own photo imported from src/assets, or a store's image URL
+   * (store images stay on the store's server, as their programmes require).
+   */
+  image?: ImageMetadata | string;
   /** Amazonリンク情報 */
   amazon?: AffiliateLink;
   /** 楽天リンク情報 */
   rakuten?: AffiliateLink;
-  /** Yahooショッピングリンク情報 */
-  yahoo?: AffiliateLink;
+  yahoo?: AffiliateLink & { jan?: string };
   /** その他のサービス */
   other?: AffiliateLink & { label: string };
   /** PRバッジを非表示にする（デフォルト: false = 表示する） */
@@ -60,8 +66,29 @@ interface ServiceLink {
   label: string;
   href: string;
   price: string | undefined;
-  colorClass: string;
+  dotClass: string;
 }
+
+const yahooIds = meta?.data.affiliate?.yahoo;
+const [rakutenPrice, yahooOffer, yahooHrefPrice] = await Promise.all([
+  rakuten?.href ? rakutenPriceForHref(rakuten.href, title) : undefined,
+  yahoo?.jan ? yahooOfferForJan(yahoo.jan) : undefined,
+  !yahoo?.jan && yahoo?.href ? yahooPriceForHref(yahoo.href, title) : undefined,
+]);
+const yahooPrice = yahooOffer ?? yahooHrefPrice;
+const yahooTarget: string | undefined = yahoo?.jan
+  ? (yahooOffer?.url ?? `https://shopping.yahoo.co.jp/search?p=${yahoo.jan}`)
+  : undefined;
+const yahooHref =
+  yahooTarget && yahooIds
+    ? valueCommerceLink(yahooIds.sid, yahooIds.pid, yahooTarget)
+    : yahoo?.href;
+const priceDates = [rakutenPrice, yahooPrice].flatMap((price) =>
+  price ? [price.at] : [],
+);
+const oldestPriceDate = priceDates.length
+  ? new Date(Math.min(...priceDates.map((date) => date.getTime())))
+  : undefined;
 
 const services: ServiceLink[] = [];
 
@@ -73,8 +100,8 @@ if (amazon) {
     shop: 'amazon',
     label: 'Amazon',
     href,
-    price: amazon.price,
-    colorClass: 'bg-[#FF9900] hover:bg-[#FF9900]/90 text-black',
+    price: undefined,
+    dotClass: 'bg-[#FF9900]',
   });
 }
 
@@ -83,18 +110,18 @@ if (rakuten) {
     shop: 'rakuten',
     label: '楽天',
     href: rakuten.href || '#',
-    price: rakuten.price,
-    colorClass: 'bg-[#BF0000] hover:bg-[#BF0000]/90 text-white',
+    price: rakutenPrice && formatYen(rakutenPrice.yen),
+    dotClass: 'bg-[#BF0000]',
   });
 }
 
-if (yahoo) {
+if (yahooHref) {
   services.push({
     shop: 'yahoo',
     label: 'Yahoo!',
-    href: yahoo.href || '#',
-    price: yahoo.price,
-    colorClass: 'bg-[#FF0033] hover:bg-[#FF0033]/90 text-white',
+    href: yahooHref,
+    price: yahooPrice && formatYen(yahooPrice.yen),
+    dotClass: 'bg-[#FF0033]',
   });
 }
 
@@ -103,97 +130,65 @@ if (other) {
     shop: 'other',
     label: other.label,
     href: other.href || '#',
-    price: other.price,
-    colorClass: 'bg-secondary hover:bg-secondary/90 text-secondary-foreground',
+    price: undefined,
+    dotClass: 'bg-muted-foreground',
   });
 }
 ---
 
-<div class="not-prose my-6">
-  <Card className="relative overflow-hidden">
-    {/* PRバッジ */}
+<aside class="affiliate-card not-prose" aria-label={title}>
+  {
+    image && (
+      <div class="affiliate-card-image">
+        {typeof image === 'string' ? (
+          <img src={image} alt="" loading="lazy" />
+        ) : (
+          <Image src={image} alt="" height={160} loading="lazy" />
+        )}
+      </div>
+    )
+  }
+  <div class="min-w-0">
+    <p class="affiliate-card-title" data-budoux>
+      <Budoux text={title} />
+      {!hidePrBadge && <span class="affiliate-card-pr">PR</span>}
+    </p>
     {
-      !hidePrBadge && (
-        <div class="absolute top-2 right-2 z-10">
-          <Badge
-            variant="outline"
-            className="bg-background/80 backdrop-blur-sm"
-          >
-            PR
-          </Badge>
-        </div>
+      description && (
+        <p class="affiliate-card-description" data-budoux>
+          <Budoux text={description} />
+        </p>
       )
     }
-
-    <div class="flex flex-col sm:flex-row">
-      {/* 商品画像 */}
-      {
-        image && (
-          <div class="bg-muted flex shrink-0 items-center justify-center p-4 sm:w-[180px]">
-            <img
-              src={image}
-              alt={title}
-              class="m-0 max-h-[140px] w-auto object-contain"
-              loading="lazy"
-            />
-          </div>
-        )
-      }
-
-      {/* 商品情報 */}
-      <div class="flex flex-1 flex-col">
-        <CardHeader className="pb-2">
-          <h3
-            class="text-foreground m-0 line-clamp-2 text-base font-medium"
-            data-budoux
-          >
-            <Budoux text={title} />
-          </h3>
-          {
-            description && (
-              <p
-                class="text-muted-foreground m-0 line-clamp-2 text-sm"
-                data-budoux
-              >
-                <Budoux text={description} />
-              </p>
-            )
-          }
-        </CardHeader>
-
-        <CardContent className="pt-0">
-          {/* サービスリンクボタン */}
-          <div class="flex flex-wrap gap-2">
-            {
-              services.map((service) => (
-                <a
-                  href={service.href}
-                  target="_blank"
-                  rel="noopener noreferrer sponsored"
-                  data-affiliate-shop={service.shop}
-                  data-affiliate-item={title}
-                  class:list={[
-                    'inline-flex items-center gap-1.5 rounded-md px-3 py-2',
-                    'text-sm font-medium no-underline',
-                    'duration-fast transition-colors',
-                    service.colorClass,
-                  ]}
-                >
-                  <span>{service.label}</span>
-                  {/* 価格表示は PA-API 連携まで一時的に非表示
-                     （ハードコードした値が古くなり景表法上もリスクがあるため）。
-                     props.price 自体は受け取り続けるので、API 連携時に
-                     この {} を外せば復帰できる。 */}
-                </a>
-              ))
-            }
-          </div>
-        </CardContent>
-      </div>
-    </div>
-  </Card>
-</div>
-
+  </div>
+  <div class="affiliate-card-shops">
+    {
+      services.map((service) => (
+        <a
+          href={service.href}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          data-affiliate-shop={service.shop}
+          data-affiliate-item={title}
+          class="affiliate-shop"
+        >
+          <span class="flex items-center gap-2">
+            <span class:list={['size-2 rounded-full', service.dotClass]} />
+            {service.label}
+          </span>
+          {service.price && <span class="tabular-nums">{service.price}</span>}
+        </a>
+      ))
+    }
+  </div>
+  {
+    oldestPriceDate && (
+      <p class="affiliate-card-note">
+        {`価格は${priceDateLabel(oldestPriceDate)}のものです。最新の価格は各ショップでご確認ください。`}
+      </p>
+    )
+  }
+</aside>
 <script>
   document.addEventListener('click', (event) => {
     if (!window.zaraz) return;

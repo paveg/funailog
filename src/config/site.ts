@@ -33,8 +33,7 @@ export type Category = (typeof CATEGORIES)[number];
 // Default images
 export const DEFAULT_IMAGES = {
   hero: '/first-place.jpg',
-  ogImage:
-    'https://funailog.imgix.net/defaultImage.png?auto=format,compress,enhance',
+  ogImage: '/og-default.png',
 } as const;
 
 // Cache directories

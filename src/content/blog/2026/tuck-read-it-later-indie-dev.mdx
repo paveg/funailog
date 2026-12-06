@@ -1,7 +1,8 @@
 ---
 title: 自分用に作ったRead-it-laterアプリをProduct Huntに出すまで【Tuck開発記】
+heading: 'Tuck を Product Hunt に出す'
 description: Pocketの終了をきっかけに、5日間でAI搭載のRead-it-laterアプリ「Tuck」を開発。Cloudflare Workers + Hono + React 19の技術スタックと、個人開発の裏側を公開。
-heroImage: /tuck-og-image.png
+heroImage: ../../../assets/blog/2026/tuck-read-it-later-indie-dev/hero.png
 published: 2026-01-14
 tags:
   [
@@ -16,6 +17,7 @@ tags:
   ]
 isPublished: true
 category: programming
+topic: indie
 ---
 
 import Image from '@/components/markdown/Image.astro';
@@ -110,7 +112,7 @@ Pocket、Raindrop、Instapaper...どれも英語圏向け。日本語の記事�
   height={494}
 />
 
-「エッジで動く」のは API の処理です。D1 のデータベース本体は 1 か所に置かれるので、DB へのクエリはその場所まで往復します（[Cloudflare D1 のドキュメント](https://developers.cloudflare.com/d1/best-practices/read-replication/)）。
+「エッジで動く」のは API の処理です。D1 のデータベース本体は1か所に置かれるので、DB へのクエリはその場所まで往復します（[Cloudflare D1 のドキュメント](https://developers.cloudflare.com/d1/best-practices/read-replication/)）。
 
 ### なぜCloudflare？
 
@@ -228,7 +230,7 @@ AIにコードを書かせるとき、hookifyでガードレールを設けて�
 ### Product Huntローンチ後にやりたいこと
 
 - モバイルアプリ（React Native）の開発
-- ブラウザ拡張機能の改善
+- ブラウザー拡張機能の改善
 - ユーザーフィードバックを元にした機能改善
 
 ---

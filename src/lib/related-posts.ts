@@ -10,11 +10,14 @@ export function getRelatedPosts(
   current: CollectionEntry<'blog'>,
   allPosts: CollectionEntry<'blog'>[],
   limit = 3,
+  excludeIds: readonly string[] = [],
 ): CollectionEntry<'blog'>[] {
   const currentTags = new Set(current.data.tags ?? []);
 
   return allPosts
-    .filter((p) => p.id !== current.id && isVisible(p))
+    .filter(
+      (p) => p.id !== current.id && !excludeIds.includes(p.id) && isVisible(p),
+    )
     .map((post) => {
       let score = 0;
       if (post.data.category === current.data.category) score += 2;

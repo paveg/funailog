@@ -1,10 +1,12 @@
 ---
 title: 個人開発アプリをEdge構成で構築した技術スタック - Cloudflare/Hono/Expo
+heading: 'Edge 構成の個人開発スタック'
 description: Cloudflare Workers + D1 + Hono + Expoで構築した筋トレ記録アプリのEdge構成技術スタックを解説。Speed is a Feature をテーマに、オフラインファーストや楽観的更新の実装方法も紹介。
 published: 2025-12-17
 tags: ['Cloudflare', 'Hono', 'React Native', '個人開発', 'PWA']
 isPublished: true
 category: programming
+topic: backend
 ---
 
 import Image from '@/components/markdown/Image.astro';
@@ -26,7 +28,7 @@ UXのために、技術選定でも「Zero Friction」を徹底しました。
 - DX 面では Hono + Expo を採用し、個人開発でも「爆速」で機能提供できる
 
 > この技術スタックで作られた筋トレ記録アプリ **Attain** を公開中。
-> PWA対応なので、ブラウザからインストール不要で試せます。
+> PWA対応なので、ブラウザーからインストール不要で試せます。
 > [アプリを見る](https://attain-app.com/lp)
 
 ---
@@ -65,10 +67,10 @@ UXのために、技術選定でも「Zero Friction」を徹底しました。
 
 ### 1. API をユーザーの近くで動かす (Workers)
 
-従来の構成（東京リージョンのコンテナなど）ではなく、ユーザーの最も近くでコードが動く Cloudflare Workers を採用しました。
+従来の構成（東京リージョンのコンテナーなど）ではなく、ユーザーの最も近くでコードが動く Cloudflare Workers を採用しました。
 Workers はコールドスタートの影響もほとんど受けません。
 
-データベースには Cloudflare D1 (SQLite) を採用しています。ただし D1 のデータベース本体は 1 か所に置かれるので、DB へのクエリはその場所まで往復します。エッジで速くなるのは API の処理そのもので、DB アクセスまでユーザーの近くで完結するわけではありません。
+データベースには Cloudflare D1 (SQLite) を採用しています。ただし D1 のデータベース本体は1か所に置かれるので、DB へのクエリはその場所まで往復します。エッジで速くなるのは API の処理そのもので、DB アクセスまでユーザーの近くで完結するわけではありません。
 
 ### 2. 通信待ち時間をゼロに (Optimistic Updates)
 

@@ -7,6 +7,6 @@ export const remarkReadingTime = () => {
     const textOnPage = toString(tree);
     const rt = readingTime(textOnPage);
 
-    data.astro.frontmatter.minRead = rt.text;
+    data.astro.frontmatter.minRead = Math.max(1, Math.round(rt.minutes));
   };
 };

@@ -9,15 +9,11 @@
     article {
       /* prose with responsive font size */
       @apply prose dark:prose-invert max-w-none flex-grow break-words;
-      @apply text-sm md:text-base;
-
-      /* Japanese-optimized line height — slightly tighter on mobile
-       so a higher character count fits in view without feeling cramped */
-      line-height: 1.7;
-
-      @media (min-width: 48rem) {
-        line-height: 1.8;
-      }
+      @apply text-base;
+      --tw-prose-body: var(--foreground);
+      --tw-prose-bullets: var(--muted-foreground);
+      --tw-prose-counters: var(--muted-foreground);
+      line-height: 1.8;
 
       /* Let JA punctuation hang at line end for cleaner right edges
        (Safari only) and opt into browser's default JA spacing trim */
@@ -118,6 +114,11 @@
       h4,
       h5,
       h6 {
+        @media (hover: none) {
+          a:has(> span.heading-link-icon) {
+            display: none;
+          }
+        }
         a > span.heading-link-icon {
           &:after {
             content: '#';
@@ -134,7 +135,7 @@
           }
         }
       }
-      & a {
+      & a:not(.not-prose *) {
         @apply text-link underline underline-offset-3 transition-[color,text-decoration-color];
         /* Fallback for browsers without color-mix() (Safari < 16.2) */
         text-decoration-color: var(--color-link);
@@ -150,8 +151,10 @@
           text-decoration-color: currentColor;
         }
       }
-      & code {
-        @apply bg-muted font-code rounded px-1.5 py-0.5 text-xs md:text-sm;
+      & :not(pre) > code {
+        @apply bg-muted font-code rounded px-1 py-0.5;
+        font-size: max(0.875em, var(--text-caption));
+        font-weight: 400;
       }
       & p code,
       & li code,
@@ -169,8 +172,10 @@
         @apply bg-transparent p-0;
       }
       & blockquote {
-        @apply border-accent-line bg-surface-sunken my-5 rounded-r-md border-l-2 py-3 pr-4 pl-4 not-italic;
-        @apply text-foreground text-sm md:text-base;
+        @apply my-6 not-italic;
+        border-inline-start: 2px solid var(--border);
+        padding-inline-start: var(--space-4);
+        color: var(--text-sub);
 
         & p {
           @apply my-2;
@@ -183,13 +188,151 @@
         & p:last-child {
           @apply mb-0;
         }
+
+        & .quote-source {
+          font-size: var(--text-caption);
+          color: var(--muted-foreground);
+        }
+      }
+
+      & .callout {
+        @apply my-6;
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--radius-md);
+        background: var(--note-bg);
+        font-size: var(--text-small);
+
+        & p {
+          @apply my-2;
+        }
+
+        & p:last-child {
+          @apply mb-0;
+        }
+
+        & .callout-label {
+          @apply mt-0 mb-1;
+          font-size: var(--text-caption);
+          font-weight: 700;
+        }
+      }
+
+      & .callout-warning {
+        background: var(--warn-bg);
+
+        & .callout-label {
+          color: var(--warn);
+        }
+      }
+
+      & .external-mark {
+        margin-inline-start: 0.15em;
+        font-size: max(0.8em, var(--text-caption));
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      & .link-card {
+        @apply my-4 flex items-baseline;
+        gap: var(--space-2);
+        min-height: var(--target);
+        align-items: center;
+        padding: var(--space-2) var(--space-4);
+        border: 1px solid var(--input);
+        border-radius: var(--radius-md);
+        color: var(--foreground);
+        text-decoration: none;
+
+        & .link-card-title {
+          @apply min-w-0 flex-1 truncate;
+          font-size: var(--text-small);
+          font-weight: 600;
+        }
+
+        & .link-card-host {
+          @apply shrink-0;
+          font-size: var(--text-caption);
+          color: var(--muted-foreground);
+        }
+
+        @media (hover: hover) {
+          &:hover .link-card-title {
+            color: var(--link);
+            text-decoration: underline;
+          }
+        }
+      }
+
+      & kbd {
+        font-family: var(--font-code);
+        font-size: 0.85em;
+        padding: 0.1em 0.4em;
+        border: 1px solid var(--input);
+        border-radius: var(--radius-sm);
+        white-space: nowrap;
+      }
+
+      & details {
+        @apply my-6;
+        border-block: 1px solid var(--border);
+
+        & > summary {
+          min-height: var(--target);
+          display: flex;
+          align-items: center;
+          cursor: pointer;
+          font-weight: 600;
+        }
+
+        & > summary + * {
+          @apply mt-0;
+        }
+      }
+
+      & sup {
+        font-size: var(--text-caption);
+      }
+
+      & .footnote-ref {
+        min-width: 24px;
+        min-height: 24px;
+        padding: 0 0.2em;
+        color: var(--link);
+        font-size: var(--text-caption);
+        text-decoration: none;
+        cursor: pointer;
+        line-height: 1;
+      }
+
+      /* Opens as a sheet near the bottom, where the thumb is. Margins are set
+         here because Tailwind's preflight resets the UA's popover centring. */
+      & .footnote-popover {
+        inset: auto 0 var(--space-6) 0;
+        margin-inline: auto;
+        width: max-content;
+        max-width: min(32em, calc(100vw - 2 * var(--gutter)));
+        padding: var(--space-4);
+        border: 1px solid var(--input);
+        border-radius: var(--radius-md);
+        background: var(--background);
+        color: var(--foreground);
+        font-size: var(--text-small);
+        line-height: 1.7;
+        box-shadow: var(--shadow-md);
+
+        & .footnote-popover-list {
+          font-size: var(--text-caption);
+        }
       }
 
       & .footnotes {
-        @apply border-border text-muted-foreground mt-10 border-t pt-5 text-xs md:text-sm;
+        @apply mt-12 border-t pt-6;
+        border-color: var(--border);
+        color: var(--text-sub);
+        font-size: var(--text-small);
 
         & ol {
-          @apply pl-4;
+          @apply pl-5;
         }
 
         & li {
@@ -197,33 +340,124 @@
         }
 
         & .data-footnote-backref {
-          @apply text-link no-underline;
+          @apply no-underline;
+          color: var(--link);
         }
       }
 
-      /* Tables */
       & .table-wrapper {
-        @apply -mx-4 my-5 overflow-x-auto px-4 md:mx-0 md:px-0;
+        @apply my-6;
       }
 
       & table {
-        @apply w-full min-w-[500px] text-xs md:min-w-0 md:text-sm;
+        @apply my-0 w-full;
+        font-size: var(--text-small);
+        border-collapse: collapse;
+      }
+
+      & th,
+      & td {
+        padding: var(--space-2) var(--space-3);
+        text-align: start;
+        vertical-align: top;
+        border-bottom: 1px solid var(--border);
       }
 
       & th {
-        @apply bg-muted px-2 py-2 text-left font-medium md:px-3;
-        white-space: nowrap;
+        font-weight: 600;
+        border-bottom-color: var(--input);
       }
 
-      & td {
-        @apply border-border border-t px-2 py-2 md:px-3;
+      & .num {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
       }
 
-      & tr {
-        @apply transition-colors;
+      & small {
+        font-size: var(--text-small);
+      }
 
-        &:hover {
-          @apply bg-muted/50;
+      & .figure-scroll {
+        overflow-x: auto;
+        margin-inline: calc(-1 * var(--gutter));
+        padding-inline: var(--gutter);
+
+        &:focus-visible {
+          outline: 2px solid var(--ring);
+          outline-offset: 2px;
+        }
+
+        & > svg {
+          display: block;
+          width: 100%;
+          height: auto;
+        }
+      }
+
+      & .table-scroll {
+        overflow-x: auto;
+        margin-inline: calc(-1 * var(--gutter));
+        padding-inline: var(--gutter);
+
+        &:focus-visible {
+          outline: 2px solid var(--ring);
+          outline-offset: 2px;
+        }
+
+        & th,
+        & td {
+          max-width: 14em;
+          min-width: 8em;
+        }
+
+        & tr > :first-child {
+          position: sticky;
+          inset-inline-start: calc(-1 * var(--gutter));
+          background: var(--background);
+          font-weight: 600;
+        }
+
+        @media (min-width: 48em) {
+          margin-inline: 0;
+          padding-inline: 0;
+
+          & tr > :first-child {
+            inset-inline-start: 0;
+          }
+        }
+      }
+
+      @media (max-width: 47.99em) {
+        & .table-stack {
+          & thead {
+            @apply sr-only;
+          }
+
+          & table,
+          & tbody,
+          & tr,
+          & td {
+            display: block;
+          }
+
+          & tr {
+            padding-block: var(--space-2);
+            border-bottom: 1px solid var(--border);
+          }
+
+          & td {
+            padding: 0;
+            border: 0;
+            text-align: start;
+          }
+
+          & td:first-child {
+            font-weight: 600;
+          }
+
+          & td.num {
+            text-align: start;
+          }
         }
       }
 

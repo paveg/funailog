@@ -1,0 +1,72 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+
+import { defaultLang } from '@/i18n/ui';
+import { useTranslations, generateHreflangs } from '@/i18n/utils';
+import Layout from '@/layouts/Layout.astro';
+import { tagCounts } from '@/lib/post-index';
+import { isVisible } from '@/lib/posts';
+import { BreadcrumbLd, CollectionPageLd } from '@/lib/rich-results';
+
+const lang = defaultLang;
+const t = useTranslations(lang);
+const site = Astro.site ?? '';
+const meta = await getEntry('site', 'meta');
+if (!meta) {
+  throw new Error('Site meta configuration not found');
+}
+const pageUrl = new URL('/blog/tags/', site).toString();
+const homeUrl = new URL('/', site).toString();
+const blogUrl = new URL('/blog/', site).toString();
+
+const tags = tagCounts(
+  (await getCollection('blog'))
+    .filter(isVisible)
+    .map((post) => post.data.tags ?? []),
+);
+---
+
+<Layout
+  title={`${t('tags.index')} | ${t('main.title')}`}
+  description={t('tags.description')}
+  path="/blog/tags"
+  lang={lang}
+  og={{
+    enabled: true,
+  }}
+  hreflangs={generateHreflangs('blog/tags')}
+  jsonLdSchema={[
+    CollectionPageLd({
+      name: t('tags.index'),
+      description: t('tags.description'),
+      url: pageUrl,
+      meta,
+      site,
+    }),
+    BreadcrumbLd([
+      { name: t('main.title'), url: homeUrl },
+      { name: t('blog.index'), url: blogUrl },
+      { name: t('tags.index'), url: pageUrl },
+    ]),
+  ]}
+>
+  <div class="py-8">
+    <h1
+      class="font-heading text-foreground mb-6 text-(length:--text-h1) font-bold"
+    >
+      {t('tags.index')}
+    </h1>
+    <ul class="post-nav-list">
+      {
+        tags.map(({ tag, count }) => (
+          <li>
+            <a href={`/blog/tags/${tag}/`} class="post-nav-chip">
+              <span>#{tag}</span>
+              <span class="post-nav-count">{count}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Layout>

@@ -1,12 +1,14 @@
 ---
 title: Google Analytics 4 APIで人気記事を表示する【Next.js + TypeScript】
+heading: 'GA4 API で人気記事を表示'
 published: 2023-01-16
 lastUpdated: 2025-12-24
 description: GA4のData APIを使ってNext.jsブログに人気記事ランキングを実装する完全ガイド。サービスアカウント作成からコード実装まで画像付きで解説します。
-heroImage: https://images.microcms-assets.io/assets/3ab7834809eb4654a5239e79fba895de/f3f8b51d05504a5fa3a7edbf21011fba/%E3%81%8A%E3%81%99%E3%81%99%E3%82%81%E8%A8%98%E4%BA%8B%E3%81%AE%E8%A1%A8%E7%A4%BA%E6%A9%9F%E8%83%BD%E3%82%92%E5%AE%9F%E8%A3%85.png
+heroImage: ../../../assets/blog/2023/popular-articles-with-google-analytics-4/hero.png
 isPublished: true
 tags: ['React', 'GA4', 'API設計', 'TypeScript', 'SEO']
 category: programming
+topic: frontend
 ---
 
 この記事では、**Google Analytics Data API (GA4)** を利用してNext.jsブログに人気記事を表示する方法を解説します。
@@ -33,7 +35,7 @@ https://developers.google.com/analytics/devguides/reporting/data/v1?hl=ja
 
 ### ライブラリの準備
 
-今回はNext.js + TypeScriptで実装していきます。好きなパッケージマネージャでインストールしましょう。
+今回はNext.js + TypeScriptで実装していきます。好きなパッケージマネージャーでインストールしましょう。
 
 ```bash
 npm install @google-analytics/data
@@ -62,13 +64,13 @@ APIを実行するために、各種サービスの準備をしていきます�
 
 Google Cloud Platformのページからサービスアカウントを作成します。
 
-![サービスアカウントのリストを開きます](https://images.microcms-assets.io/assets/3ab7834809eb4654a5239e79fba895de/667a731fceea4f1b9aa1478134ce8fae/service-account-step1.jpg?auto=format)
+![サービスアカウントのリストを開きます](../../../assets/blog/2023/popular-articles-with-google-analytics-4/01.jpg)
 _サービスアカウントのリストを開きます_
 
 ![サービスアカウントに作成するアカウントの詳細を入れる](../../../assets/blog/2023/ga-service-account-step2.jpg)
 _サービスアカウントに作成するアカウントの詳細を入れます_
 
-![念のため閲覧者のみのロールを割り当ててアカウントの作成を完了します](https://images.microcms-assets.io/assets/3ab7834809eb4654a5239e79fba895de/05599a41e3a844a38e98d5cf448d7034/service-account-step3.jpg?auto=format)
+![念のため閲覧者のみのロールを割り当ててアカウントの作成を完了します](../../../assets/blog/2023/popular-articles-with-google-analytics-4/02.jpg)
 _念のため閲覧者のみのロールを割り当ててアカウントの作成を完了します_
 
 ここまででサービスアカウントの作成が完了します。簡単でしたね？
@@ -77,10 +79,10 @@ _念のため閲覧者のみのロールを割り当ててアカウントの作�
 
 ここでは、先の項で作成したサービスアカウントに紐づく鍵を発行します。
 
-![サービスアカウントのキータブの画像](https://images.microcms-assets.io/assets/3ab7834809eb4654a5239e79fba895de/7d51e049cbb441949c30692f24c48043/service-account-step4.jpg?auto=format)
+![サービスアカウントのキータブの画像](../../../assets/blog/2023/popular-articles-with-google-analytics-4/03.jpg)
 _サービスアカウントのキータブを開いて、新しい鍵を作成ボタンを押下します_
 
-![新しい鍵を作成ボタンを押下後の画像](https://images.microcms-assets.io/assets/3ab7834809eb4654a5239e79fba895de/6e992a29f7c8400487fbadb7e0a9db06/service-account-step5.jpg?auto=format)
+![新しい鍵を作成ボタンを押下後の画像](../../../assets/blog/2023/popular-articles-with-google-analytics-4/04.jpg)
 _新しい鍵を作成ボタンを押下後、キーのタイプが選択できるので`JSON`を選択します_
 
 #### 環境変数の設定
@@ -129,13 +131,13 @@ Google Analyticsの設定に移ります。
 
 先にGoogle Cloud Platformで作成したアカウントの権限をGoogle Anaylticsに登録します。
 
-![Google Analyticsの管理ページ](https://images.microcms-assets.io/assets/3ab7834809eb4654a5239e79fba895de/4c0fa22d9ccd4d46ac1af593b516d6c1/property-step1.jpg?auto=format)
+![Google Analyticsの管理ページ](../../../assets/blog/2023/popular-articles-with-google-analytics-4/05.jpg)
 _Google Analyticsの管理ページをから「プロパティのアクセス管理」を押下します_
 
-![プロパティのアクセス管理のサイドバーが開いた後](https://images.microcms-assets.io/assets/3ab7834809eb4654a5239e79fba895de/758180c39a784f06998d170ed4f5c4c1/property-step2.jpg?auto=format)
+![プロパティのアクセス管理のサイドバーが開いた後](../../../assets/blog/2023/popular-articles-with-google-analytics-4/06.jpg)
 _サイドバーを開いたら右上のプラスボタンを押下してアカウントの追加画面を開きます_
 
-![役割とデータ制限の追加ページ](https://images.microcms-assets.io/assets/3ab7834809eb4654a5239e79fba895de/a8c187b5840f45e1844aad3a445e2f00/property-step3.jpg?auto=format)
+![役割とデータ制限の追加ページ](../../../assets/blog/2023/popular-articles-with-google-analytics-4/07.jpg)
 _役割とデータ制限の追加でアドレスを指定し、追加する_
 
 このページでは以下の順に実行します。
@@ -210,8 +212,8 @@ export const fetchPopularPosts = async (
 { value: '/about', oneValue: 'value' } { value: '24', oneValue: 'value' }
 ```
 
-上記のデータから記事データのみでフィルタしたいので`dimensionFilter` の部分に正規表現を入れます。
-フィルタに利用する `MatchType` には `FULL_REGEXP` を利用しています。
+上記のデータから記事データのみでフィルターしたいので`dimensionFilter` の部分に正規表現を入れます。
+フィルターに利用する `MatchType` には `FULL_REGEXP` を利用しています。
 
 ```typescript
 namespace StringFilter {

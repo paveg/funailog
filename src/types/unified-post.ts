@@ -1,5 +1,7 @@
 import type { CollectionEntry } from 'astro:content';
 
+import { displayHeading } from '@/lib/posts';
+
 /**
  * Unified post type for blog posts
  */
@@ -7,6 +9,7 @@ export type UnifiedPost = {
   type: 'blog';
   slug: string;
   title: string;
+  heading: string;
   description: string;
   date: Date;
   lastUpdated?: Date | undefined;
@@ -25,6 +28,7 @@ export function blogToUnified(post: CollectionEntry<'blog'>): UnifiedPost {
     type: 'blog',
     slug: post.id,
     title: post.data.title,
+    heading: displayHeading(post.data),
     description: post.data.description,
     date: post.data.published,
     lastUpdated: post.data.lastUpdated,

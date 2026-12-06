@@ -2,15 +2,9 @@
 
 Tailwind v4 の CSS-first 構成。
 テーマ（色・フォント・トークン）は `theme.css` の `:root` / `.dark` トークンを編集する。
-ルートの `tailwind.config.mjs` は読み込まれていないので触らない。
 
-## 色トークン
-
-- ブランド色は `--primary` / `--ring` / `--link*` / `--accent-line`。
-  `--accent` は shadcn 由来のグレー面トークン（hover 背景など）で、名前に反してブランド色ではない。
-- ブランド色を変えたら `src/components/ogImage.tsx` の `ACCENT` 定数も追随させる
-  （OG 画像生成は CSS 変数を読めずハードコードしている）。
-- L 値のコメントは WCAG コントラスト比の担保値。色変更後は `pnpm test:a11y` で再確認する。
+A colour that text sits on gets a pair in `src/lib/theme-contrast.test.ts`. `--border` is only a
+decorative rule between rows; a control's only edge uses `--input`.
 
 ## import 経路
 
