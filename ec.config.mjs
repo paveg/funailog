@@ -13,6 +13,8 @@ export default defineEcConfig({
     borderRadius: '0.5rem',
     frames: {
       tooltipSuccessBackground: 'var(--accent)',
+      // Flat frames, like the rest of the page: border only, no drop shadow.
+      frameBoxShadowCssValue: 'none',
     },
     copyButton: {
       size: '1.5rem',

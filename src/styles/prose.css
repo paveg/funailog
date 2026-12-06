@@ -9,15 +9,13 @@
     article {
       /* prose with responsive font size */
       @apply prose dark:prose-invert max-w-none flex-grow break-words;
-      @apply text-sm md:text-base;
-
-      /* Japanese-optimized line height — slightly tighter on mobile
-       so a higher character count fits in view without feeling cramped */
-      line-height: 1.7;
-
-      @media (min-width: 48rem) {
-        line-height: 1.8;
-      }
+      /* 16px on every screen: 14px body text was tiring on a phone. Body
+         text uses the full foreground colour, not the plugin's grey. */
+      @apply text-base;
+      --tw-prose-body: var(--foreground);
+      --tw-prose-bullets: var(--muted-foreground);
+      --tw-prose-counters: var(--muted-foreground);
+      line-height: 1.8;
 
       /* Let JA punctuation hang at line end for cleaner right edges
        (Safari only) and opt into browser's default JA spacing trim */
@@ -157,8 +155,12 @@
           text-decoration-color: currentColor;
         }
       }
-      & code {
-        @apply bg-muted font-code rounded px-1.5 py-0.5 text-xs md:text-sm;
+      /* Inline code: a light tint, regular weight (the plugin's bold made
+         every identifier shout). */
+      & :not(pre) > code {
+        @apply bg-muted font-code rounded px-1 py-0.5;
+        font-size: max(0.875em, var(--text-caption));
+        font-weight: 400;
       }
       & p code,
       & li code,
@@ -311,7 +313,7 @@
         padding: 0 0.2em;
         color: var(--link);
         font-size: var(--text-caption);
-        text-decoration: underline;
+        text-decoration: none;
         cursor: pointer;
         line-height: 1;
       }
@@ -400,7 +402,7 @@
         & th,
         & td {
           max-width: 14em;
-          min-width: 6em;
+          min-width: 8em;
         }
 
         & tr > :first-child {
