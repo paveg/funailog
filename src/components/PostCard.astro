@@ -64,7 +64,7 @@ const hasDistinctUpdate = !!lastUpdatedOnly && lastUpdatedOnly !== dateOnly;
               class="font-heading text-foreground group-hover:text-link line-clamp-2 text-lg transition-colors duration-150"
               data-budoux
             >
-              <Budoux text={post.title} />
+              <Budoux text={post.heading} />
             </h3>
             {post.description && (
               <p
@@ -79,11 +79,11 @@ const hasDistinctUpdate = !!lastUpdatedOnly && lastUpdatedOnly !== dateOnly;
       </a>
     </article>
   ) : (
-    <article class="group">
-      <a href={post.url} class="block">
+    <article class="group border-border border-b">
+      <a href={post.url} class="block py-4">
         <div class="flex items-start gap-3">
           <div class="flex-1">
-            <div class="font-code text-muted-foreground mb-1 flex items-center gap-2 text-xs">
+            <div class="text-muted-foreground mb-1 flex items-center gap-2 text-(length:--text-caption)">
               <span class="category-badge">{post.category}</span>
               <time datetime={post.date.toISOString()}>
                 {formatDateEn(post.date)}
@@ -98,10 +98,10 @@ const hasDistinctUpdate = !!lastUpdatedOnly && lastUpdatedOnly !== dateOnly;
               )}
             </div>
             <h3
-              class="font-heading text-foreground group-hover:text-link transition-colors duration-150"
+              class="font-heading text-foreground group-hover:text-link text-base font-semibold transition-colors duration-150"
               data-budoux
             >
-              <Budoux text={post.title} />
+              <Budoux text={post.heading} />
             </h3>
           </div>
         </div>

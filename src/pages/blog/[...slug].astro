@@ -21,7 +21,7 @@ import ShareButtons from '@/components/ShareButtons.astro';
 import { defaultLang } from '@/i18n/ui';
 import { useTranslations } from '@/i18n/utils';
 import Layout from '@/layouts/Layout.astro';
-import { isVisible } from '@/lib/posts';
+import { displayHeading, isVisible } from '@/lib/posts';
 import { getRelatedPosts } from '@/lib/related-posts';
 import { ArticleLd, BreadcrumbLd } from '@/lib/rich-results';
 import { ensureTrailingSlash } from '@/lib/utils';
@@ -44,6 +44,7 @@ export async function getStaticPaths() {
   }));
 }
 const { post, publishedPosts } = Astro.props;
+const heading = displayHeading(post.data);
 const { Content, headings, remarkPluginFrontmatter } = await render(post);
 const components = {
   figure: Figure,
@@ -77,6 +78,7 @@ const nextInSeries = seriesPosts.find(
 ---
 
 <Layout
+  wide
   title={`${post.data.title} | ${t('main.title')}`}
   description={post.data.description}
   path={path}
@@ -108,54 +110,71 @@ const nextInSeries = seriesPosts.find(
   ]}
 >
   <ReadingProgress />
-  <div>
-    <header class="mb-8">
-      <h1
-        class="font-heading text-foreground text-2xl leading-snug font-bold md:text-3xl"
-        data-budoux
-      >
-        <Budoux text={post.data.title} />
-      </h1>
-      <ArticleHeader
-        post={post}
-        minRead={remarkPluginFrontmatter.minRead}
-        seriesInfo={seriesInfo}
-      />
-      <Image
-        class="mt-4 rounded-lg"
-        src={post.data.heroImage ??
-          `/api/og/article/${post.collection}/${post.id}.png`}
-        alt={`${post.data.title} のアイキャッチ`}
-        width={1200}
-        height={630}
-        loading="eager"
-        fetchpriority="high"
-      />
-    </header>
+  <!-- Phone: one column. Wide screens: the 680px article column and a sticky
+       right rail with the table of contents. -->
+  <div
+    class="lg:grid lg:grid-cols-[minmax(0,42.5rem)_14rem] lg:justify-between lg:gap-12"
+  >
+    <div class="min-w-0">
+      <header class="mb-8">
+        <h1
+          class="font-heading text-foreground text-(length:--text-h1) leading-snug font-bold"
+          data-budoux
+        >
+          <Budoux text={heading} />
+        </h1>
+        <ArticleHeader
+          post={post}
+          minRead={remarkPluginFrontmatter.minRead}
+          seriesInfo={seriesInfo}
+        />
+        {
+          post.data.heroImage && (
+            <Image
+              class="mt-4 rounded-lg"
+              src={post.data.heroImage}
+              alt=""
+              width={1200}
+              height={630}
+              loading="eager"
+              fetchpriority="high"
+            />
+          )
+        }
+      </header>
 
-    <ArticleTOC mode="mobile" headings={headings} />
+      <div class="lg:hidden">
+        <ArticleTOC mode="mobile" headings={headings} />
+      </div>
 
-    <article>
-      <Content components={components} />
-      {
-        nextInSeries && (
-          <div class="mt-12">
-            <a
-              href={`/blog/${nextInSeries.id}/`}
-              class="text-muted-foreground hover:text-link group inline-flex items-center gap-1.5 text-sm transition-colors"
-            >
-              <span>Next:</span>
-              <span class="text-foreground group-hover:text-link font-heading font-medium transition-colors">
-                {nextInSeries.data.title}
-              </span>
-              <span>&rarr;</span>
-            </a>
-          </div>
-        )
-      }
-      <ShareButtons url={fullUrl} title={post.data.title} />
-      <RelatedArticles posts={relatedPosts} />
-    </article>
+      <article>
+        <Content components={components} />
+        {
+          nextInSeries && (
+            <div class="mt-12">
+              <a
+                href={`/blog/${nextInSeries.id}/`}
+                class="text-muted-foreground hover:text-link group inline-flex items-center gap-1.5 text-sm transition-colors"
+              >
+                <span>Next:</span>
+                <span class="text-foreground group-hover:text-link font-heading font-medium transition-colors">
+                  {displayHeading(nextInSeries.data)}
+                </span>
+                <span>&rarr;</span>
+              </a>
+            </div>
+          )
+        }
+        <ShareButtons url={fullUrl} title={post.data.title} />
+        <RelatedArticles posts={relatedPosts} />
+      </article>
+    </div>
+
+    <aside class="hidden lg:block">
+      <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+        <ArticleTOC mode="desktop" headings={headings} />
+      </div>
+    </aside>
   </div>
   <ScrollToTop />
   <script is:inline slot="page-scripts">

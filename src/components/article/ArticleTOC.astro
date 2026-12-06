@@ -25,11 +25,14 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 {
   items.length >= 2 &&
     (mode === 'mobile' ? (
-      <details class="toc-root bg-surface-sunken mb-8 rounded-lg" open>
-        <summary class="font-heading text-foreground cursor-pointer px-4 py-3 text-sm font-semibold select-none">
+      <details class="toc-root border-border mb-8 border-y">
+        <summary class="font-heading text-foreground flex min-h-(--target) cursor-pointer items-center text-sm font-semibold select-none">
           {t('toc.title')}
+          <span class="text-muted-foreground ml-2 font-normal">
+            {items.length}
+          </span>
         </summary>
-        <ul class="toc-list text-muted-foreground space-y-1 px-4 pb-4 text-xs">
+        <ul class="toc-list text-muted-foreground space-y-1 pb-4 text-sm">
           {items.map((item) => (
             <li class={item.depth === 3 ? 'pl-3' : undefined}>
               <a
@@ -44,10 +47,10 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
       </details>
     ) : (
       <nav class="toc-root" aria-label={t('toc.ariaLabel')}>
-        <p class="font-code text-muted-foreground mb-3 text-xs">
+        <p class="text-muted-foreground mb-3 text-sm font-semibold">
           {t('toc.title')}
         </p>
-        <ul class="toc-list space-y-0.5 text-xs">
+        <ul class="toc-list space-y-0.5 text-sm">
           {items.map((item) => (
             <li class={item.depth === 3 ? 'pl-3' : undefined}>
               <a
