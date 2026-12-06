@@ -6,6 +6,7 @@ import { resolve, relative } from 'node:path';
 
 import { parse as parseYAML } from 'yaml';
 
+import { CATEGORIES } from '../src/config/site';
 import { aiFieldError } from '../src/lib/ai-disclosure';
 import {
   checkInternalLink,
@@ -28,15 +29,7 @@ import { isTopic, TOPIC_IDS } from '../src/lib/topics';
 
 // ── Frontmatter schema ──────────────────────────────────────────────
 
-const VALID_CATEGORIES = new Set([
-  'programming',
-  'design',
-  'gadgets',
-  'travel',
-  'lifestyle',
-  'vehicles',
-  'other',
-]);
+const VALID_CATEGORIES = new Set<string>(CATEGORIES);
 
 type FrontmatterError = {
   field: string;
