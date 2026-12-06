@@ -6,6 +6,7 @@ import { resolve, relative } from 'node:path';
 
 import { parse as parseYAML } from 'yaml';
 
+import { CATEGORIES } from '../src/config/site';
 import { aiFieldError } from '../src/lib/ai-disclosure';
 import {
   checkInternalLink,
@@ -28,15 +29,7 @@ import { isTopic, TOPIC_IDS } from '../src/lib/topics';
 
 // ── Frontmatter schema ──────────────────────────────────────────────
 
-const VALID_CATEGORIES = new Set([
-  'programming',
-  'design',
-  'gadgets',
-  'travel',
-  'lifestyle',
-  'vehicles',
-  'other',
-]);
+const VALID_CATEGORIES = new Set<string>(CATEGORIES);
 
 type FrontmatterError = {
   field: string;
@@ -552,6 +545,17 @@ async function validateFile(filePath: string): Promise<FileResult> {
     if (!DISCLOSURE_ALLOWED[rel]?.includes(label)) {
       result.errors.push(`disclosure at line ${line}: ${label} → "${match}"`);
     }
+  }
+
+  // 6. Open review notes block publishing
+  if (data?.isPublished === true) {
+    body.split('\n').forEach((text, i) => {
+      if (/\{\/\*\s*要確認/.test(text)) {
+        result.errors.push(
+          `line ~${i + 1}: resolve {/* 要確認 */} before isPublished: true`,
+        );
+      }
+    });
   }
 
   return result;

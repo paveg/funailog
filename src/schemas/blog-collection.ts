@@ -2,6 +2,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { defineCollection } from 'astro:content';
 
+import { CATEGORIES } from '@/config/site';
 import { AI_LEVELS } from '@/lib/ai-disclosure';
 import { TOPIC_IDS } from '@/lib/topics';
 
@@ -16,17 +17,7 @@ export const blogCollection = defineCollection({
       published: z.date(),
       lastUpdated: z.date().optional(),
       isPublished: z.boolean(),
-      category: z
-        .enum([
-          'programming',
-          'design',
-          'gadgets',
-          'travel',
-          'lifestyle',
-          'vehicles',
-          'other',
-        ])
-        .default('other'),
+      category: z.enum(CATEGORIES).default('other'),
       tags: z.array(z.string()).optional(),
       series: z.string().optional(),
       seriesTitle: z.string().optional(),

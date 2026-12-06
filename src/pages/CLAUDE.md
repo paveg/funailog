@@ -1,23 +1,15 @@
 # src/pages/
 
-全ルートはビルド時に静的生成される。
-`api/` 配下（posts.json, og/\*.png）も `getStaticPaths` で生成される静的ファイルで、
-ランタイムエンドポイントではない。動的な振る舞いが必要なら React island 側で実装する。
+Every route is generated at build time, `api/` (posts.json, OG and thumbnail images) included.
+Behaviour that needs a runtime belongs in a React island.
 
-## ルーティング
+- Posts: `blog/[...slug].astro`, URL `/blog/{year}/{slug}/` (`post.id` holds the year).
+- `[slug].astro` serves the `page` collection (about, privacy), not posts.
+- Series: `blog/series/[series].astro`, keyed by the frontmatter `series`, ordered by `seriesOrder`.
 
-- ブログ記事は `blog/[...slug].astro`。URL は `/blog/{year}/{slug}`（post.id に年が含まれる）。
-- ルート直下の `[slug].astro` は `page` コレクション（about, privacy など）用で、ブログとは別系統。
-- シリーズページは `blog/series/[series].astro`。frontmatter の `series` 文字列がキーで、`seriesOrder` 順。
+## i18n
 
-## i18n（手動運用）
-
-英語ページは自動生成されない。
-`src/pages/en/` に手で `.astro` ページを作り、`useTranslations('en')` を使う（現状、英語ページは無い）。
-`generateHreflangs()` は ja と x-default しか返さないため、
-英語版が存在するページは hreflang をページ内にハードコードする。
-ポートフォリオは別サイト（https://me.funailog.com/）へ移した。
-`/portfolio` などの旧 URL は `public/_redirects` で転送する。
-
-UI 文字列は `src/i18n/ui.ts` の `ja` と `en` 両方のマップにキーを追加し、コンポーネントでは `t()` で参照する。
-表示文字列をコンポーネントに直書きしない。
+There are no English pages yet. One is a hand-written `.astro` under `src/pages/en/` using
+`useTranslations('en')`; `generateHreflangs()` only returns ja and x-default, so such a page
+writes its hreflang links itself. UI strings go in both maps of `src/i18n/ui.ts` and are read
+with `t()`. Old portfolio URLs redirect to https://me.funailog.com/ in `public/_redirects`.
