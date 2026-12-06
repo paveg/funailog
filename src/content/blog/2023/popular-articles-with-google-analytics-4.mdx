@@ -11,7 +11,7 @@ category: programming
 topic: frontend
 ---
 
-この記事では、**Google Analytics Data API (GA4)** を利用してNext.jsブログに人気記事を表示する方法を解説します。
+**Google Analytics Data API (GA4)** を利用して、Next.jsブログに人気記事を表示します。
 
 **この記事でわかること:**
 
@@ -29,7 +29,7 @@ https://developers.google.com/analytics/devguides/reporting/data/v1?hl=ja
 
 機能が半分ぐらい実装される所で、良さげな記事を見つけました（僕の検索力に問題があったようです）。
 
-本記事の実装は、恐らく当ブログで利用されます。参考になれば幸いです。
+本記事の実装は、恐らく当ブログで利用されます。
 
 ## Google Analytics Data API (GA4) の使い方
 
@@ -122,7 +122,7 @@ GA_PROPERTY_ID=xxx
 ```
 
 Next.jsではクライアント側にも見えるように `NEXT_PUBLIC_*` という指定が出来ますが、今回は利用しません。
-APIキーが露出することによって、意図せずAPIが叩かれたり、情報が流出したりする可能性があります。
+APIキーが露出すると、意図せずAPIが叩かれたり、情報が流出したりする可能性があります。
 
 ここまで完了したらGoogle Cloud Platform側の設定は完了です。
 Google Analyticsの設定に移ります。

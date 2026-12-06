@@ -36,7 +36,7 @@ Apple Silicon Mac で Hard Way を完走したい人、`lima` を普段使いし
 
 ### 完成イメージ
 
-最終的に立てる VM 構成はこのとおりです:
+最終的に立てる VM 構成はこのとおりです。
 
 <Image
   src={vmLayoutFigure}
@@ -47,7 +47,7 @@ Apple Silicon Mac で Hard Way を完走したい人、`lima` を普段使いし
 
 ## VM プロバイダー選定
 
-Hard Way には VM プロバイダーの指定がないので、まず何で VM を立てるかを決める必要があります。検討した候補は以下です:
+Hard Way には VM プロバイダーの指定がないので、まず何で VM を立てるかを決める必要があります。検討した候補は以下です。
 
 | 候補                     | 採否 | 理由                                                                      |
 | ------------------------ | ---- | ------------------------------------------------------------------------- |
@@ -64,7 +64,7 @@ Hard Way には VM プロバイダーの指定がないので、まず何で VM 
 
 ## VM 構成と公式差分
 
-公式では VM 4台 (jumpbox / server / node-0 / node-1) で、各 server / node に 20GB のディスクを推奨しています。Mac のディスクを節約するため、今回は以下のように縮小しました:
+公式では VM 4台 (jumpbox / server / node-0 / node-1) で、各 server / node に 20GB のディスクを推奨しています。Mac のディスクを節約するため、今回は以下のように縮小しました。
 
 | VM      | CPU | Memory | Disk (宣言) | 役割                                                              |
 | ------- | --- | ------ | ----------- | ----------------------------------------------------------------- |
@@ -83,7 +83,7 @@ Hard Way には VM プロバイダーの指定がないので、まず何で VM 
 
 ここからは VM 単体を立ち上げる過程で踏む、小さめのハマりポイントをまとめます。後半で扱う `socket_vmnet` 周りに比べると、ここはまだ軽傷です。
 
-最初の VM (jumpbox) を作ります:
+最初の VM (jumpbox) を作ります。
 
 ```bash
 limactl create --name=jumpbox --cpus=1 --memory=1 --disk=5 template:debian-12 --yes
@@ -95,7 +95,7 @@ limactl shell jumpbox
 
 VM 内に入ると `whoami` は Mac のユーザー名 (例: `ryota`) を継承していて、ホームディレクトリ `/Users/ryota` が自動 bind mount されます。**Mac で編集したファイルが VM から即見える**のは lima の強みで、Hard Way の証明書配布などでも便利です。
 
-残り3 VM を一気に作ります:
+残り3 VM を一気に作ります。
 
 ```bash
 limactl create --name=server --cpus=1 --memory=2 --disk=10 template:debian-12 --yes
@@ -113,7 +113,7 @@ for vm in server node-0 node-1; do limactl start $vm; done
 
 ここが Apple Silicon × Hard Way で **最大のハマりポイント** です。
 
-各 VM の IP を `hostname -I` で確認すると、全部同じ値が返ってきます:
+各 VM の IP を `hostname -I` で確認すると、全部同じ値が返ってきます。
 
 ```text
 server: 192.168.5.15
@@ -133,7 +133,7 @@ limactl sudoers | sudo tee /etc/sudoers.d/lima
 sudo brew services start socket_vmnet
 ```
 
-このまま進むと次のエラーで止まります:
+このまま進むと次のエラーで止まります。
 
 ```text
 FATA[0000] networks.yaml field `paths.socketVMNet` error:
@@ -150,7 +150,7 @@ lima のセキュリティ設計で「特権を持つバイナリは symlink 経
 
 ### Step 2: 実体パスを書く
 
-`~/.lima/_config/networks.yaml` で `socket_vmnet` の symlink ではなく Cellar 実体パスを書きます:
+`~/.lima/_config/networks.yaml` で `socket_vmnet` の symlink ではなく Cellar 実体パスを書きます。
 
 ```yaml
 paths:
@@ -159,7 +159,7 @@ paths:
   sudoers: /private/etc/sudoers.d/lima
 ```
 
-これで動くかと思いきや、次のエラーが出ます:
+これで動くかと思いきや、次のエラーが出ます。
 
 ```text
 FATA[0000] dir "/opt/homebrew/Cellar/socket_vmnet/1.2.2"
@@ -170,7 +170,7 @@ lima は **socket_vmnet バイナリの親ディレクトリすべてが root �
 
 ### Step 3: `/opt/socket_vmnet/` に手動コピー
 
-lima 公式が推奨している方法に切り替えます:
+lima 公式が推奨している方法に切り替えます。
 
 ```bash
 sudo brew services stop socket_vmnet  # brew 経由の常駐は止める
@@ -220,7 +220,7 @@ done
 
 [Chapter 3 (Provisioning Compute Resources)](https://github.com/kelseyhightower/kubernetes-the-hard-way/blob/master/docs/03-compute-resources.md) はノード間通信のための SSH 鍵配布から始まります。公式は `ssh-copy-id root@${IP}` を使いますが、**lima では root のパスワードが設定されていないので `ssh-copy-id` が `Permission denied` で死にます**。
 
-回避策は lima の管理経路 (パスワード不要) で直接 `authorized_keys` を配置することです:
+回避策は lima の管理経路 (パスワード不要) で直接 `authorized_keys` を配置することです。
 
 ```bash
 PUBKEY=$(limactl shell jumpbox sudo cat /root/.ssh/id_rsa.pub)
@@ -255,7 +255,7 @@ done < machines.txt
 
 ### Debian cloud image に `127.0.1.1` 行がない
 
-公式は `/etc/hosts` の `127.0.1.1` 行を sed で書き換える前提ですが、lima の Debian cloud image には**そもそもこの行がありません**:
+公式は `/etc/hosts` の `127.0.1.1` 行を sed で書き換える前提ですが、lima の Debian cloud image には**そもそもこの行がありません**。
 
 ```text
 127.0.0.1    localhost
@@ -265,7 +265,7 @@ done < machines.txt
 
 デスクトップ Debian なら `127.0.1.1 <hostname>` 行があるのですが、cloud image はミニマル仕様で省略されています。`sed` の置換が空振りして `/etc/hosts` が変わらず、`hostname --fqdn` が短縮名のままになります。
 
-存在チェック付きで置換 or 追加するのが安全です:
+存在チェック付きで置換 or 追加するのが安全です。
 
 ```bash
 ssh root@${IP} \
@@ -276,14 +276,14 @@ ssh root@${IP} \
 
 ### `echo -e` のターミナル幅折り返し事故
 
-長いコマンドをターミナルに貼り付けると、ターミナル幅で折り返された箇所に literal newline が混入することがあります:
+長いコマンドをターミナルに貼り付けると、ターミナル幅で折り返された箇所に literal newline が混入することがあります。
 
 ```text
 127.0.1.1    server.kubernetes.local
    server                              ← 別行に切れた
 ```
 
-これで `hostname --fqdn` が短縮名を返すようになります。`echo -e` の引数に literal newline が混ざると保存されてしまうのが原因で、`printf` に切り替えると安全です:
+これで `hostname --fqdn` が短縮名を返すようになります。`echo -e` の引数に literal newline が混ざると保存されてしまうのが原因で、`printf` に切り替えると安全です。
 
 ```bash
 ssh root@${IP} "sed -i '/^127.0.1.1/d' /etc/hosts"  # 壊れたエントリを掃除
@@ -296,7 +296,7 @@ ssh root@${IP} "printf '127.0.1.1\t%s %s\n' '${FQDN}' '${HOST}' >> /etc/hosts"
 
 ## まとめ
 
-Chapter 1-3 (環境構築) だけで以下を消化しました:
+Chapter 1-3 (環境構築) だけで以下を消化しました。
 
 - VM プロバイダー選定 (lima 採用、socket_vmnet 必須)
 - 4 VM 起動 (合計4 CPU / 7GB / 12GB 実使用)
