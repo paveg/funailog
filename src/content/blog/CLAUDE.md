@@ -56,6 +56,9 @@ Latin words and Japanese stay. `lint:content` errors on it; `bun run fix:ja-spac
 - Quote sources: end the quote with a paragraph `> — [source](url)`.
 - Tables: two columns stack on a phone; three or more scroll with a sticky first column.
   Keep cells short (validate-content warns over 42 units) and lists at most two levels deep.
+- Images: put the file in `src/assets/blog/{year}/` and link it with a relative path, so
+  astro:assets sizes it. Remote microCMS / imgix images in Markdown fail lint:content
+  (`bun run localize:images` downloads them).
 
 ## 執筆の手順
 
