@@ -11,6 +11,9 @@
  * 6. Topic: one of src/lib/topics.ts (its emoji is the post's picture)
  * 7. Title and heading lengths (src/lib/heading-rules.ts); existing posts are listed in
  *    heading-rules.allow.json until they are rewritten
+ * 8. Japanese text: number spacing (src/lib/ja-spacing.ts), katakana spelling
+ *    (src/lib/ja-terms.ts); fix with `bun run fix:ja`
+ * 9. Tags: no renamed tag names, no tag spelled two ways (src/lib/tags.ts)
  *
  * Usage:
  *   bun run lint:content                    # All blog MDX files
@@ -31,8 +34,10 @@ import {
 } from '../src/lib/content-checks';
 import { findHeadingViolations } from '../src/lib/heading-rules';
 import { hasNumberSpacing } from '../src/lib/ja-spacing';
+import { findKatakanaTerms } from '../src/lib/ja-terms';
 import { findProseWarnings } from '../src/lib/prose-checks';
 import { isRemoteImage } from '../src/lib/remote-images';
+import { tagProblems } from '../src/lib/tags';
 import { isTopic, TOPIC_IDS } from '../src/lib/topics';
 
 // ── Frontmatter schema ──────────────────────────────────────────────
@@ -256,12 +261,17 @@ function loadPostIds() {
 
 const postIds = loadPostIds();
 
+const allTags = globSync('src/content/blog/*/*.mdx').flatMap((file) => {
+  const { data } = extractFrontmatter(readFileSync(file, 'utf-8'));
+  return Array.isArray(data?.tags) ? data.tags.map(String) : [];
+});
+
 /** Post id (`{year}/{slug}`) → violation keys accepted for that post. */
 const headingAllowList: Record<string, string[]> = JSON.parse(
   readFileSync('heading-rules.allow.json', 'utf-8'),
 );
 
-async function findNumberSpacing(mdxBody: string) {
+async function findJaTextIssues(mdxBody: string) {
   const { unified } = await import('unified');
   const remarkParse = (await import('remark-parse')).default;
   const remarkMdx = (await import('remark-mdx')).default;
@@ -278,7 +288,13 @@ async function findNumberSpacing(mdxBody: string) {
       if (hasNumberSpacing(node.value)) {
         found.push({
           line: node.position?.start.line ?? 0,
-          text: node.value.slice(0, 40),
+          text: `number spacing: "${node.value.slice(0, 40)}"`,
+        });
+      }
+      for (const { found: term, canonical } of findKatakanaTerms(node.value)) {
+        found.push({
+          line: node.position?.start.line ?? 0,
+          text: `write ${canonical}, not ${term}`,
         });
       }
     });
@@ -456,15 +472,31 @@ async function validateFile(filePath: string): Promise<FileResult> {
     }
   }
 
-  // 8. No space between numbers and Japanese text (bun run fix:ja-spacing)
+  // 8. Japanese text (bun run fix:ja): no space between numbers and Japanese,
+  // one spelling per katakana term (src/lib/ja-terms.ts)
   for (const key of ['title', 'heading', 'description'] as const) {
     const value = data?.[key];
     if (typeof value === 'string' && hasNumberSpacing(value)) {
       result.errors.push(`number spacing in ${key}: "${value}"`);
     }
   }
-  for (const { line, text } of await findNumberSpacing(body)) {
-    result.errors.push(`number spacing at line ~${line}: "${text}"`);
+  const proseFields = [
+    ...(['title', 'heading', 'description'] as const).map((key) => data?.[key]),
+    ...(Array.isArray(data?.tags) ? data.tags : []),
+  ].filter((value): value is string => typeof value === 'string');
+  for (const value of proseFields) {
+    for (const { found, canonical } of findKatakanaTerms(value)) {
+      result.errors.push(`frontmatter: write ${canonical}, not ${found}`);
+    }
+  }
+  for (const problem of tagProblems(
+    Array.isArray(data?.tags) ? data.tags.map(String) : [],
+    allTags,
+  )) {
+    result.errors.push(`frontmatter: ${problem}`);
+  }
+  for (const { line, text } of await findJaTextIssues(body)) {
+    result.errors.push(`line ~${line}: ${text}`);
   }
 
   // 9. Images live in src/assets (bun scripts/localize-images.ts)

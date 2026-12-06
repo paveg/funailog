@@ -43,9 +43,9 @@ Lean[^lean] 製のバックエンドフレームワーク Nyxis が公開され�
 
 ## Nyxis は何を証明しているのか
 
-Nyxis の発想はシンプルです。人間は Cedar[^cedar] のスキーマとポリシーだけを書いて承認し、ハンドラは AI エージェントに書かせてかまいません。そのハンドラが何をしても認可を破れないように、Nyxis はハンドラを型と定理で囲い込みます。
+Nyxis の発想はシンプルです。人間は Cedar[^cedar] のスキーマとポリシーだけを書いて承認し、ハンドラーは AI エージェントに書かせてかまいません。そのハンドラーが何をしても認可を破れないように、Nyxis はハンドラーを型と定理で囲い込みます。
 
-ハンドラの型は値を返す `pure` とアクションを呼ぶ `call` の2つしか持ちません。
+ハンドラーの型は値を返す `pure` とアクションを呼ぶ `call` の2つしか持ちません。
 
 ```lean title="Nyxis/Handler.lean（docstring を除いて抜粋）"
 inductive Handler (α : Type) : Type where
@@ -54,9 +54,9 @@ inductive Handler (α : Type) : Type where
       Handler α
 ```
 
-IO も DB 接続も書けないので、型の上では、ハンドラは認可層を通らないと DB に触れられません。リクエストヘッダの型には `Authorization` と `Cookie` がないので、ハンドラは JWT にも触れられません。
+IO も DB 接続も書けないので、型の上では、ハンドラーは認可層を通らないと DB に触れられません。リクエストヘッダーの型には `Authorization` と `Cookie` がないので、ハンドラーは JWT にも触れられません。
 
-主定理 [`authorization_safety`](https://github.com/NyxFoundation/nyxis/blob/785c11a6285fe92901e871e1fc0f7064eda93941/Nyxis/Runtime.lean#L746-L771) は、どんなアプリ・初期状態・認証済みのリクエスト列についても、次のことを述べます。発行される DB 操作は、すべてそのリクエストの主体についてポリシーが許可したもので、スキーマで宣言した操作の範囲に収まります。主体や時刻、ID をハンドラが偽ることもできません。判定には Lean で形式化された Cedar の仕様（[cedar-spec](https://github.com/cedar-policy/cedar-spec)）の `isAuthorized` を使います。
+主定理 [`authorization_safety`](https://github.com/NyxFoundation/nyxis/blob/785c11a6285fe92901e871e1fc0f7064eda93941/Nyxis/Runtime.lean#L746-L771) は、どんなアプリ・初期状態・認証済みのリクエスト列についても、次のことを述べます。発行される DB 操作は、すべてそのリクエストの主体についてポリシーが許可したもので、スキーマで宣言した操作の範囲に収まります。主体や時刻、ID をハンドラーが偽ることもできません。判定には Lean で形式化された Cedar の仕様（[cedar-spec](https://github.com/cedar-policy/cedar-spec)）の `isAuthorized` を使います。
 
 ただし、保証の強さは部品によって違います。証明の手前と後ろに、信頼するしかない部分が残ります。
 
@@ -94,7 +94,7 @@ Nyxis.Runtime.authorization_safety depends on axioms: [propext, Classical.choice
 | ポストの主張                                         | 判定       | 理由                                                   |
 | :--------------------------------------------------- | :--------- | :----------------------------------------------------- |
 | 情報漏洩が起きないことを数学的に保証                 | 言い過ぎ   | 定理は認可の安全性で、情報が漏れないことまでは含まない |
-| 残りのコードを AI に任せても認可の安全性が担保される | 言い過ぎ   | ハンドラ以外の起動コードやビルド設定は監査の外         |
+| 残りのコードを AI に任せても認可の安全性が担保される | 言い過ぎ   | ハンドラー以外の起動コードやビルド設定は監査の外       |
 | 任意の HTTP リクエスト列に対して証明                 | 言い過ぎ   | 定理の対象は JWT 検証後のモデル上のリクエスト          |
 | テストに頼る従来の開発に比べて、格段にセキュア       | 言い過ぎ   | 認可の安全性は、ソフトウェア全体の安全性ではない       |
 | たぶん世界初                                         | 先行例あり | LWeb（POPL 2019）や STORM（OSDI 2021）がある           |
@@ -127,11 +127,11 @@ flowchart LR
 
 ### 「残りを AI に任せても」の「残り」が広い
 
-ハンドラは型で縛られていますが、サーバーを起動する [`Main.lean`](https://github.com/NyxFoundation/nyxis/blob/785c11a6285fe92901e871e1fc0f7064eda93941/examples/bulletin-board/backend/Main.lean#L37-L38) は違います。DB の接続文字列を読み、公開されている DB 接続関数を呼べる位置にあり、監査の後に読み込まれます。ビルド設定の [lakefile](https://github.com/NyxFoundation/nyxis/blob/785c11a6285fe92901e871e1fc0f7064eda93941/examples/bulletin-board/backend/lakefile.lean#L6) も、監査より前に任意のコマンドを実行できます。どちらも監査の対象外です。
+ハンドラーは型で縛られていますが、サーバーを起動する [`Main.lean`](https://github.com/NyxFoundation/nyxis/blob/785c11a6285fe92901e871e1fc0f7064eda93941/examples/bulletin-board/backend/Main.lean#L37-L38) は違います。DB の接続文字列を読み、公開されている DB 接続関数を呼べる位置にあり、監査の後に読み込まれます。ビルド設定の [lakefile](https://github.com/NyxFoundation/nyxis/blob/785c11a6285fe92901e871e1fc0f7064eda93941/examples/bulletin-board/backend/lakefile.lean#L6) も、監査より前に任意のコマンドを実行できます。どちらも監査の対象外です。
 
 ポリシーファイルに `permit(principal, action, resource);` を1行足すと、宣言済みのアクションが、スキーマで許した種類の主体全員に許されます。それでも定理は成り立ったままで、そのポリシーのもとではそれが「正当な権限」になります。止められるのは人間のレビューだけです。
 
-`ASSUMPTIONS.ja.md` はこれらを信頼の前提として認めています。README も「[ハンドラを書く(AI エージェントに書かせる)](https://github.com/NyxFoundation/nyxis/blob/785c11a6285fe92901e871e1fc0f7064eda93941/README.ja.md?plain=1#L31)」と書いており、こちらは正確です。ポストの「残りのコード」だけが広すぎます。
+`ASSUMPTIONS.ja.md` はこれらを信頼の前提として認めています。README も「[ハンドラーを書く(AI エージェントに書かせる)](https://github.com/NyxFoundation/nyxis/blob/785c11a6285fe92901e871e1fc0f7064eda93941/README.ja.md?plain=1#L31)」と書いており、こちらは正確です。ポストの「残りのコード」だけが広すぎます。
 
 ### 証明で守れる範囲には限界がある
 
@@ -167,7 +167,7 @@ OSDI 2021の [STORM](https://www.usenix.org/conference/osdi21/presentation/lehma
 
 まず、仮定の文書が誠実です。今回の指摘は種類としてはほぼすべて `ASSUMPTIONS.ja.md` か `docs/proofs.md` に書いてあり、書かれていなかったのは `POST` の403/201という具体的な経路だけでした。
 
-設計も筋が良いです。ハンドラを証明するのではなく、ハンドラが何をしても破れない型を用意し、その型について一度だけ証明します。DB から一部の行だけを取っても、条件を満たせば判定が変わらないことまで証明しています（[`step_eq_of_covers`](https://github.com/NyxFoundation/nyxis/blob/785c11a6285fe92901e871e1fc0f7064eda93941/Nyxis/Authz.lean#L1794)）。モデルを実運用の性能につなぐための、地味ですが大事な補題です。
+設計も筋が良いです。ハンドラーを証明するのではなく、ハンドラーが何をしても破れない型を用意し、その型について一度だけ証明します。DB から一部の行だけを取っても、条件を満たせば判定が変わらないことまで証明しています（[`step_eq_of_covers`](https://github.com/NyxFoundation/nyxis/blob/785c11a6285fe92901e871e1fc0f7064eda93941/Nyxis/Authz.lean#L1794)）。モデルを実運用の性能につなぐための、地味ですが大事な補題です。
 
 DB を操作する層の作り込みも面白いところです。Cedar を Web サーバーと組み合わせるなら、エンドポイントの入口で判定して終わることが多いと思います。Nyxis は SQL を発行する層まで自前で持ち、発行した SQL の結果をモデルの期待値と1件ずつ照合しています（[`docs/proofs.md`](https://github.com/NyxFoundation/nyxis/blob/785c11a6285fe92901e871e1fc0f7064eda93941/docs/proofs.md?plain=1#L43-L44)）。
 

@@ -11,15 +11,23 @@ describe('categoryNav', () => {
       ),
     ).toEqual([
       { label: 'すべて', href: '/blog/', count: 4 },
-      { label: 'programming', href: '/blog/categories/programming/', count: 2 },
-      { label: 'gadgets', href: '/blog/categories/gadgets/', count: 1 },
+      {
+        label: 'プログラミング',
+        href: '/blog/categories/programming/',
+        count: 2,
+      },
+      { label: 'ガジェット', href: '/blog/categories/gadgets/', count: 1 },
     ]);
   });
 
-  it('breaks count ties by name', () => {
+  it('breaks count ties by slug', () => {
     expect(
-      categoryNav(['vehicles', 'travel'], 'all').map((i) => i.label),
-    ).toEqual(['all', 'travel', 'vehicles']);
+      categoryNav(['vehicles', 'travel'], 'all').map((i) => i.href),
+    ).toEqual([
+      '/blog/',
+      '/blog/categories/travel/',
+      '/blog/categories/vehicles/',
+    ]);
   });
 });
 

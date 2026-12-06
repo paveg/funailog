@@ -4,7 +4,7 @@ heading: '開発環境2026年版'
 description: 2026年の開発環境を現状確認。chezmoi + devboxによる宣言的な環境管理、Alacritty + ZellijからGhosttyへの移行、Starshipからpowerlevel10kへの移行、mise + devbox併用の理由など、再現性とポータビリティを重視した構成を解説します。
 heroImage: ../../../assets/blog/2026/development-environment-2026/hero.png
 published: 2026-01-18
-tags: ['開発環境', 'dotfiles', 'chezmoi', 'devbox', 'ghostty', 'terminal']
+tags: ['開発環境', 'dotfiles', 'chezmoi', 'Devbox', 'Ghostty', 'ターミナル']
 isPublished: true
 category: programming
 topic: devenv
@@ -38,7 +38,7 @@ https://github.com/paveg/dots
 | パッケージ管理 | mise, Nix, devbox                   | **devbox**（Nixベース）      |
 | ターミナル     | Ghostty, WezTerm, Warp              | **Ghostty**                  |
 | dotfiles管理   | chezmoi, Nix home-manager           | **chezmoi**                  |
-| エディタ       | Cursor, Neovim, VS Code             | **Neovim**                   |
+| エディター     | Cursor, Neovim, VS Code             | **Neovim**                   |
 
 Nixを直接触るのはハードルが高いので、devboxでNixの恩恵だけ受ける構成にしています。
 
@@ -270,7 +270,7 @@ bind -T root F12 \
 
 ステータスバーが赤くなるので、どちらのtmuxを操作しているか一目でわかります。
 
-## エディタ: Neovim
+## エディター: Neovim
 
 kickstart.nvimをベースに、lazy.nvimでプラグイン管理しています。
 
@@ -312,7 +312,7 @@ devboxでグローバルにインストールしているツールです。
 
 | ツール   | 用途                                    |
 | :------- | :-------------------------------------- |
-| neovim   | エディタ                                |
+| neovim   | エディター                              |
 | tmux     | ターミナルマルチプレクサ                |
 | ghq      | リポジトリ管理                          |
 | fzf      | ファジーファインダー                    |
@@ -341,7 +341,7 @@ devboxでグローバルにインストールしているツールです。
 | Claude Code | AIコーディング（npm -gでインストール）       |
 | Antigravity | GoogleのAI IDE（Gemini 3統合、トライアル中） |
 | 1Password   | パスワード管理                               |
-| Arc         | ブラウザ                                     |
+| Arc         | ブラウザー                                   |
 
 **Raycast** はSpotlightの代替として使っています。クリップボード履歴、スニペット、ウィンドウ切り替えなど、これなしでは生きていけません。
 
@@ -358,7 +358,7 @@ devboxでグローバルにインストールしているツールです。
 | ターミナル     | Ghostty     | ネイティブ機能◎、日本語◎   |
 | パッケージ管理 | devbox      | Nixベースで再現性◎         |
 | dotfiles       | chezmoi     | テンプレート、マルチOS対応 |
-| エディタ       | Neovim      | 軽量、カスタマイズ自由     |
+| エディター     | Neovim      | 軽量、カスタマイズ自由     |
 | テーマ         | Tokyo Night | 統一感、目に優しい         |
 | AIツール       | Claude Code | CLI、並列作業向き          |
 

@@ -1,7 +1,7 @@
 ---
 title: 連続数学のNANDゲート「EML演算子」の論文をClaude Codeで実装してみた
 heading: 'EML 演算子の論文を実装した'
-description: exp(x) − ln(y) という単一の二項演算子と定数1だけで全ての初等関数が構成できる、という論文（arXiv:2603.21852）の主張を、Claude CodeでTypeScriptに移植し、ブラウザで触れるデモまで作った記録。
+description: exp(x) − ln(y) という単一の二項演算子と定数1だけで全ての初等関数が構成できる、という論文（arXiv:2603.21852）の主張を、Claude CodeでTypeScriptに移植し、ブラウザーで触れるデモまで作った記録。
 published: 2026-04-15
 tags:
   - 論文実装
@@ -87,7 +87,7 @@ EML演算子はその**連続数学版**です。`eml(x, y) = exp(x) − ln(y)` 
 
 - Phase 1では `Complex` 型・`EMLTree` 型・`eml(x,y)` 評価器・RPN変換をTDDで実装
 - Phase 1.5で著者の参照実装から compiler primitive を移植し12関数を再現
-- Phase 2では Astro + React islands でブラウザデモを実装
+- Phase 2では Astro + React islands でブラウザーデモを実装
 
 全体の実装時間は**1時間強**。僕の作業は仕様書を書くのと、途中で何度か判断を求められたときに返事するのが主で、手でコードを書いた時間はほぼゼロです。
 
@@ -165,7 +165,7 @@ if (z.im === 0) return { re: Math.exp(z.re), im: 0 };
 
 ## さいごに、リスペクトを込めて
 
-論文を読んでも半分くらいしか分からなかった僕が、**ブラウザで触って「おお〜」と感動できる状態まで1時間で辿り着けた**のは、Odrzywołek 氏が論文と一緒に参照実装を公開してくれていたおかげです。
+論文を読んでも半分くらいしか分からなかった僕が、**ブラウザーで触って「おお〜」と感動できる状態まで1時間で辿り着けた**のは、Odrzywołek 氏が論文と一緒に参照実装を公開してくれていたおかげです。
 
 Python compiler は100行未満で、Mathematica のノートブック、PyTorchの学習スクリプト、CUDAのrecognizerまで揃っています。読者が自分の手で確かめられるようにしてあって、本当に丁寧な仕事だと思いました。
 

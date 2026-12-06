@@ -6,6 +6,7 @@ import PostIndex from '@/components/PostIndex.astro';
 import { defaultLang } from '@/i18n/ui';
 import { useTranslations, generateHreflangs } from '@/i18n/utils';
 import Layout from '@/layouts/Layout.astro';
+import { categoryLabel } from '@/lib/categories';
 import { categoryNav } from '@/lib/post-index';
 import { isVisible } from '@/lib/posts';
 import { BreadcrumbLd, CollectionPageLd } from '@/lib/rich-results';
@@ -49,12 +50,13 @@ const pageUrl = new URL(`/${basePath}/`, site).toString();
 const homeUrl = new URL('/', site).toString();
 const blogUrl = new URL('/blog/', site).toString();
 
+const label = categoryLabel(category);
 const sortedPosts = sortUnifiedPosts(posts.map(blogToUnified));
 const nav = categoryNav(allCategories, t('categories.all'));
 ---
 
 <Layout
-  title={`${t('categories.prefix')}${category} | ${t('main.title')}`}
+  title={`${t('categories.prefix')}${label} | ${t('main.title')}`}
   description={t('categories.description')}
   path={`/blog/categories/${category}`}
   lang={lang}
@@ -64,7 +66,7 @@ const nav = categoryNav(allCategories, t('categories.all'));
   hreflangs={generateHreflangs(basePath)}
   jsonLdSchema={[
     CollectionPageLd({
-      name: `${t('categories.prefix')}${category}`,
+      name: `${t('categories.prefix')}${label}`,
       description: t('categories.description'),
       url: pageUrl,
       meta,
@@ -73,12 +75,12 @@ const nav = categoryNav(allCategories, t('categories.all'));
     BreadcrumbLd([
       { name: t('main.title'), url: homeUrl },
       { name: t('blog.index'), url: blogUrl },
-      { name: category, url: pageUrl },
+      { name: label, url: pageUrl },
     ]),
   ]}
 >
   <PostIndex
-    title={category.charAt(0).toUpperCase() + category.slice(1)}
+    title={label}
     posts={sortedPosts}
     nav={nav}
     current={`/blog/categories/${category}/`}
