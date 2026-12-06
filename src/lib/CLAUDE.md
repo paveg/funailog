@@ -1,35 +1,28 @@
 # src/lib/
 
-remark/rehype プラグイン群とビルド時ヘルパー。
-ユニットテストは同ディレクトリに `*.test.ts` で colocate する（vitest, `bun run test`）。
+remark/rehype plugins and build-time helpers. Tests sit next to the code as `*.test.ts`
+(vitest, `bun run test`); pure logic gets a fast-check law with a calibration.
 
-## リンクカードの経路
+## Link cards
 
-裸 URL は 3 段階でリンクカードになる:
-`remark-link.ts` が mdast の裸リンクに `hProperties.dataLinkcard` を付与
-→ 記事ページの MDX components マップで `a` が `src/components/Link.astro` に割り当てられる
-→ `Link.astro` が `data-linkcard` 属性の有無で `LinkCard.astro` と通常アンカーを分岐する。
-通常リンクの見た目を変えたいときの編集対象は `Link.astro`。
-キャッシュは 2 系統ある:
-メタデータは `src/data/link-cards.json`（`link-card-cache.ts`）、
-OG 画像は `public/.cache/embed/{sha256}.avif`（`api.ts` が sharp で AVIF q30 に変換）。
+A bare URL on its own line becomes a card in three steps: `remark-link.ts` marks it with
+`hProperties.dataLinkcard`, the article page maps `a` to `src/components/Link.astro`, and
+`Link.astro` renders `LinkCard.astro` when `data-linkcard` is set. Restyle ordinary links in
+`Link.astro`. Metadata is cached in `src/data/link-cards.json` (`link-card-cache.ts`), images in
+`public/.cache/embed/{sha256}.avif` (`api.ts`, not in git).
 
-## ビルド時 fetch の SSRF ガード
+## Build-time fetches
 
-ビルド時に外部 URL を fetch するコードは `ssrf-guard.ts` の `assertPublicUrl` を通す。
-`api.ts` がメタデータ fetch と og:image fetch の両方に個別適用しているのが実例。
-ガードに落ちた URL は警告してフォールバックし、ビルドは失敗させない。
+Every fetch of an outside URL goes through `assertPublicUrl` (`ssrf-guard.ts`). A blocked URL
+warns and falls back; the build does not fail.
 
-## 下書きフィルタの非対称性（意図的）
+## Drafts
 
-`posts.ts` の `isVisible` は dev サーバでは下書き（`isPublished: false`）も表示するヘルパーで、
-ブログページ・関連記事・posts.json・OG 生成が使う。
-一方 `rss.xml.ts` と `llms.txt.ts` は `isLive`（`isPublished` かつ公開日を迎えた記事）でフィルタし、dev でもフィードに下書きや予約中の記事を出さない。
-これは意図された非対称なので `isVisible` に統一しない
-（公開フィードへの下書き漏れ防止。根拠はコミット a3c79d0 / PR #151 のメッセージ）。
+`isVisible` (`posts.ts`) shows drafts in dev; pages, related posts, posts.json and OG use it.
+`rss.xml.ts` and `llms.txt.ts` use `isLive` so feeds never carry drafts or scheduled posts, even
+in dev. Keep the two apart (PR #151).
 
 ## BudouX
 
-`rehype-budoux.ts` は見出し（h1-h6）だけに `<wbr>` を挿入し、`a` タグを除外する。
-本文の改行は CSS レイヤ（`text-wrap: pretty` ほか）が受け持つ。
-適用範囲を変える前に `docs/adr/0001-prose-typography-layered-design.md` の 4 レイヤ設計を読む。
+`rehype-budoux.ts` adds `<wbr>` to headings only and skips links; body text wraps by CSS. Read
+`docs/adr/0001-prose-typography-layered-design.md` before changing its scope.

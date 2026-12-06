@@ -2,11 +2,21 @@
 
 Static Astro blog (www.funailog.com) served as Cloudflare Workers static assets. Bun runs the
 scripts (`package.json`); `bun test` is Bun's own runner, so run `bun run test` for vitest.
-Write new posts with the `writing-funailog-articles` skill. Directory rules live in the CLAUDE.md
-of `src/content/blog/`, `src/lib/`, `src/pages/` and `src/styles/`.
+Directory rules live in the CLAUDE.md of `src/content/blog/`, `src/lib/`, `src/pages/` and
+`src/styles/`.
 
-Developer docs (CLAUDE.md files, code comments, script docs) are in English. The Japanese writing
-rules for posts (`.claude/rules/blog-writing-style.md`, the writing skill) stay Japanese.
+Developer docs (CLAUDE.md files, code comments, script docs, the seo-growth skill) are in English.
+The Japanese writing rules for posts (`.claude/rules/blog-writing-style.md`, the writing skill,
+the seo-auditor agent) stay Japanese.
+
+## Agent files
+
+- `writing-funailog-articles` skill: every new post.
+- `seo-growth` skill: the weekly SEO routine (`bun run seo:report`, `src/data/growth-log.json`).
+- `seo-auditor` agent: evidence-only SEO review of one post, called by both skills.
+
+A rule that a script can check goes in `bun run lint` or a test, not in these files. Agents open
+PRs; Ryota merges article PRs.
 
 ## Shop prices
 

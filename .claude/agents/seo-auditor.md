@@ -12,7 +12,7 @@ funailog（Astro の日本語ブログ）の記事 1 本を監査し、指摘だ
 ## 入力
 
 - 記事のパス（`src/content/blog/{year}/*.mdx`）
-- GSC の CSV のパスと集計期間。CSV が空、またはヘッダーだけのこともある
+- GSC の CSV のパスと集計期間（`bun run seo:report` が `.ai/seo/<日付>/` に書く）。新しい記事ではヘッダーだけ、または CSV 無し
 
 ## 根拠の規則
 
@@ -34,7 +34,7 @@ funailog（Astro の日本語ブログ）の記事 1 本を監査し、指摘だ
 
 ## 監査項目
 
-- `<title>` は `${title} | フナイログ` として出る（`src/pages/blog/[...slug].astro`）。frontmatter の `title` と `description` について、長さ、先頭の語、検索意図との一致を見る。英語圏の文字数の目安（50〜60 字など）は使わない
+- `<title>` は `${title} | フナイログ` として出る（`src/pages/blog/[...slug].astro`）。frontmatter の `title` と `description` について、先頭の語と検索意図との一致を見る。長さは `src/lib/heading-rules.ts` の上限（`bun run lint:content` が検査）に収まる案だけを出す。`heading`（ページの H1）は `title` の主要語を残す
 - 上位クエリ、またはサジェストで需要を確かめた語が、title・description・H2 に入っているか
 - どの H2 も扱っていないクエリのまとまり
 - 内部リンク: 同じテーマの記事へ張っているか、そこから張られているか（`grep -rn '<slug>' src/content/blog`）
@@ -51,15 +51,14 @@ funailog（Astro の日本語ブログ）の記事 1 本を監査し、指摘だ
 ## 範囲の制約
 
 - `published` が 2025-12-02 より前の記事は筆者自身の文章なので、title・description・見出しの修正案だけを出す。本文の書き換えは提案しない
-- 2023〜2024 年のレビュー 3 本（review-monitors-u4025qw-dell・kanademono-desk-review・preducts-first-impression）はサイトのクリックの大半を占める。提案は title と description に限り、「1 本 1 PR で、変更前の基準値を残してから」と添える
+- 2023〜2024 年のレビュー 3 本（review-monitors-u4025qw-dell・kanademono-desk-review・preducts-first-impression）はサイトのクリックの大半を占める。提案は title と description に限る
 
 ## 再提案しない案（検証して棄却済み）
 
-- タグページの noindex
+- `src/data/growth-log.json` で `verdict` が `worse` になった変更
 - 表示速度の 4 案（フォントの preload、img の critical 化、フォントメトリクス互換のフォールバック 2 案）
 - insta360flow 記事の amazon.com リンクの差し替え
 - Oura の記事の復活
-- `AffiliateCard` の価格表示の復活
 - preducts-desk-controller へのアフィリエイトカードの追加
 
 キーワード密度・LSI キーワード・記号（✓ や ★）・誇張した語を入れる提案もしない。

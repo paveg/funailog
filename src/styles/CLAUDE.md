@@ -1,27 +1,18 @@
 # src/styles/
 
-Tailwind v4 の CSS-first 構成。
-テーマ（色・フォント・トークン）は `theme.css` の `:root` / `.dark` トークンを編集する。
+Tailwind v4, CSS-first. Colours, fonts and tokens are the `:root` / `.dark` tokens in
+`theme.css`. A colour that text sits on gets a pair in `src/lib/theme-contrast.test.ts`.
+`--border` is only a decorative rule between rows; a control's only edge uses `--input`.
 
-A colour that text sits on gets a pair in `src/lib/theme-contrast.test.ts`. `--border` is only a
-decorative rule between rows; a control's only edge uses `--input`.
+`Layout.astro` loads `theme.css`, `components.css` and `budoux.css` on every page; `prose.css`
+loads on article routes only. The `:focus-visible` ring lives in `budoux.css` on purpose: in
+`prose.css` it would vanish outside articles (WCAG 2.4.7).
 
-## import 経路
+Japanese typography is four separate layers (body `text-wrap: pretty`, headings
+`word-break: auto-phrase` + `balance`, links excluded from BudouX and always underlined with
+`underline-offset-3`, `text-autospace`). Do not merge them; see
+`docs/adr/0001-prose-typography-layered-design.md`. Keep the BudouX `<wbr>` fallback: Safari and
+Firefox need it.
 
-`theme.css` → `components.css` → `budoux.css` は `Layout.astro` でグローバルに読み込まれる。
-`prose.css` は記事ルートだけで読み込まれるので、そこに書いたスタイルは記事以外のページに効かない。
-`:focus-visible` のフォーカスリングは意図的に `budoux.css`（グローバル側）にある。
-`prose.css` へ移すと記事以外でフォーカスリングが消え、WCAG 2.4.7 の退行になる。
-
-## 和文タイポグラフィ（4 レイヤ設計）
-
-本文（`text-wrap: pretty`）・見出し（`word-break: auto-phrase` + `balance`）・
-リンク（BudouX 除外 + 常時下線）・和欧混植（`text-autospace`）の 4 レイヤを別々に設計している。
-冗長に見えても 1 つに統合しない。背景は `docs/adr/0001-prose-typography-layered-design.md`。
-
-- リンク下線は `underline-offset-3` でサイト全体を統一する。新しいリンクスタイルもこの値を使う。
-- BudouX の `<wbr>` 挿入は Safari/Firefox 向けフォールバックとして維持する
-  （Chrome だけで見ると不要に見えるが消さない）。
-
-ダークモードは `<html>` への `.dark` クラス付与（`localStorage.theme`、無ければ `prefers-color-scheme`）。
-Tailwind の media 戦略ではなく class 戦略。
+Dark mode is the `.dark` class on `<html>` (`localStorage.theme`, else
+`prefers-color-scheme`), not Tailwind's media strategy.
