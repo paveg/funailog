@@ -12,9 +12,6 @@ export const linkStyles = {
   base: 'text-link visited:text-link-visited hover:text-link-hover underline underline-offset-3 decoration-link/40 hover:decoration-link-hover active:text-link-active transition-[color,text-decoration-color] duration-150',
 } as const;
 
-/**
- * Format a date for display: the site is Japanese, so 2026年11月23日.
- */
 export function formatDate(date: Date): string {
   return new Intl.DateTimeFormat('ja-JP', {
     year: 'numeric',

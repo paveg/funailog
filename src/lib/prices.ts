@@ -1,10 +1,5 @@
-// Pure helpers for build-time shop prices (AffiliateCard).
-// The network calls live in shop-prices.ts.
-
 export type RakutenItem = {
-  /** Shop code, the first path segment of item.rakuten.co.jp. */
   shopCode: string;
-  /** Item management number, the second path segment. */
   itemId: string;
 };
 
@@ -30,10 +25,6 @@ const parseItemUrl = (value: string): RakutenItem | undefined => {
   return { shopCode: shopCode.toLowerCase(), itemId: itemId.toLowerCase() };
 };
 
-/**
- * The Rakuten item a link points to: a plain item.rakuten.co.jp URL, or an
- * affiliate link (hb.afl.rakuten.co.jp) whose `pc` parameter holds one.
- */
 export const rakutenItemFromHref = (href: string): RakutenItem | undefined => {
   const direct = parseItemUrl(href);
   if (direct) return direct;
@@ -45,7 +36,6 @@ export const rakutenItemFromHref = (href: string): RakutenItem | undefined => {
   }
 };
 
-/** The in-stock price of the linked item among search hits, if any. */
 export const rakutenPrice = (
   hits: readonly RakutenHit[],
   item: RakutenItem,
@@ -60,20 +50,18 @@ export const rakutenPrice = (
     : undefined;
 };
 
-/** ¥12,980 */
 export const formatYen = (yen: number): string =>
   `¥${yen.toLocaleString('ja-JP')}`;
 
-/** 12月6日時点, in Japan time. */
+const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
 export const priceDateLabel = (date: Date): string => {
-  const jst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+  const jst = new Date(date.getTime() + JST_OFFSET_MS);
   return `${jst.getUTCMonth() + 1}月${jst.getUTCDate()}日時点`;
 };
 
 export type YahooItem = {
-  /** Store ID, the first path segment of store.shopping.yahoo.co.jp. */
   sellerId: string;
-  /** Item ID, the page name without .html. */
   itemId: string;
 };
 
@@ -99,10 +87,6 @@ const parseYahooUrl = (value: string): YahooItem | undefined => {
   return { sellerId: sellerId.toLowerCase(), itemId: itemId.toLowerCase() };
 };
 
-/**
- * The Yahoo!ショッピング item a link points to: a plain store item URL, or a
- * ValueCommerce link (ck.jp.ap.valuecommerce.com) whose `vc_url` holds one.
- */
 export const yahooItemFromHref = (href: string): YahooItem | undefined => {
   const direct = parseYahooUrl(href);
   if (direct) return direct;
@@ -114,7 +98,6 @@ export const yahooItemFromHref = (href: string): YahooItem | undefined => {
   }
 };
 
-/** The in-stock price of the linked item among search hits, if any. */
 export const yahooPrice = (
   hits: readonly YahooHit[],
   item: YahooItem,
@@ -127,7 +110,6 @@ export const yahooPrice = (
   return Number.isInteger(hit.price) && hit.price > 0 ? hit.price : undefined;
 };
 
-/** The cheapest new, in-stock hit with a sane price (JAN searches match one product). */
 export const cheapestYahooHit = (
   hits: readonly YahooHit[],
 ): YahooHit | undefined =>
@@ -140,7 +122,6 @@ export const cheapestYahooHit = (
       YahooHit | undefined
     >((best, hit) => (best && best.price <= hit.price ? best : hit), undefined);
 
-/** A ValueCommerce MyLink URL to `target`. */
 export const valueCommerceLink = (
   sid: string,
   pid: string,
@@ -151,7 +132,6 @@ export const valueCommerceLink = (
   return url.toString();
 };
 
-/** A JAN (EAN-13 or EAN-8) with a valid check digit. */
 export const isJan = (value: string): boolean => {
   if (!/^(\d{8}|\d{13})$/.test(value)) return false;
   const digits = [...value].map(Number);

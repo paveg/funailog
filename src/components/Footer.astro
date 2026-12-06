@@ -12,8 +12,6 @@ const t = useTranslations(defaultLang);
 const currentYear = new Date().getFullYear();
 const startYear = 2023;
 
-// Text links in one wrapping row, like the header: no column headings, no
-// stacked 48px rows on a phone. The tap height comes from padding only.
 const links = [
   { label: 'Blog', href: '/blog/' },
   { label: 'Tags', href: '/blog/tags/' },
@@ -86,7 +84,6 @@ const socials = [
     </ul>
   </nav>
 
-  {/* Two short lines, each kept whole, so neither breaks mid-phrase. */}
   <div
     class="text-muted-foreground mt-4 flex flex-wrap gap-x-4 text-(length:--text-caption)"
   >

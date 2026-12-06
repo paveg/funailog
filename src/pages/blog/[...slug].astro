@@ -74,7 +74,6 @@ const seriesInfo =
         posts: seriesPosts,
       }
     : undefined;
-// The series nav already links the previous and next posts; don't repeat them.
 const seriesIndex = seriesPosts.findIndex((p) => p.id === post.id);
 const seriesNeighbours = [
   seriesPosts[seriesIndex - 1],
@@ -112,8 +111,6 @@ const relatedPosts = getRelatedPosts(post, publishedPosts, 3, seriesNeighbours);
   ]}
 >
   <ReadingProgress />
-  <!-- Phone: one column. Wide screens: the 680px article column and a sticky
-       right rail with the table of contents. -->
   <div
     class="lg:grid lg:grid-cols-[minmax(0,42.5rem)_14rem] lg:justify-between lg:gap-12"
   >

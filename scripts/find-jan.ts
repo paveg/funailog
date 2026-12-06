@@ -1,9 +1,3 @@
-// Suggests JAN codes for AffiliateCard `yahoo={{ jan }}`: searches
-// Yahoo!ショッピング for each card title in the posts and lists the JAN codes
-// the hits carry, most common first. A human (or an agent) picks the right
-// one; nothing is written.
-// Usage: bun run find:jan [title...]   (default: every card without a Yahoo JAN)
-// Needs YAHOO_CLIENT_ID (.env or `op run --env-file=op.env`).
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -21,8 +15,7 @@ const posts = (dir: string): string[] =>
     return entry.name.endsWith('.mdx') ? [path] : [];
   });
 
-// Card titles whose card has no `jan:` yet.
-const cardTitles = (): string[] =>
+const titlesOfCardsWithoutJan = (): string[] =>
   posts(BLOG).flatMap((file) =>
     [...readFileSync(file, 'utf8').matchAll(/<AffiliateCard([\s\S]*?)\/>/g)]
       .filter(([, props]) => !props?.includes('jan:'))
@@ -34,10 +27,9 @@ const cardTitles = (): string[] =>
 
 type Hit = { name: string; price: number; janCode?: string };
 
-const titles = process.argv.length > 2 ? process.argv.slice(2) : cardTitles();
+const titles =
+  process.argv.length > 2 ? process.argv.slice(2) : titlesOfCardsWithoutJan();
 for (const title of titles) {
-  // Drop full-width notes such as （電力モニタ） that hurt the search; ASCII
-  // parentheses usually hold a model number, which helps.
   const query = title.replace(/（[^）]*）/g, ' ').trim();
   const url = new URL(YAHOO_URL);
   url.search = new URLSearchParams({

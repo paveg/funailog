@@ -1,11 +1,5 @@
 #!/usr/bin/env bun
-/**
- * Vendors Twemoji SVGs into src/assets/emoji/ (graphics CC-BY 4.0, credited on the about page).
- *
- * Usage:
- *   bun run emoji:add 🎧 🛒      # specific emoji
- *   bun run emoji:add            # every topic emoji (src/lib/topics.ts) not vendored yet
- */
+// Twemoji graphics are CC-BY 4.0; the site footer credits them.
 import { existsSync, writeFileSync } from 'node:fs';
 
 import { EMOJI_DIR, emojiFileName } from '../src/lib/emoji';

@@ -11,7 +11,6 @@ const themes = {
   dark: readTokens(css, '.dark'),
 };
 
-/** [foreground, background, minimum ratio]: text 4.5:1, control outlines 3:1 (WCAG 1.4.3, 1.4.11). */
 const PAIRS: readonly (readonly [string, string, number])[] = [
   ['foreground', 'background', 4.5],
   ['text-sub', 'background', 4.5],
@@ -43,13 +42,11 @@ describe.each(Object.entries(themes))('%s theme', (_name, tokens) => {
 });
 
 describe('contrastRatio', () => {
-  // Calibration: the WCAG extremes and a known mid grey.
   it('matches known values', () => {
     expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);
     expect(contrastRatio('#777777', '#ffffff')).toBeCloseTo(4.48, 2);
   });
 
-  // Laws: symmetric, and between 1 and 21.
   it('is symmetric and bounded', () => {
     const hex = fc
       .integer({ min: 0, max: 0xffffff })

@@ -1,9 +1,5 @@
 import { devices, expect, test, type Page } from '@playwright/test';
 
-// Screen rules on a phone (src/styles/CLAUDE.md): nothing wider than the
-// screen, no text under 13px, and every control outside running text at least
-// 44px tall or wide (the --target token is 48px).
-
 const pages = [
   ['Home', '/'],
   ['Blog listing', '/blog/'],

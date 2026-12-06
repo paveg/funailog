@@ -6,8 +6,6 @@ import { THUMB_HEIGHT, THUMB_WIDTH } from '@/lib/og-image';
 import { isVisible } from '@/lib/posts';
 import { TOPICS } from '@/lib/topics';
 
-// List thumbnail for posts without a hero image: its topic's emoji on its
-// category tint (a shrunk OG card was an unreadable white slip at 160px).
 const posts = (await getCollection('blog')).filter(isVisible);
 
 export const GET: APIRoute = async ({ params }) => {

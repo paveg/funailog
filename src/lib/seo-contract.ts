@@ -4,10 +4,6 @@ import { visit } from 'unist-util-visit';
 
 import type { Element, Root } from 'hast';
 
-// SEO contract: read the output other sites depend on (URLs, canonical, OG, feed, sitemap,
-// redirects) from a build and compare before and after, so the rewrite cannot break search traffic
-// or social previews.
-
 export type PageFacts = {
   canonical?: string;
   title?: string;
@@ -30,8 +26,6 @@ export type Snapshot = {
   files: string[];
 };
 
-// Intended changes that may pass (seo-contract.allow.json). A `changed` key is a
-// page path, `/path/*` for every page under it, or `*` for every page.
 export type Allowance = {
   removed?: string[];
   changed?: Record<string, Array<keyof PageFacts>>;
@@ -92,7 +86,6 @@ export const extractPage = (html: string): PageFacts => {
   return facts;
 };
 
-// dist/blog/2026/x/index.html -> /blog/2026/x/, dist/404.html -> /404.html
 export const pagePath = (relativeFile: string): string => {
   const file = relativeFile.split('\\').join('/');
   if (file === 'index.html') return '/';
@@ -122,7 +115,6 @@ export const parseRedirects = (text: string): Record<string, Redirect> => {
 const isPermanent = (r: Redirect): boolean =>
   r.status === 301 || r.status === 308;
 
-// The permanent redirect that covers a removed page, including `/a/*` splats.
 export const redirectFor = (
   path: string,
   redirects: Record<string, Redirect>,
@@ -136,15 +128,17 @@ export const redirectFor = (
   return undefined;
 };
 
-// Fields whose change breaks outside references: an error unless allowed.
-const STRICT: Array<keyof PageFacts> = [
+const ERROR_FIELDS: Array<keyof PageFacts> = [
   'canonical',
   'ogImage',
   'ogUrl',
   'robots',
 ];
-// Fields that normal post edits change: shown as warnings only.
-const SOFT: Array<keyof PageFacts> = ['title', 'description', 'twitterCard'];
+const WARNING_FIELDS: Array<keyof PageFacts> = [
+  'title',
+  'description',
+  'twitterCard',
+];
 
 const same = (a: unknown, b: unknown): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
@@ -183,13 +177,13 @@ export const diffSnapshots = (
       continue;
     }
     const changedOk = allowedChanges(path, allow.changed);
-    for (const key of STRICT) {
+    for (const key of ERROR_FIELDS) {
       if (same(before[key], after[key]) || changedOk.has(key)) continue;
       errors.push(
         `${path}: ${key} changed from ${String(before[key])} to ${String(after[key])}`,
       );
     }
-    for (const key of SOFT) {
+    for (const key of WARNING_FIELDS) {
       if (same(before[key], after[key])) continue;
       warnings.push(
         `${path}: ${key} changed from ${String(before[key])} to ${String(after[key])}`,

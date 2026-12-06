@@ -153,22 +153,14 @@ paths: src/content/blog/**
 
 ## フォーマット規則
 
-### 数字と日本語の間
+### 数字の間隔とカタカナ語の長音
 
-数字と日本語の間に半角スペースを入れない（「3年」「89%削減」「HTTP 400で」）。
-英単語と日本語の間のスペースはそのまま（「Valibot に移行」）。
-`bun run lint:content` がエラーにし、`bun run fix:ja` が直す。
-
-### カタカナ語の長音
-
-英語の -er / -or / -ar に当たる語は長音を付ける（サーバー、ブラウザー、コンテナー、ユーザー）。
-技術用語の -y は付けない（メモリ、カテゴリ、リポジトリ）。日常語はバッテリー、アクセサリーと書く。
-語の一覧は `src/lib/ja-terms.ts`。`bun run lint:content` がエラーにし、`bun run fix:ja` が直す。
+`bun run lint:content` が検査し、`bun run fix:ja` が直す（規則は `src/lib/ja-spacing.ts`、`src/lib/ja-terms.ts`）。
 
 ### タグ
 
-一般的な概念は日本語（シェル、パフォーマンス）、固有名詞は公式の表記（Ghostty、Dell、TypeScript）。
 新しいタグを作る前に `/blog/tags/` の既存タグを使えないか確認する。
+一般的な概念は日本語（シェル）、固有名詞は公式の表記（Ghostty）。
 
 ### リンク
 

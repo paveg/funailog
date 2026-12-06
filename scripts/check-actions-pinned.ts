@@ -1,9 +1,4 @@
 #!/usr/bin/env bun
-/**
- * Checks that every GitHub Actions `uses:` is pinned to a commit SHA.
- * Tags (@v4 and so on) can be moved, so they are not allowed. Keep the version as `# vX.Y.Z` after the SHA.
- * Renovate (helpers:pinGitHubActionDigests) updates the SHAs.
- */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

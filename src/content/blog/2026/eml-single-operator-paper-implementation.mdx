@@ -117,9 +117,18 @@ def eml_mul(a, b):    return eml_exp(eml_add(eml_log(a), eml_log(b))) # a*b
 
 ```ts title="src/lib/eml/library.test.ts（抜粋）"
 const expected = [
-  ['exp(x)', 3], ['e', 3], ['ln(x)', 7],
-  ['x+1', 27], ['x-1', 43], ['-x', 57], ['1/x', 65], ['x²', 75],
-  ['x+y', 27], ['x×y', 41], ['x-y', 83], ['x/y', 105],
+  ['exp(x)', 3],
+  ['e', 3],
+  ['ln(x)', 7],
+  ['x+1', 27],
+  ['x-1', 43],
+  ['-x', 57],
+  ['1/x', 65],
+  ['x²', 75],
+  ['x+y', 27],
+  ['x×y', 41],
+  ['x-y', 83],
+  ['x/y', 105],
 ];
 ```
 
@@ -137,10 +146,10 @@ EMLのcompiler経路は途中で `log(0) = -∞` を通ります。TypeScriptで
 
 ```ts
 // 元の実装
-const r = Math.exp(z.re);              // Infinity
+const r = Math.exp(z.re); // Infinity
 return {
-  re: r * Math.cos(z.im),              // Infinity * 1 = Infinity
-  im: r * Math.sin(z.im),              // Infinity * 0 = NaN ⚠
+  re: r * Math.cos(z.im), // Infinity * 1 = Infinity
+  im: r * Math.sin(z.im), // Infinity * 0 = NaN ⚠
 };
 ```
 

@@ -1,8 +1,3 @@
-// Downloads the microCMS / imgix images that posts embed with Markdown image
-// syntax (src/assets/blog/{year}/{slug}/NN.ext) or name as their frontmatter
-// heroImage (.../hero.ext) and points the posts at the
-// local copies (shrunk like scripts/shrink-image.ts), so astro:assets sizes and encodes them at build time.
-// Usage: bun scripts/localize-images.ts [--dry-run] [files...]
 import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, relative } from 'node:path';
 
@@ -38,7 +33,6 @@ const download = async (url: string): Promise<Response> => {
   }
 };
 
-// Downloads one image, shrinks it and returns its path relative to the post.
 const save = async (
   file: string,
   remote: string,
@@ -96,7 +90,6 @@ for (const file of targets) {
   if (found.length === 0) continue;
 
   let next = body;
-  // Number images in reading order, then edit from the end so offsets hold.
   const named = await Promise.all(
     found.map(async (image, i) => {
       if (dryRun) {

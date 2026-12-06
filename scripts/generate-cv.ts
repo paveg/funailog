@@ -2,13 +2,6 @@
 /**
  * CV Generator CLI Script
  *
- * Usage:
- *   bun run cv            # Generate Japanese CV (default: all roles)
- *   bun run cv:en         # Generate English CV
- *   bun run cv --en       # Generate English CV
- *   bun run cv --years=3  # Include last 3 years of experience
- *   bun run cv --roles=3  # Show max 3 roles per company
- *
  * Environment variables (from .env):
  *   CV_ADDRESS - Your address (private)
  *   CV_PHONE - Your phone number (private)

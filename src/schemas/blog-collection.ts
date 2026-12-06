@@ -9,12 +9,9 @@ export const blogCollection = defineCollection({
   loader: glob({ base: './src/content/blog', pattern: '**/*.mdx' }),
   schema: ({ image }) =>
     z.object({
-      /** <title> and og:title: up to 32 full-width units (src/lib/heading-rules.ts). */
       title: z.string(),
-      /** On-page H1 and post lists: one line, up to 15 full-width units. */
       heading: z.string().optional(),
       description: z.string(),
-      /** A file in src/assets (relative path); also the post's og:image. */
       heroImage: image().optional(),
       published: z.date(),
       lastUpdated: z.date().optional(),
@@ -35,7 +32,6 @@ export const blogCollection = defineCollection({
       seriesTitle: z.string().optional(),
       seriesOrder: z.number().int().positive().optional(),
       topic: z.enum(TOPIC_IDS),
-      /** How much AI took part in writing (src/lib/ai-disclosure.ts). */
       ai: z.enum(AI_LEVELS).optional(),
     }),
 });

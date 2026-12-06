@@ -155,9 +155,18 @@ import '@fontsource-variable/jetbrains-mono';
 import type { Preview } from '@storybook/react';
 
 const VIEWPORTS = {
-  mobile: { name: 'Mobile (375px)', styles: { width: '375px', height: '812px' } },
-  tablet: { name: 'Tablet (768px)', styles: { width: '768px', height: '1024px' } },
-  desktop: { name: 'Desktop (1280px)', styles: { width: '1280px', height: '900px' } },
+  mobile: {
+    name: 'Mobile (375px)',
+    styles: { width: '375px', height: '812px' },
+  },
+  tablet: {
+    name: 'Tablet (768px)',
+    styles: { width: '768px', height: '1024px' },
+  },
+  desktop: {
+    name: 'Desktop (1280px)',
+    styles: { width: '1280px', height: '900px' },
+  },
 };
 
 const preview: Preview = {
@@ -239,7 +248,14 @@ Create `src/components/ui/card.stories.tsx`:
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { Badge } from './badge';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from './card';
 
 const meta: Meta<typeof Card> = {
   title: 'UI/Card',
@@ -258,7 +274,7 @@ export const Default: Story = {
         <CardDescription>5K2K 40インチウルトラワイドモニター</CardDescription>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted-foreground text-sm">
           2年間使用した長期レビュー。開発・映像・ブログ執筆のすべてに対応する実用性。
         </p>
       </CardContent>
@@ -338,10 +354,16 @@ export default meta;
 type Story = StoryObj<typeof Badge>;
 
 export const Default: Story = { args: { children: 'programming' } };
-export const Secondary: Story = { args: { children: 'gadgets', variant: 'secondary' } };
+export const Secondary: Story = {
+  args: { children: 'gadgets', variant: 'secondary' },
+};
 export const Outline: Story = { args: { children: 'PR', variant: 'outline' } };
-export const Tech: Story = { args: { children: 'TypeScript', variant: 'tech' } };
-export const Project: Story = { args: { children: 'funailog', variant: 'project' } };
+export const Tech: Story = {
+  args: { children: 'TypeScript', variant: 'tech' },
+};
+export const Project: Story = {
+  args: { children: 'funailog', variant: 'project' },
+};
 
 export const AllVariants: Story = {
   render: () => (
@@ -775,7 +797,7 @@ export const LinkCardPreview: React.FC<LinkCardPreviewProps> = ({
       className={cn(
         'flex items-center gap-2.5 overflow-hidden rounded border px-3 py-2 leading-none',
         'transition-all duration-200',
-        'bg-[var(--surface-elevated)] border-[var(--border-elevated)]',
+        'border-[var(--border-elevated)] bg-[var(--surface-elevated)]',
         'shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)]',
       )}
     >

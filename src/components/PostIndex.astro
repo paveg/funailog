@@ -9,10 +9,8 @@ import { useTranslations } from '@/i18n/utils';
 export type Props = {
   title: string;
   posts: UnifiedPost[];
-  /** Chips under the title (categories); the one whose href is `current` is marked. */
   nav?: NavItem[] | undefined;
   current?: string | undefined;
-  /** Split the rows under one h2 per year. */
   byYear?: boolean;
 };
 
@@ -62,7 +60,6 @@ if (byYear) {
       </nav>
     )
   }
-  {/* Keep the current tab visible when the row scrolls sideways on a phone. */}
   <script>
     const nav = document.querySelector<HTMLElement>('.post-nav');
     const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');

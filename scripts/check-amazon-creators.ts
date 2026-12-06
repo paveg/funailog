@@ -1,10 +1,3 @@
-// Checks that the Amazon Creators API credentials work: gets a token and asks
-// for one product's title and price on amazon.co.jp. Prints no secrets.
-// Usage: bun run check:amazon [ASIN]
-// Needs AMAZON_CREATORS_CLIENT_ID and AMAZON_CREATORS_CLIENT_SECRET in the
-// environment (.env, which Bun loads, or `op run --env-file=...`).
-// AMAZON_PARTNER_TAG defaults to the tag in src/content/site/meta.yml.
-// Docs: https://affiliate-program.amazon.com/creatorsapi/docs/en-us/get-started/using-curl
 import { readFileSync } from 'node:fs';
 
 import { parse } from 'yaml';
@@ -13,7 +6,6 @@ import { parse } from 'yaml';
 const TOKEN_URL = 'https://api.amazon.co.jp/auth/o2/token';
 const GET_ITEMS_URL = 'https://creatorsapi.amazon/catalog/v1/getItems';
 const MARKETPLACE = 'www.amazon.co.jp';
-// Dell U4025QW, linked from a post.
 const DEFAULT_ASIN = 'B0GR4VMWQF';
 
 const required = (name: string): string => {

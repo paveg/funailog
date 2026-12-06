@@ -1,7 +1,3 @@
-// Shrinks a post image the way scripts/prep-image.sh does: long edge at most
-// 2000px, JPEG quality 80 (mozjpeg), other formats only resized. EXIF
-// orientation is applied and metadata is dropped.
-// Usage: bun scripts/shrink-image.ts <files...> (rewrites them in place)
 import { readFileSync, writeFileSync } from 'node:fs';
 
 import sharp from 'sharp';
@@ -23,7 +19,6 @@ export const shrinkImage = async (
     extension === 'jpg'
       ? await image.jpeg({ quality: 80, mozjpeg: true }).toBuffer()
       : await image.toBuffer();
-  // Never grow a file that was already small.
   return output.length < input.length ? new Uint8Array(output) : input;
 };
 

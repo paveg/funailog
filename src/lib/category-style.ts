@@ -1,7 +1,3 @@
-// One pale tint per category, behind the post's emoji on list thumbnails and
-// the OG card. The ink colour is for anything drawn on the tint and is at least
-// 4.5:1 on it, checked in category-style.test.ts.
-
 export type CategoryStyle = { tint: string; ink: string };
 
 const STYLES: Record<string, CategoryStyle> = {

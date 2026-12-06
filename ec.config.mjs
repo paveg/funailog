@@ -13,9 +13,7 @@ export default defineEcConfig({
     borderRadius: '0.5rem',
     frames: {
       tooltipSuccessBackground: 'var(--accent)',
-      // Flat frames, like the rest of the page: border only, no drop shadow.
       frameBoxShadowCssValue: 'none',
-      // Copy button: a bare icon, no box over the code until hovered.
       inlineButtonBorder: 'transparent',
       inlineButtonBackgroundIdleOpacity: '0',
     },

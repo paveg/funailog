@@ -17,12 +17,8 @@
 
 /* ─── Tag link ────────────────────────────────────────── */
 .tag-link {
-  /* Reads as plain link text; the padding makes the tap area --target tall
-     without drawing a button (Ryota 2026-12-06: chips looked heavy). */
   @apply text-muted-foreground inline-flex min-h-(--target) items-center text-sm transition-colors;
 }
-/* Tags stay on one line that scrolls sideways, like the category tabs, so
-   48px tap rows never stack into a tall block on a phone. */
 .footer-link {
   @apply text-muted-foreground inline-flex min-h-(--target) items-center transition-colors;
 }
@@ -66,7 +62,6 @@
   @apply group-hover:text-link;
 }
 
-/* ─── Post rows (blog, category, tag, series, home) ───── */
 .post-row-link {
   @apply border-border grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-b py-4 no-underline;
 }
@@ -88,7 +83,6 @@
   @apply border-border bg-muted aspect-[1200/630] w-24 rounded-(--radius-md) border object-cover sm:w-40;
 }
 
-/* ─── Category chips above a post list ───────────────── */
 .post-nav-list {
   @apply mb-6 flex flex-wrap gap-2;
 }
@@ -101,9 +95,6 @@
   }
 }
 
-/* Category nav: one line of tabs that scrolls sideways on a phone (Ryota
-   2026-12-06: two rows of pill buttons looked heavy). Full-bleed to the
-   screen edge; the current tab is underlined. */
 .post-nav {
   @apply border-border mb-6 overflow-x-auto border-b;
   margin-inline: calc(-1 * var(--gutter));
@@ -122,19 +113,15 @@
 .post-nav-count {
   @apply font-code text-(length:--text-caption);
 }
-/* Category tiles are pale tints; dim them so they don't glare on the dark page. */
 .dark .post-row-thumb[src^='/api/thumb/'] {
   @apply brightness-75;
 }
 
-/* Code block copy button: a bare icon in the corner (no box over the code),
-   still a --target tap area. */
 :root .expressive-code .copy button {
   width: var(--target);
   height: var(--target);
 }
 
-/* ─── Affiliate card (AffiliateCard.astro) ───────────── */
 .affiliate-card {
   @apply border-border my-6 grid grid-cols-[minmax(0,1fr)] gap-3 rounded-(--radius-md) border p-4;
 }

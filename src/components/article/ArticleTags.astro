@@ -15,9 +15,6 @@ const tags = filterTags(post.data.tags ?? []);
 ---
 
 {
-  /* After the body: tags are a way to keep reading, not something to scan first. */
-}
-{
   tags.length > 0 && (
     <nav aria-label={t('tags.eyebrow')} class="not-prose tag-row mt-8">
       {tags.map((tag) => (

@@ -22,7 +22,6 @@ const blogPosts = (await getCollection('blog'))
   .filter(isVisible)
   .map(blogToUnified);
 
-// Text-only list: most posts have no photo, and a list scans faster.
 const recentPosts = sortUnifiedPosts(blogPosts).slice(0, 10);
 ---
 

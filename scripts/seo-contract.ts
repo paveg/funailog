@@ -1,14 +1,4 @@
 #!/usr/bin/env bun
-/**
- * SEO contract check.
- *
- *   bun scripts/seo-contract.ts extract <dist> <out.json>
- *   bun scripts/seo-contract.ts diff <base.json> <head.json>
- *
- * extract reads URLs, canonical, OG, RSS, sitemap and _redirects from a build.
- * diff compares the main and PR snapshots and fails when output other sites depend on breaks.
- * List intended changes in seo-contract.allow.json.
- */
 import {
   appendFileSync,
   existsSync,

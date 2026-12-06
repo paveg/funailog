@@ -10,7 +10,6 @@ export function getRelatedPosts(
   current: CollectionEntry<'blog'>,
   allPosts: CollectionEntry<'blog'>[],
   limit = 3,
-  /** Posts already linked nearby (the series' previous and next). */
   excludeIds: readonly string[] = [],
 ): CollectionEntry<'blog'>[] {
   const currentTags = new Set(current.data.tags ?? []);

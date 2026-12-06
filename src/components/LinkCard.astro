@@ -8,8 +8,6 @@ export type Props = {
   href: string;
 };
 
-// A one-line card for a bare URL: the page title and its host. No images, so
-// a card costs no extra request and never shifts the layout.
 const { href } = Astro.props;
 const t = useTranslations(defaultLang);
 

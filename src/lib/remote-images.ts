@@ -1,7 +1,3 @@
-// Post images used to come from microCMS and imgix. They now live in
-// src/assets and go through astro:assets; these helpers find the old URLs
-// and name the local copies (scripts/localize-images.ts, lint:content).
-
 export const REMOTE_IMAGE_HOSTS = [
   'images.microcms-assets.io',
   'funailog.imgix.net',
@@ -23,8 +19,6 @@ export const isRemoteImage = (url: string): boolean => {
   );
 };
 
-// The original file: query parameters only ask the CDN for a resized or
-// re-encoded copy.
 export const originalImageUrl = (url: string): string => {
   const parsed = new URL(url);
   parsed.search = '';
@@ -50,8 +44,6 @@ const CONTENT_TYPES: Record<string, string> = {
   'image/svg+xml': 'svg',
 };
 
-// The file extension for a downloaded image: from the URL's path, else from
-// the response's content type. undefined when neither names an image.
 export const imageExtension = (
   url: string,
   contentType?: string,
@@ -63,7 +55,6 @@ export const imageExtension = (
   return type ? CONTENT_TYPES[type] : undefined;
 };
 
-// Where the n-th (1-based) image of a post goes, relative to src/assets.
 export const localImageName = (
   postId: string,
   index: number,

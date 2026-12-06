@@ -32,13 +32,6 @@ export function filterTags(tags: string[]): string[] {
   return tags.filter(isValidTag);
 }
 
-// Tag spelling (Ryota 2026-12-06: tidy tags and categories). A tag is the
-// common Japanese word for a general idea (シェル, パフォーマンス) and the
-// official spelling for a name (Ghostty, Dell, TypeScript). Katakana follows
-// src/lib/ja-terms.ts. A tag's page is /blog/tags/{tag}/, so a renamed tag
-// keeps a 301 from its old page in public/_redirects (tags.test.ts checks it).
-
-/** Old tag → the tag that replaced it. */
 export const RENAMED_TAGS: Readonly<Record<string, string>> = {
   自宅サーバ: '自宅サーバー',
   terminal: 'ターミナル',
@@ -57,7 +50,6 @@ export const RENAMED_TAGS: Readonly<Record<string, string>> = {
 
 const fold = (tag: string): string => tag.normalize('NFKC').toLowerCase();
 
-/** Problems with one post's tags, given every tag in use on the site. */
 export const tagProblems = (
   tags: readonly string[],
   allTags: readonly string[],
@@ -74,7 +66,8 @@ export const tagProblems = (
   return problems;
 };
 
-/** The `_redirects` line for a renamed tag's old page. Cloudflare percent-encodes
- * both paths itself, so one line covers the raw and the encoded URL. */
+// Cloudflare percent-encodes both paths of a `_redirects` rule (wrangler's
+// parseRedirects runs them through `new URL`), so one raw line also matches the
+// encoded request path.
 export const tagRedirectLine = (from: string, to: string): string =>
   `/blog/tags/${from}/ /blog/tags/${to}/ 301`;

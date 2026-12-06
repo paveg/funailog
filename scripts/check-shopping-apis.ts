@@ -1,16 +1,4 @@
-// Checks that the Rakuten Ichiba and Yahoo!ショッピング item search credentials
-// work: searches one keyword on each and prints the cheapest in-stock hit.
-// Prints no secrets.
-// Usage: bun run check:prices [keyword]
-// Needs RAKUTEN_APPLICATION_ID, RAKUTEN_ACCESS_KEY and YAHOO_CLIENT_ID in the
-// environment (.env, which Bun loads, or `op run --env-file=op.env`).
-// A store without credentials is skipped, so each can be checked on its own.
-// Docs: https://webservice.rakuten.co.jp/documentation/ichiba-item-search
-//       https://developer.yahoo.co.jp/webapi/shopping/v3/itemsearch.html
-
-// Rakuten's 2026 API (openapi.rakuten.co.jp) wants a Referer from a site
-// registered on the app.
-const SITE = 'https://www.funailog.com/';
+const RAKUTEN_REFERER = 'https://www.funailog.com/';
 const RAKUTEN_URL =
   'https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701';
 const YAHOO_URL =
@@ -44,7 +32,7 @@ const checkRakuten = async (): Promise<void> => {
     formatVersion: '2',
   }).toString();
   const response = await fetch(url, {
-    headers: { accessKey, Referer: SITE },
+    headers: { accessKey, Referer: RAKUTEN_REFERER },
   });
   if (!response.ok) await fail('rakuten', response);
   const { count, Items: items } = (await response.json()) as {

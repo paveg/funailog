@@ -14,6 +14,8 @@
     "lightningcss",
     "tailwindcss-animate",
     "@eslint/eslintrc",
-    "esbuild"
+    "esbuild",
+    "tailwindcss",
+    "@tailwindcss/typography"
   ]
 }

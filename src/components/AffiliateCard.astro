@@ -16,11 +16,6 @@ export interface AffiliateLink {
   href?: string;
   /** Amazon ASIN（自動でアフィリエイトリンク生成） */
   asin?: string;
-  /**
-   * Not shown: a typed price goes stale. Rakuten and Yahoo prices come from
-   * the shops' APIs at build time instead (src/lib/shop-prices.ts).
-   */
-  price?: string;
 }
 
 export interface Props {
@@ -37,12 +32,6 @@ export interface Props {
   amazon?: AffiliateLink;
   /** 楽天リンク情報 */
   rakuten?: AffiliateLink;
-  /**
-   * Yahoo!ショッピング: `jan` (the product's barcode number) links the cheapest
-   * new, in-stock offer found at build time through ValueCommerce, with its
-   * price (without one, a search for the JAN). Or `href`, a fixed
-   * ValueCommerce link whose item price is looked up.
-   */
   yahoo?: AffiliateLink & { jan?: string };
   /** その他のサービス */
   other?: AffiliateLink & { label: string };
@@ -76,9 +65,7 @@ interface ServiceLink {
   shop: string;
   label: string;
   href: string;
-  /** A price fetched at build time, shown with its date. */
   price: string | undefined;
-  /** A small brand-coloured dot, so the shop is recognisable at a glance. */
   dotClass: string;
 }
 
@@ -89,8 +76,6 @@ const [rakutenPrice, yahooOffer, yahooHrefPrice] = await Promise.all([
   !yahoo?.jan && yahoo?.href ? yahooPriceForHref(yahoo.href, title) : undefined,
 ]);
 const yahooPrice = yahooOffer ?? yahooHrefPrice;
-// With a JAN: the cheapest offer, or else a search for the JAN, both through
-// ValueCommerce, so the button stays when the API is unavailable.
 const yahooTarget: string | undefined = yahoo?.jan
   ? (yahooOffer?.url ?? `https://shopping.yahoo.co.jp/search?p=${yahoo.jan}`)
   : undefined;
@@ -98,11 +83,10 @@ const yahooHref =
   yahooTarget && yahooIds
     ? valueCommerceLink(yahooIds.sid, yahooIds.pid, yahooTarget)
     : yahoo?.href;
-// The note gives the oldest date among the prices shown.
 const priceDates = [rakutenPrice, yahooPrice].flatMap((price) =>
   price ? [price.at] : [],
 );
-const priceDate = priceDates.length
+const oldestPriceDate = priceDates.length
   ? new Date(Math.min(...priceDates.map((date) => date.getTime())))
   : undefined;
 
@@ -152,10 +136,6 @@ if (other) {
 }
 ---
 
-{
-  /* Same language as the rest of the page: a bordered panel, no shadow, one
-    button style for every shop (brand colour only as a dot), 48px targets. */
-}
 <aside class="affiliate-card not-prose" aria-label={title}>
   {
     image && (
@@ -202,9 +182,9 @@ if (other) {
     }
   </div>
   {
-    priceDate && (
+    oldestPriceDate && (
       <p class="affiliate-card-note">
-        {`価格は${priceDateLabel(priceDate)}のものです。最新の価格は各ショップでご確認ください。`}
+        {`価格は${priceDateLabel(oldestPriceDate)}のものです。最新の価格は各ショップでご確認ください。`}
       </p>
     )
   }

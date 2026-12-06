@@ -21,7 +21,6 @@ describe('displayWidth', () => {
     expect(displayWidth(text)).toBe(width);
   });
 
-  // Calibration: the heading used on the design canvas fits, the old title does not.
   it('fits the canvas heading and rejects the old title as a heading', () => {
     expect(displayWidth('Valibot 移行で 89% 軽くした')).toBeLessThanOrEqual(
       HEADING_LIMITS.heading,
@@ -33,7 +32,6 @@ describe('displayWidth', () => {
     ).toBeGreaterThan(HEADING_LIMITS.title);
   });
 
-  // Law: width is additive over concatenation of plain text.
   it('adds up over concatenation', () => {
     const plain = fc.string({
       unit: fc.constantFrom('あ', 'a', '漢', '9', 'Ｂ', '-'),
