@@ -80,11 +80,8 @@ const recentPosts = sortUnifiedPosts(blogPosts).slice(0, 10);
         {recentPosts.map((post) => <PostRow post={post} as="h3" />)}
       </div>
 
-      <div class="mt-8 text-center">
-        <a
-          href="/blog/"
-          class="border-border hover:bg-accent hover:text-accent-foreground text-muted-foreground inline-flex items-center gap-1.5 rounded-md border px-4 py-2 text-sm transition-colors"
-        >
+      <div class="mt-4">
+        <a href="/blog/" class="footer-link text-sm">
           {t('index.viewAllPosts')} &rarr;
         </a>
       </div>

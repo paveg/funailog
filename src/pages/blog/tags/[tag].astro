@@ -73,9 +73,5 @@ const sortedPosts = sortUnifiedPosts(posts.map(blogToUnified));
     ]),
   ]}
 >
-  <PostIndex
-    eyebrow={t('tags.eyebrow')}
-    title={`#${tag}`}
-    posts={sortedPosts}
-  />
+  <PostIndex title={`#${tag}`} posts={sortedPosts} />
 </Layout>

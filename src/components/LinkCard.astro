@@ -2,6 +2,7 @@
 import { defaultLang } from '@/i18n/ui';
 import { useTranslations } from '@/i18n/utils';
 import { fetchLinkCard } from '@/lib/api';
+import { urlLabel, usableTitle } from '@/lib/link-card-title';
 
 export type Props = {
   href: string;
@@ -15,7 +16,7 @@ const t = useTranslations(defaultLang);
 const { title } = await fetchLinkCard(href);
 const isInternal = href.startsWith('/') || href.startsWith('#');
 const hostname = isInternal ? 'funailog.com' : new URL(href).hostname;
-const hasTitle = !!title && title !== 'Access Denied' && title.trim() !== '';
+const cardTitle = usableTitle(title);
 ---
 
 <a
@@ -23,8 +24,10 @@ const hasTitle = !!title && title !== 'Access Denied' && title.trim() !== '';
   class="link-card"
   {...isInternal ? {} : { target: '_blank', rel: 'noopener noreferrer' }}
 >
-  <span class="link-card-title">{hasTitle ? title : <slot />}</span>
-  <span class="link-card-host">{hostname}</span>
+  <span class="link-card-title"
+    >{cardTitle ?? (isInternal ? <slot /> : urlLabel(href))}</span
+  >
+  {cardTitle && <span class="link-card-host">{hostname}</span>}
   {
     !isInternal && (
       <>

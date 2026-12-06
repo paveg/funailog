@@ -56,8 +56,8 @@ export const ui = {
     // Related
     'related.title': '関連記事',
     // Article
-    'article.updated': 'updated',
-    'article.minRead': '{min} min read',
+    'article.updated': '更新',
+    'article.minRead': '{min}分で読めます',
     'article.ai.assisted': 'AI を補助に使用',
     'article.ai.drafted': 'AI が下書き・筆者が校正',
     // Footer

@@ -13,12 +13,12 @@ export const linkStyles = {
 } as const;
 
 /**
- * Format date for display (English locale)
+ * Format a date for display: the site is Japanese, so 2026年11月23日.
  */
-export function formatDateEn(date: Date): string {
-  return new Intl.DateTimeFormat('en-US', {
+export function formatDate(date: Date): string {
+  return new Intl.DateTimeFormat('ja-JP', {
     year: 'numeric',
-    month: 'short',
+    month: 'long',
     day: 'numeric',
   }).format(date);
 }
