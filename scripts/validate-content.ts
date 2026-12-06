@@ -8,7 +8,8 @@
  * 3. Broken emphasis (** rendered as literal text instead of bold)
  * 4. Internal links (broken paths, missing posts, links from published posts to drafts)
  * 5. Disclosure (real name, MAC address, global IPv6 address, email address)
- * 6. Title and heading lengths (src/lib/heading-rules.ts); existing posts are listed in
+ * 6. Emoji: one emoji, vendored in src/assets/emoji/ (bun run emoji:add)
+ * 7. Title and heading lengths (src/lib/heading-rules.ts); existing posts are listed in
  *    heading-rules.allow.json until they are rewritten
  *
  * Usage:
@@ -28,6 +29,7 @@ import {
   findDisclosures,
   type DisclosureLabel,
 } from '../src/lib/content-checks';
+import { EMOJI_DIR, emojiFileName, isSingleEmoji } from '../src/lib/emoji';
 import { findHeadingViolations } from '../src/lib/heading-rules';
 import { hasNumberSpacing } from '../src/lib/ja-spacing';
 import { findProseWarnings } from '../src/lib/prose-checks';
@@ -98,6 +100,15 @@ function validateFrontmatter(
       ? data.published
       : new Date(String(data.published));
   if (!isNaN(published.getTime())) {
+    const emoji = data.emoji;
+    if (typeof emoji !== 'string' || !isSingleEmoji(emoji)) {
+      errors.push({ field: 'emoji', message: 'required: one emoji' });
+    } else if (!existsSync(`${EMOJI_DIR}/${emojiFileName(emoji)}`)) {
+      errors.push({
+        field: 'emoji',
+        message: `${emoji} is not vendored: run bun run emoji:add ${emoji}`,
+      });
+    }
     const aiError = aiFieldError(data.ai, published);
     if (aiError) errors.push({ field: 'ai', message: aiError });
   }

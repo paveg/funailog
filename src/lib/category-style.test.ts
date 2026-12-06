@@ -4,18 +4,24 @@ import { CATEGORY_STYLES, categoryStyle } from './category-style';
 import { contrastRatio } from './theme-contrast';
 
 describe('categoryStyle', () => {
-  it('maps each category to its own icon, case-insensitively', () => {
-    expect(categoryStyle('programming').icon).toBe('CodeXml');
-    expect(categoryStyle('Gadgets').icon).toBe('MonitorSmartphone');
+  it('gives each category its own tint, case-insensitively', () => {
+    expect(categoryStyle('Gadgets')).toEqual(categoryStyle('gadgets'));
+    const tints = [
+      'programming',
+      'gadgets',
+      'lifestyle',
+      'travel',
+      'vehicles',
+    ].map((c) => categoryStyle(c).tint);
+    expect(new Set(tints).size).toBe(tints.length);
   });
 
-  it('falls back to a tag icon for unknown or missing categories', () => {
-    expect(categoryStyle('cooking').icon).toBe('Tag');
-    expect(categoryStyle(undefined).icon).toBe('Tag');
+  it('falls back to grey for unknown or missing categories', () => {
+    expect(categoryStyle('cooking')).toEqual(categoryStyle(undefined));
   });
 
-  it.each(CATEGORY_STYLES.map((s) => [s.icon, s]))(
-    '%s icon is at least 4.5:1 on its tint',
+  it.each(CATEGORY_STYLES.map((s) => [s.tint, s]))(
+    'ink is at least 4.5:1 on %s',
     (_, style) => {
       expect(contrastRatio(style.ink, style.tint)).toBeGreaterThanOrEqual(4.5);
     },

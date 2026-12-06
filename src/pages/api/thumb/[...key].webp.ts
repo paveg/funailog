@@ -1,18 +1,19 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 
-import { categoryThumbnail } from '@/components/ogImage';
+import { emojiThumbnail } from '@/components/ogImage';
 import { THUMB_HEIGHT, THUMB_WIDTH } from '@/lib/og-image';
 import { isVisible } from '@/lib/posts';
 
-// List thumbnail for posts without a hero image: the category icon on its
-// tint (a shrunk OG card was an unreadable white slip at 160px).
+// List thumbnail for posts without a hero image: the post's emoji on its
+// category tint (a shrunk OG card was an unreadable white slip at 160px).
 const posts = (await getCollection('blog')).filter(isVisible);
 
 export const GET: APIRoute = async ({ params }) => {
   const post = posts.find((p) => `${p.collection}/${p.id}` === params.key);
   if (!post) return new Response('Not Found', { status: 404 });
-  const webp = await categoryThumbnail(
+  const webp = await emojiThumbnail(
+    post.data.emoji,
     post.data.category,
     THUMB_WIDTH * 2,
     THUMB_HEIGHT * 2,

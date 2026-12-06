@@ -26,6 +26,7 @@ export const GET: APIRoute = async ({ params }) => {
           ? (article.data.lastUpdated ?? article.data.published)
           : undefined,
         isPost ? article.data.category : undefined,
+        isPost ? article.data.emoji : undefined,
       );
       res = new Response(image as unknown as BodyInit);
     }

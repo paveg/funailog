@@ -1,30 +1,18 @@
-// One look per category for images that stand in for a post without a photo
-// (list thumbnails, the OG card): a Lucide icon on a pale tint. The icon colour
-// is at least 3:1 on its tint (WCAG 1.4.11), checked in category-style.test.ts.
+// One pale tint per category, behind the post's emoji on list thumbnails and
+// the OG card. The ink colour is for anything drawn on the tint and is at least
+// 4.5:1 on it, checked in category-style.test.ts.
 
-export type CategoryIcon =
-  | 'CodeXml'
-  | 'MonitorSmartphone'
-  | 'House'
-  | 'Plane'
-  | 'Car'
-  | 'Tag';
-
-export type CategoryStyle = { icon: CategoryIcon; tint: string; ink: string };
+export type CategoryStyle = { tint: string; ink: string };
 
 const STYLES: Record<string, CategoryStyle> = {
-  programming: { icon: 'CodeXml', tint: '#e6edf7', ink: '#2b4a7a' },
-  gadgets: { icon: 'MonitorSmartphone', tint: '#f4ece1', ink: '#6b4a1f' },
-  lifestyle: { icon: 'House', tint: '#e7f1e8', ink: '#2f5d3a' },
-  travel: { icon: 'Plane', tint: '#f6e8eb', ink: '#7a2e3e' },
-  vehicles: { icon: 'Car', tint: '#ebebeb', ink: '#3a3a3a' },
+  programming: { tint: '#e6edf7', ink: '#2b4a7a' },
+  gadgets: { tint: '#f4ece1', ink: '#6b4a1f' },
+  lifestyle: { tint: '#e7f1e8', ink: '#2f5d3a' },
+  travel: { tint: '#f6e8eb', ink: '#7a2e3e' },
+  vehicles: { tint: '#ebebeb', ink: '#3a3a3a' },
 };
 
-const FALLBACK: CategoryStyle = {
-  icon: 'Tag',
-  tint: '#efefef',
-  ink: '#444444',
-};
+const FALLBACK: CategoryStyle = { tint: '#efefef', ink: '#444444' };
 
 export const categoryStyle = (category: string | undefined): CategoryStyle =>
   (category && STYLES[category.toLowerCase()]) || FALLBACK;

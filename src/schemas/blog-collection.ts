@@ -33,7 +33,7 @@ export const blogCollection = defineCollection({
       series: z.string().optional(),
       seriesTitle: z.string().optional(),
       seriesOrder: z.number().int().positive().optional(),
-      emoji: z.string().optional().default('📝'),
+      emoji: z.string(),
       /** How much AI took part in writing (src/lib/ai-disclosure.ts). */
       ai: z.enum(AI_LEVELS).optional(),
     }),

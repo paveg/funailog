@@ -44,7 +44,8 @@
     "link-cards:warm": "bun scripts/link-cards.ts warm",
     "link-cards:prune": "bun scripts/link-cards.ts prune",
     "link-cards:list": "bun scripts/link-cards.ts list",
-    "prepare": "husky"
+    "prepare": "husky",
+    "emoji:add": "bun scripts/add-emoji.ts"
   },
   "lint-staged": {
     "*.{ts,tsx,astro,js,mjs}": [
@@ -124,7 +125,6 @@
     "knip": "6.14.1",
     "lightningcss": "^1.30.2",
     "lint-staged": "^15.2.10",
-    "lucide-static": "^1.88.0",
     "markdownlint-cli2": "^0.24.2",
     "mdast-util-to-hast": "^13.2.1",
     "mdast-util-to-string": "^4.0.0",

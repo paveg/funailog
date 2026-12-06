@@ -3,12 +3,12 @@ import { readFileSync } from 'fs';
 import satori from 'satori';
 import sharp from 'sharp';
 
-import { categoryIconSrc } from '@/components/categoryTile';
+import { emojiSrc } from '@/components/emojiSrc';
 import { categoryStyle } from '@/lib/category-style';
 import { displayWidth } from '@/lib/heading-rules';
 
 // OG image in the paper design: ink on white, the title large, the category
-// icon (src/lib/category-style.ts) as the only colour. Rendered at build time; no network access (the emoji
+// post's emoji on its category tint (src/lib/category-style.ts) as the only colour. Rendered at build time; no network access (the emoji
 // fetch from a CDN is gone).
 
 const fontData = readFileSync('./src/assets/LineSeedJP-Bold.ttf');
@@ -38,7 +38,12 @@ export const titleFontSize = (title: string): number => {
   return 40;
 };
 
-const ogImage = async (title: string, date?: Date, category?: string) => {
+const ogImage = async (
+  title: string,
+  date?: Date,
+  category?: string,
+  emoji?: string,
+) => {
   const meta = [category, date?.toISOString().slice(0, 10)]
     .filter(Boolean)
     .join(' · ');
@@ -73,7 +78,7 @@ const ogImage = async (title: string, date?: Date, category?: string) => {
           />
           <span style={{ fontSize: '30px', fontWeight: 700 }}>funailog</span>
         </div>
-        {category && (
+        {emoji && (
           <div
             style={{
               display: 'flex',
@@ -85,12 +90,7 @@ const ogImage = async (title: string, date?: Date, category?: string) => {
               background: categoryStyle(category).tint,
             }}
           >
-            <img
-              src={categoryIconSrc(category)}
-              alt=""
-              width={52}
-              height={52}
-            />
+            <img src={emojiSrc(emoji)} alt="" width={56} height={56} />
           </div>
         )}
       </div>
@@ -145,13 +145,14 @@ const ogImage = async (title: string, date?: Date, category?: string) => {
 
 export default ogImage;
 
-/** List thumbnail for a post without a photo: the category icon on its tint. */
-export const categoryThumbnail = async (
+/** List thumbnail for a post without a photo: its emoji on the category tint. */
+export const emojiThumbnail = async (
+  emoji: string,
   category: string | undefined,
   width: number,
   height: number,
 ): Promise<Buffer> => {
-  const icon = Math.round(height * 0.46);
+  const icon = Math.round(height * 0.5);
   const svg = await satori(
     <div
       style={{
@@ -163,7 +164,7 @@ export const categoryThumbnail = async (
         background: categoryStyle(category).tint,
       }}
     >
-      <img src={categoryIconSrc(category)} alt="" width={icon} height={icon} />
+      <img src={emojiSrc(emoji)} alt="" width={icon} height={icon} />
     </div>,
     { width, height, fonts: [] },
   );
