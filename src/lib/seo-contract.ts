@@ -30,7 +30,8 @@ export type Snapshot = {
   files: string[];
 };
 
-// Intended changes that may pass (seo-contract.allow.json).
+// Intended changes that may pass (seo-contract.allow.json). A `changed` key is a
+// page path, `/path/*` for every page under it, or `*` for every page.
 export type Allowance = {
   removed?: string[];
   changed?: Record<string, Array<keyof PageFacts>>;
@@ -148,6 +149,20 @@ const SOFT: Array<keyof PageFacts> = ['title', 'description', 'twitterCard'];
 const same = (a: unknown, b: unknown): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
 
+const allowedChanges = (
+  path: string,
+  changed: Allowance['changed'] = {},
+): Set<keyof PageFacts> =>
+  new Set(
+    Object.entries(changed)
+      .filter(([pattern]) =>
+        pattern.endsWith('*')
+          ? path.startsWith(pattern.slice(0, -1))
+          : pattern === path,
+      )
+      .flatMap(([, keys]) => keys),
+  );
+
 export const diffSnapshots = (
   base: Snapshot,
   head: Snapshot,
@@ -167,7 +182,7 @@ export const diffSnapshots = (
       else errors.push(`${path}: page removed without a 301 redirect`);
       continue;
     }
-    const changedOk = new Set(allow.changed?.[path] ?? []);
+    const changedOk = allowedChanges(path, allow.changed);
     for (const key of STRICT) {
       if (same(before[key], after[key]) || changedOk.has(key)) continue;
       errors.push(
