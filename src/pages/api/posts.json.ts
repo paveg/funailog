@@ -18,6 +18,7 @@ export const GET: APIRoute = async () => {
     type: post.type,
     slug: post.slug,
     title: post.title,
+    heading: post.heading,
     description: post.originalPost?.data.description,
     date: post.date.toISOString(),
     lastUpdated: post.lastUpdated?.toISOString(),
