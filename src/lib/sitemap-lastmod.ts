@@ -1,3 +1,5 @@
+import { isScheduled } from './posts';
+
 const BLOG_POST_PATH_PATTERN = /\/blog\/(\d{4})\/([^/]+)\/?$/;
 const CONTENT_DIR = 'src/content/blog';
 
@@ -80,5 +82,32 @@ export function shouldIncludeInSitemap(url: string): boolean {
   const { pathname } = new URL(url);
   return !SITEMAP_EXCLUDED_PATH_PATTERNS.some((pattern) =>
     pattern.test(pathname),
+  );
+}
+
+/**
+ * Whether a blog post URL is a scheduled post: its page is a noindex placeholder
+ * until the publish day, so it stays out of the sitemap.
+ */
+export function isScheduledPostUrl(
+  url: string,
+  readContent: (path: string) => string | undefined,
+  now: Date = new Date(),
+): boolean {
+  const path = resolveBlogPostContentPath(url);
+  const frontmatter = path
+    ? FRONTMATTER_BLOCK_PATTERN.exec(readContent(path) ?? '')?.[1]
+    : undefined;
+  if (!frontmatter) return false;
+  const published = extractFrontmatterDate(frontmatter, 'published');
+  return (
+    published !== undefined &&
+    isScheduled(
+      {
+        isPublished: /^isPublished:\s*true\s*$/m.test(frontmatter),
+        published: new Date(`${published}T00:00:00Z`),
+      },
+      now,
+    )
   );
 }

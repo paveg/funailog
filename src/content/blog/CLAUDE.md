@@ -8,7 +8,9 @@ messages name the fix.
 
 - `published` (date) and `isPublished` (flag) are separate. A draft keeps `isPublished: false` until
   its publishing PR. A future `published` with `isPublished: true` is a scheduled post: the 06:00
-  JST rebuild (`daily-rebuild.yml`) publishes it on that day (`isLive`, `src/lib/posts.ts`).
+  JST rebuild (`daily-rebuild.yml`) publishes it on that day (`isLive`, `src/lib/posts.ts`). Until then its URL already serves a noindex
+  page with only the title and date (not in the sitemap, lists or RSS), so it can be registered
+  on an event calendar early.
 - `ai` says how much AI did; the intro's last sentence says what for.
 - `title` (the `<title>`) leads with the search terms; details go in `description`. `heading` (the
   on-page H1) keeps the key term of `title`.

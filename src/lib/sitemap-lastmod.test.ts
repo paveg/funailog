@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import {
+  isScheduledPostUrl,
   resolveBlogPostContentPath,
   extractLastmodDate,
   getBlogPostLastmod,
@@ -187,5 +188,30 @@ describe('shouldIncludeInSitemap', () => {
     expect(shouldIncludeInSitemap('https://www.funailog.com/CLAUDE/')).toBe(
       false,
     );
+  });
+});
+
+describe('isScheduledPostUrl', () => {
+  const url = 'https://www.funailog.com/blog/2026/advent/';
+  const read = (isPublished: boolean, published: string) => (path: string) =>
+    path === 'src/content/blog/2026/advent.mdx'
+      ? `---\npublished: ${published}\nisPublished: ${isPublished}\n---\n本文`
+      : undefined;
+  const now = new Date('2026-12-06T22:00:00+09:00');
+
+  it('SM1: a published post with a future day is scheduled (kept out of the sitemap)', () => {
+    expect(isScheduledPostUrl(url, read(true, '2026-12-11'), now)).toBe(true);
+  });
+
+  it('SM2: a post whose day has come, a draft, and non-post URLs are not', () => {
+    expect(isScheduledPostUrl(url, read(true, '2026-12-06'), now)).toBe(false);
+    expect(isScheduledPostUrl(url, read(false, '2026-12-11'), now)).toBe(false);
+    expect(
+      isScheduledPostUrl(
+        'https://www.funailog.com/blog/',
+        read(true, '2026-12-11'),
+        now,
+      ),
+    ).toBe(false);
   });
 });

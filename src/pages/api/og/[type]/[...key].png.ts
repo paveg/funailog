@@ -2,11 +2,11 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 
 import ogImage from '@/components/ogImage';
-import { isVisible } from '@/lib/posts';
+import { hasPage } from '@/lib/posts';
 import { TOPICS } from '@/lib/topics';
 
 const docs = await getCollection('page');
-const posts = (await getCollection('blog')).filter(isVisible);
+const posts = (await getCollection('blog')).filter(hasPage);
 
 const articles = [...docs, ...posts];
 

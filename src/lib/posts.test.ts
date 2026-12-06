@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { displayHeading, isLive } from './posts';
+import { displayHeading, isLive, isScheduled } from './posts';
 
 describe('displayHeading', () => {
   it('PH1: uses heading when a post has one', () => {
@@ -41,5 +41,19 @@ describe('isLive', () => {
     expect(
       isLive(post('2026-12-11'), new Date('2026-12-10T23:59:59+09:00')),
     ).toBe(false);
+  });
+});
+
+describe('isScheduled', () => {
+  const now = new Date('2026-12-06T12:00:00+09:00');
+  const post = (published: string, isPublished = true) => ({
+    isPublished,
+    published: new Date(`${published}T00:00:00Z`),
+  });
+
+  it('PS1: only a published post with a future day is scheduled', () => {
+    expect(isScheduled(post('2026-12-11'), now)).toBe(true);
+    expect(isScheduled(post('2026-12-06'), now)).toBe(false);
+    expect(isScheduled(post('2026-12-11', false), now)).toBe(false);
   });
 });
