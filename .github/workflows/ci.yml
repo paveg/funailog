@@ -9,7 +9,7 @@ on:
       - '.gitignore'
       - '.cursor/**'
   pull_request:
-    branches: [main, renew]
+    branches: [main]
     paths-ignore:
       - '*.md'
       - 'LICENSE'

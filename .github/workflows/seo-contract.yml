@@ -2,11 +2,11 @@ name: SEO contract
 
 # Builds production (main) and the PR, then checks that output other sites depend on
 # (URLs, canonical, OG, RSS, sitemap, _redirects) did not break. List intended changes in
-# seo-contract.allow.json. PRs into renew (the long-lived rewrite branch) also compare against main.
+# seo-contract.allow.json.
 
 on:
   pull_request:
-    branches: [main, renew]
+    branches: [main]
     paths-ignore:
       - '*.md'
       - 'LICENSE'
@@ -47,18 +47,12 @@ jobs:
         with:
           node-version-file: head/.node-version
 
-      # main builds with pnpm until the Bun switch reaches it, then with Bun.
       - name: Build main
         working-directory: base
         run: |
-          if [ -f pnpm-lock.yaml ]; then
-            corepack enable
-            pnpm install --frozen-lockfile
-            start=$(date +%s); pnpm run build
-          else
-            bun install --frozen-lockfile
-            start=$(date +%s); bun run build
-          fi
+          bun install --frozen-lockfile
+          start=$(date +%s)
+          bun run build
           echo "BASE_BUILD_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
 
       - name: Build PR
@@ -69,11 +63,8 @@ jobs:
           bun run build
           echo "HEAD_BUILD_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
 
-      # The rewrite is unfinished on renew, so PRs into renew only report the diff.
-      # The final renew -> main PR must pass.
       - name: Compare
         working-directory: head
-        continue-on-error: ${{ github.base_ref == 'renew' }}
         run: |
           bun scripts/seo-contract.ts extract ../base/dist ../base.json
           bun scripts/seo-contract.ts extract dist ../head.json
