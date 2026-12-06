@@ -13,9 +13,8 @@
 /2026/harness-engineering-landscape /blog/2026/harness-engineering-landscape/ 301
 /2026/harness-engineering-landscape/ /blog/2026/harness-engineering-landscape/ 301
 /blog/en/* /blog/:splat 301
-# Renamed tags (src/lib/tags.ts RENAMED_TAGS), raw and percent-encoded
+# Renamed tags (src/lib/tags.ts RENAMED_TAGS)
 /blog/tags/自宅サーバ/ /blog/tags/自宅サーバー/ 301
-/blog/tags/%E8%87%AA%E5%AE%85%E3%82%B5%E3%83%BC%E3%83%90/ /blog/tags/%E8%87%AA%E5%AE%85%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC/ 301
 /blog/tags/terminal/ /blog/tags/ターミナル/ 301
 /blog/tags/terminal/ /blog/tags/%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB/ 301
 /blog/tags/shell/ /blog/tags/シェル/ 301
@@ -33,6 +32,4 @@
 /blog/tags/LEXUS/ /blog/tags/レクサス/ 301
 /blog/tags/LEXUS/ /blog/tags/%E3%83%AC%E3%82%AF%E3%82%B5%E3%82%B9/ 301
 /blog/tags/ランドクルーザー/ /blog/tags/ランドクルーザープラド/ 301
-/blog/tags/%E3%83%A9%E3%83%B3%E3%83%89%E3%82%AF%E3%83%AB%E3%83%BC%E3%82%B6%E3%83%BC/ /blog/tags/%E3%83%A9%E3%83%B3%E3%83%89%E3%82%AF%E3%83%AB%E3%83%BC%E3%82%B6%E3%83%BC%E3%83%97%E3%83%A9%E3%83%89/ 301
 /blog/tags/プラド/ /blog/tags/ランドクルーザープラド/ 301
-/blog/tags/%E3%83%97%E3%83%A9%E3%83%89/ /blog/tags/%E3%83%A9%E3%83%B3%E3%83%89%E3%82%AF%E3%83%AB%E3%83%BC%E3%82%B6%E3%83%BC%E3%83%97%E3%83%A9%E3%83%89/ 301

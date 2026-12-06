@@ -74,10 +74,7 @@ export const tagProblems = (
   return problems;
 };
 
-/** The `_redirects` lines for a renamed tag's old page, as written and percent-encoded. */
-export const tagRedirectLines = (from: string, to: string): string[] => [
-  ...new Set([
-    `/blog/tags/${from}/ /blog/tags/${to}/ 301`,
-    `/blog/tags/${encodeURIComponent(from)}/ /blog/tags/${encodeURIComponent(to)}/ 301`,
-  ]),
-];
+/** The `_redirects` line for a renamed tag's old page. Cloudflare percent-encodes
+ * both paths itself, so one line covers the raw and the encoded URL. */
+export const tagRedirectLine = (from: string, to: string): string =>
+  `/blog/tags/${from}/ /blog/tags/${to}/ 301`;
