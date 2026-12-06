@@ -12,6 +12,7 @@ import ArticleHeader from '@/components/article/ArticleHeader.astro';
 import ArticleTOC from '@/components/article/ArticleTOC.astro';
 import ReadingProgress from '@/components/article/ReadingProgress.astro';
 import RelatedArticles from '@/components/article/RelatedArticles.astro';
+import SeriesNav from '@/components/article/SeriesNav.astro';
 import Budoux from '@/components/Budoux.astro';
 import Figure from '@/components/Figure.astro';
 import Link from '@/components/Link.astro';
@@ -72,9 +73,6 @@ const seriesInfo =
         posts: seriesPosts,
       }
     : undefined;
-const nextInSeries = seriesPosts.find(
-  (p) => (p.data.seriesOrder ?? 0) === currentOrder + 1,
-);
 ---
 
 <Layout
@@ -150,19 +148,13 @@ const nextInSeries = seriesPosts.find(
       <article>
         <Content components={components} />
         {
-          nextInSeries && (
-            <div class="mt-12">
-              <a
-                href={`/blog/${nextInSeries.id}/`}
-                class="text-muted-foreground hover:text-link group inline-flex items-center gap-1.5 text-sm transition-colors"
-              >
-                <span>Next:</span>
-                <span class="text-foreground group-hover:text-link font-heading font-medium transition-colors">
-                  {displayHeading(nextInSeries.data)}
-                </span>
-                <span>&rarr;</span>
-              </a>
-            </div>
+          seriesInfo && (
+            <SeriesNav
+              mode="end"
+              series={seriesInfo}
+              posts={seriesInfo.posts}
+              currentId={post.id}
+            />
           )
         }
         <ShareButtons url={fullUrl} title={post.data.title} />
@@ -173,6 +165,16 @@ const nextInSeries = seriesPosts.find(
     <aside class="hidden lg:block">
       <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
         <ArticleTOC mode="desktop" headings={headings} />
+        {
+          seriesInfo && (
+            <SeriesNav
+              mode="rail"
+              series={seriesInfo}
+              posts={seriesInfo.posts}
+              currentId={post.id}
+            />
+          )
+        }
       </div>
     </aside>
   </div>
