@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   MAX_CELL_WIDTH,
+  findBrokenFragmentLinks,
   findProseWarnings,
   findUnknownCallouts,
 } from './prose-checks';
@@ -45,5 +46,18 @@ describe('prose checks', () => {
         message: 'callout [!TIP] is not rendered; use [!NOTE] or [!WARNING]',
       },
     ]);
+  });
+
+  it('PC5: a #fragment link must match a heading id', () => {
+    const tree = (markdown: string) =>
+      unified().use(remarkParse).use(remarkGfm).parse(markdown);
+    expect(
+      findBrokenFragmentLinks(
+        tree('## サーバー構成 3 台\n\n[見る](#サーバー構成-3-台)'),
+      ),
+    ).toEqual([]);
+    expect(
+      findBrokenFragmentLinks(tree('## サーバー構成\n\n[見る](#サーバ構成)')),
+    ).toEqual([{ line: 3, message: 'link to #サーバ構成 matches no heading' }]);
   });
 });

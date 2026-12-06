@@ -13,6 +13,11 @@ const pages = [
     'Article with affiliate cards',
     '/blog/2026/home-assistant-multi-vendor-integration/',
   ],
+  ['Article with SVG charts', '/blog/2026/mbti-labeling-stance/'],
+  [
+    'Article with a diagram',
+    '/blog/2026/eml-single-operator-paper-implementation/',
+  ],
 ] as const;
 
 const MIN_TEXT_PX = 13;
@@ -48,7 +53,9 @@ const audit = (page: Page) =>
         const ownText = [...el.childNodes].some(
           (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
         );
-        if (ownText && parseFloat(style.fontSize) < minText)
+        const svg = el.closest('svg');
+        const scale = svg ? (svg.getScreenCTM()?.a ?? 1) : 1;
+        if (ownText && parseFloat(style.fontSize) * scale < minText)
           smallText.push(label(el));
         const control = el.matches(
           'a[href], button, [role="button"], input, select',

@@ -13,6 +13,7 @@ import {
 
 const RAKUTEN_URL =
   'https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701';
+const REQUEST_TIMEOUT_MS = 10_000;
 const RAKUTEN_REFERER = 'https://www.funailog.com/';
 const YAHOO_URL =
   'https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch';
@@ -47,7 +48,10 @@ const searchRakuten = async (
     ...params,
   }).toString();
   const response = await rakutenQueue(() =>
-    fetch(url, { headers: { accessKey, Referer: RAKUTEN_REFERER } }),
+    fetch(url, {
+      headers: { accessKey, Referer: RAKUTEN_REFERER },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    }),
   );
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const body = (await response.json()) as { Items?: RakutenHit[] };
@@ -104,7 +108,9 @@ const searchYahoo = async (
     results: '50',
     ...params,
   }).toString();
-  const response = await yahooQueue(() => fetch(url));
+  const response = await yahooQueue(() =>
+    fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }),
+  );
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const body = (await response.json()) as { hits?: YahooHit[] };
   return body.hits ?? [];

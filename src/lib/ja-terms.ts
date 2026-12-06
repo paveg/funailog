@@ -24,13 +24,12 @@ const LONG_VOWEL_STEMS = [
   'ユーザ',
   'レイヤ',
 ];
-const OTHER_WORD_SUFFIXES = ['リング', 'ビリティ', 'ボックス'];
 
 type Term = { pattern: RegExp; canonical: string };
 
 const TERMS: Term[] = [
   ...LONG_VOWEL_STEMS.map((stem) => ({
-    pattern: new RegExp(`${stem}(?!ー|${OTHER_WORD_SUFFIXES.join('|')})`, 'g'),
+    pattern: new RegExp(`${stem}(?![${KATAKANA}])`, 'g'),
     canonical: `${stem}ー`,
   })),
   {

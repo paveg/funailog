@@ -4,14 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { findKatakanaTerms, fixKatakanaTerms } from './ja-terms';
 
 describe('katakana terms', () => {
-  it('KT1: gives -er/-or/-ar words the long vowel, also inside compounds', () => {
+  it('KT1: gives standalone -er/-or/-ar words the long vowel', () => {
     expect(fixKatakanaTerms('自宅サーバを建てる')).toBe('自宅サーバーを建てる');
     expect(fixKatakanaTerms('ブラウザで開く')).toBe('ブラウザーで開く');
-    expect(fixKatakanaTerms('ブラウザキャッシュ')).toBe('ブラウザーキャッシュ');
     expect(fixKatakanaTerms('コンテナとクラスタ')).toBe(
       'コンテナーとクラスター',
     );
-    expect(fixKatakanaTerms('サーバレス')).toBe('サーバーレス');
+    expect(fixKatakanaTerms('Web サーバ（nginx）')).toBe(
+      'Web サーバー（nginx）',
+    );
   });
 
   it('KT2: leaves other words and the right spellings alone', () => {
@@ -25,6 +26,11 @@ describe('katakana terms', () => {
       'バッテリーとアクセサリー',
       'エントリーポイント',
       'プレイヤー',
+      // A stem inside a longer katakana word is another word or a compound.
+      'サーバントリーダーシップ',
+      'ユーザブルな設計',
+      'ブラウザキャッシュ',
+      'サーバレス',
     ]) {
       expect(fixKatakanaTerms(text), text).toBe(text);
       expect(findKatakanaTerms(text), text).toEqual([]);

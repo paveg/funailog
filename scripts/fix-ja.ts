@@ -38,7 +38,8 @@ for (const file of targets) {
     .use(remarkGfm)
     .use(remarkMdx)
     .parse(body);
-  visit(tree, 'text', (node) => {
+  visit(tree, 'text', (node, _index, parent) => {
+    if (parent?.type === 'link' && parent.url === node.value) return;
     const start = node.position?.start.offset;
     const end = node.position?.end.offset;
     if (start === undefined || end === undefined) return;
