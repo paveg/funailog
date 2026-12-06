@@ -6,8 +6,12 @@ import { getEntry } from 'astro:content';
 import Budoux from '@/components/Budoux.astro';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { formatYen, priceDateLabel } from '@/lib/prices';
-import { rakutenPriceForHref, yahooPriceForHref } from '@/lib/shop-prices';
+import { formatYen, priceDateLabel, valueCommerceLink } from '@/lib/prices';
+import {
+  rakutenPriceForHref,
+  yahooOfferForJan,
+  yahooPriceForHref,
+} from '@/lib/shop-prices';
 
 export interface AffiliateLink {
   /** 商品ページURL（Amazon以外、またはASINを使わない場合） */
@@ -35,8 +39,13 @@ export interface Props {
   amazon?: AffiliateLink;
   /** 楽天リンク情報 */
   rakuten?: AffiliateLink;
-  /** Yahooショッピングリンク情報 */
-  yahoo?: AffiliateLink;
+  /**
+   * Yahoo!ショッピング: `jan` (the product's barcode number) links the cheapest
+   * new, in-stock offer found at build time through ValueCommerce, with its
+   * price (without one, a search for the JAN). Or `href`, a fixed
+   * ValueCommerce link whose item price is looked up.
+   */
+  yahoo?: AffiliateLink & { jan?: string };
   /** その他のサービス */
   other?: AffiliateLink & { label: string };
   /** PRバッジを非表示にする（デフォルト: false = 表示する） */
@@ -74,10 +83,27 @@ interface ServiceLink {
   colorClass: string;
 }
 
-const [rakutenPrice, yahooPrice] = await Promise.all([
+const yahooIds = meta?.data.affiliate?.yahoo;
+const [rakutenPrice, yahooOffer] = await Promise.all([
   rakuten?.href ? rakutenPriceForHref(rakuten.href, title) : undefined,
-  yahoo?.href ? yahooPriceForHref(yahoo.href, title) : undefined,
+  yahoo?.jan
+    ? yahooOfferForJan(yahoo.jan)
+    : yahoo?.href
+      ? yahooPriceForHref(yahoo.href, title)
+      : undefined,
 ]);
+const yahooPrice = yahooOffer;
+// With a JAN: the cheapest offer, or else a search for the JAN, both through
+// ValueCommerce, so the button stays when the API is unavailable.
+const yahooTarget = yahoo?.jan
+  ? yahooOffer && 'url' in yahooOffer
+    ? yahooOffer.url
+    : `https://shopping.yahoo.co.jp/search?p=${yahoo.jan}`
+  : undefined;
+const yahooHref =
+  yahooTarget && yahooIds
+    ? valueCommerceLink(yahooIds.sid, yahooIds.pid, yahooTarget)
+    : yahoo?.href;
 // The note gives the oldest date among the prices shown.
 const priceDates = [rakutenPrice, yahooPrice].flatMap((price) =>
   price ? [price.at] : [],
@@ -111,11 +137,11 @@ if (rakuten) {
   });
 }
 
-if (yahoo) {
+if (yahooHref) {
   services.push({
     shop: 'yahoo',
     label: 'Yahoo!',
-    href: yahoo.href || '#',
+    href: yahooHref,
     price: yahooPrice && formatYen(yahooPrice.yen),
     colorClass: 'bg-[#FF0033] hover:bg-[#FF0033]/90 text-white',
   });

@@ -13,3 +13,7 @@ links:
 affiliate:
   amazon:
     associateId: 'funailog-22'
+  # ValueCommerce MyLink for Yahoo!ショッピング (site フナイログ). Public: every link carries them.
+  yahoo:
+    sid: '3766192'
+    pid: '892767864'

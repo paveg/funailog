@@ -64,6 +64,8 @@ Latin words and Japanese stay. `lint:content` errors on it; `bun run fix:ja-spac
   the post's og:image, cropped to 1200x630. Without one, the generated OG card is used.
 - `AffiliateCard` `image`: import your own photo from src/assets; a store's product image
   stays a URL on the store's server.
+- `AffiliateCard` `yahoo`: give `{ jan: '...' }` (the product's JAN; `bun run find:jan` suggests one)
+  rather than a hand-made link; the build links the cheapest new, in-stock offer. Never type a `price`.
 
 ## 執筆の手順
 
