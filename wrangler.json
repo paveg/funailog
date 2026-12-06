@@ -28,5 +28,6 @@
       "head_sampling_rate": 1
     }
   },
-  "logpush": true
+  "logpush": true,
+  "previews": {}
 }
