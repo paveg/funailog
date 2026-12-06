@@ -1,5 +1,5 @@
 ---
-title: hono-problem-details の9か月：利用者の Issue で変わったこと
+title: Hono の RFC 9457ミドルウェア、利用者の Issue で変わったこと
 heading: Issue で変わったこと
 description: HonoのエラーレスポンスをRFC 9457（Problem Details）に揃えるミドルウェア「hono-problem-details」を公開して9か月。公開以来の設計方針と、利用者のIssueとPRで変わったところ（サブパスの型解決、zodの二重読み込みの報告、OpenTelemetry、Hono 5のonError）を、判断の理由とあわせて振り返ります。
 published: 2026-12-11
@@ -79,7 +79,11 @@ app.get('/orders/:id', (c) => {
 }
 ```
 
-Zod・Valibot・Standard Schema のバリデーター用の hook、`@hono/zod-openapi` 向けのスキーマ、エラーの種類を先に定義しておくレジストリも同梱しています。
+Zod・Valibot・Standard Schema のバリデーター用の hook、`@hono/zod-openapi` 向けのスキーマ、エラーの種類を先に定義しておくレジストリも同梱しています。Cloudflare Workers・Node.js・Bun・Deno で動きます。
+
+```sh
+npm install hono-problem-details
+```
 
 ---
 
@@ -331,7 +335,7 @@ tsup は既定で、ESM ではチャンクを共有しますが、CommonJS で�
 
 そして、報告者の方々には本当に助けられました。[#226](https://github.com/paveg/hono-problem-details/issues/226)は再現コードと回避策まで書いてくれていて、僕がやったのはほとんど「確かめて、選んで、テストを書く」ことでした。[#133](https://github.com/paveg/hono-problem-details/issues/133)も、修正案の比較まで書いてくれていました（確かめる工程を飛ばしたのは僕のほうです）。ありがとうございました。
 
-Hono 5で使うならv0.12.1以降、CommonJS で `delegateToHandler` を使うならv0.12.3以降を入れてください。Issue も PR も歓迎です。
+Hono でエラーレスポンスの形を揃えたいなら、ぜひ試してみてください。Hono 5で使うならv0.12.1以降、CommonJS で `delegateToHandler` を使うならv0.12.3以降を入れてください。使ってみて困ったことがあれば、Issue も PR も歓迎です。
 
 https://github.com/paveg/hono-problem-details
 
