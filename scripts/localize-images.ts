@@ -1,5 +1,6 @@
 // Downloads the microCMS / imgix images that posts embed with Markdown image
-// syntax into src/assets/blog/{year}/{slug}/NN.ext and points the posts at the
+// syntax (src/assets/blog/{year}/{slug}/NN.ext) or name as their frontmatter
+// heroImage (.../hero.ext) and points the posts at the
 // local copies (shrunk like scripts/shrink-image.ts), so astro:assets sizes and encodes them at build time.
 // Usage: bun scripts/localize-images.ts [--dry-run] [files...]
 import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -37,13 +38,48 @@ const download = async (url: string): Promise<Response> => {
   }
 };
 
+// Downloads one image, shrinks it and returns its path relative to the post.
+const save = async (
+  file: string,
+  remote: string,
+  name: (ext: string) => string,
+): Promise<string> => {
+  const url = originalImageUrl(remote);
+  const response = await download(url);
+  const ext = imageExtension(url, response.headers.get('content-type') ?? '');
+  if (!ext) throw new Error(`${url}: not an image`);
+  const target = `src/assets/${name(ext)}`;
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(
+    target,
+    await shrinkImage(new Uint8Array(await response.arrayBuffer()), ext),
+  );
+  return relative(dirname(file), target);
+};
+
 let images = 0;
 for (const file of targets) {
   const source = readFileSync(file, 'utf8');
-  const head = /^---\n[\s\S]*?\n---\n/.exec(source)?.[0] ?? '';
+  let head = /^---\n[\s\S]*?\n---\n/.exec(source)?.[0] ?? '';
   const body = source.slice(head.length);
   const postId = /src\/content\/blog\/(.+)\.mdx$/.exec(file)?.[1];
   if (!postId) throw new Error(`${file}: not a post`);
+
+  const hero = /^heroImage: *(\S+) *$/m.exec(head)?.[1];
+  if (hero && isRemoteImage(hero)) {
+    images++;
+    if (dryRun) {
+      console.log(`${file}: hero ${originalImageUrl(hero)}`);
+    } else {
+      const path = await save(
+        file,
+        hero,
+        (ext) => `blog/${postId}/hero.${ext}`,
+      );
+      head = head.replace(`heroImage: ${hero}`, `heroImage: ${path}`);
+      writeFileSync(file, head + body);
+    }
+  }
 
   const found: { start: number; end: number; url: string }[] = [];
   const tree = unified()
@@ -63,24 +99,14 @@ for (const file of targets) {
   // Number images in reading order, then edit from the end so offsets hold.
   const named = await Promise.all(
     found.map(async (image, i) => {
-      const url = originalImageUrl(image.url);
       if (dryRun) {
-        console.log(`${file}: ${url}`);
+        console.log(`${file}: ${originalImageUrl(image.url)}`);
         return { ...image, path: '' };
       }
-      const response = await download(url);
-      const ext = imageExtension(
-        url,
-        response.headers.get('content-type') ?? '',
+      const path = await save(file, image.url, (ext) =>
+        localImageName(postId, i + 1, ext),
       );
-      if (!ext) throw new Error(`${url}: not an image`);
-      const target = `src/assets/${localImageName(postId, i + 1, ext)}`;
-      mkdirSync(dirname(target), { recursive: true });
-      writeFileSync(
-        target,
-        await shrinkImage(new Uint8Array(await response.arrayBuffer()), ext),
-      );
-      return { ...image, path: relative(dirname(file), target) };
+      return { ...image, path };
     }),
   );
   images += named.length;

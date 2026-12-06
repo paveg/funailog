@@ -1,5 +1,5 @@
 main:
-  defaultImage: https://funailog.imgix.net/defaultImage.png?auto=format,compress,enhance
+  defaultImage: https://www.funailog.com/og-default.png
 rss:
   title: フナイログ
   description: ガジェットやエンジニアリングがメインのライフログ
