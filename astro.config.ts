@@ -90,7 +90,7 @@ export default defineConfig({
     processor: unified({
       smartypants: false,
       remarkRehype: {
-        footnoteLabel: 'footnote',
+        footnoteLabel: '脚注',
         footnoteBackLabel: '↩',
       },
       remarkPlugins: [remarkLink, remarkReadingTime],

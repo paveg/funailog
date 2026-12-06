@@ -35,10 +35,21 @@ export type Props = {
     hreflang: keyof typeof ui | 'x-default';
   }[];
   jsonLdSchema?: JsonLdSchema | JsonLdSchema[];
+  /** Article pages: room for the right rail on wide screens. */
+  wide?: boolean;
 };
 
-const { title, description, path, og, lang, noindex, hreflangs, jsonLdSchema } =
-  Astro.props;
+const {
+  title,
+  description,
+  path,
+  og,
+  lang,
+  noindex,
+  hreflangs,
+  jsonLdSchema,
+  wide = false,
+} = Astro.props;
 const tLayout = useTranslations(
   (lang && lang in ui ? lang : defaultLang) as SupportedLang,
 );
@@ -174,7 +185,12 @@ if (!meta) {
       {tLayout('a11y.skipToContent')}
     </a>
     <Header />
-    <div class="mx-auto max-w-4xl space-y-4 px-4 py-5">
+    <div
+      class:list={[
+        'mx-auto space-y-4 px-4 py-5',
+        wide ? 'max-w-[64rem]' : 'max-w-4xl',
+      ]}
+    >
       <main id="main-content" class="grow leading-7">
         <slot />
       </main>

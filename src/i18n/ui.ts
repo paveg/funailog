@@ -44,7 +44,7 @@ export const ui = {
     'a11y.readingProgress': '読了率',
     'a11y.externalLink': '外部リンク',
     // TOC
-    'toc.title': 'Contents',
+    'toc.title': '目次',
     'toc.ariaLabel': '目次',
     // Share
     'share.label': 'Share',
