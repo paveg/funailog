@@ -23,10 +23,10 @@ import { defaultLang } from '@/i18n/ui';
 import { useTranslations } from '@/i18n/utils';
 import Layout from '@/layouts/Layout.astro';
 import { postImagePath } from '@/lib/og-image';
-import { displayHeading, isVisible } from '@/lib/posts';
+import { displayHeading, hasPage, isVisible } from '@/lib/posts';
 import { getRelatedPosts } from '@/lib/related-posts';
 import { ArticleLd, BreadcrumbLd } from '@/lib/rich-results';
-import { ensureTrailingSlash } from '@/lib/utils';
+import { ensureTrailingSlash, formatDate } from '@/lib/utils';
 
 const meta = await getEntry('site', 'meta');
 if (!meta) {
@@ -38,14 +38,18 @@ export type Props = {
 };
 
 export async function getStaticPaths() {
-  const publishedPosts = (await getCollection('blog')).filter(isVisible);
+  const posts = await getCollection('blog');
+  const publishedPosts = posts.filter(isVisible);
 
-  return publishedPosts.map((post) => ({
+  return posts.filter(hasPage).map((post) => ({
     params: { slug: post.id },
     props: { post, publishedPosts },
   }));
 }
 const { post, publishedPosts } = Astro.props;
+const t = useTranslations(defaultLang);
+const scheduled = !isVisible(post);
+const scheduledNote = `${formatDate(post.data.published)}${t('scheduled.suffix')}`;
 const heading = displayHeading(post.data);
 const { Content, headings, remarkPluginFrontmatter } = await render(post);
 const components = {
@@ -56,7 +60,6 @@ const components = {
 const site = Astro.site ?? '';
 const path = `${post.collection}/${post.id}`;
 const fullUrl = new URL(ensureTrailingSlash(path), site).toString();
-const t = useTranslations(defaultLang);
 const imagePath = await postImagePath(post);
 const seriesPosts = post.data.series
   ? publishedPosts
@@ -85,101 +88,118 @@ const relatedPosts = getRelatedPosts(post, publishedPosts, 3, seriesNeighbours);
 <Layout
   wide
   title={`${post.data.title} | ${t('main.title')}`}
-  description={post.data.description}
+  description={scheduled ? scheduledNote : post.data.description}
   path={path}
   lang={defaultLang}
-  og={{
-    enabled: true,
-    width: 1200,
-    height: 630,
-    image: new URL(imagePath, site),
-    type: 'article',
-    publishedTime: post.data.published.toISOString(),
-    tags: post.data.tags,
-  }}
+  noindex={scheduled}
+  og={scheduled
+    ? {
+        enabled: true,
+        width: 1200,
+        height: 630,
+        image: new URL(imagePath, site),
+      }
+    : {
+        enabled: true,
+        width: 1200,
+        height: 630,
+        image: new URL(imagePath, site),
+        type: 'article',
+        publishedTime: post.data.published.toISOString(),
+        tags: post.data.tags,
+      }}
   hreflangs={[
     { path: `${path}`, hreflang: 'ja' },
     { path: `${path}`, hreflang: 'x-default' },
   ]}
-  jsonLdSchema={[
-    ArticleLd(meta, post, site, imagePath),
-    BreadcrumbLd([
-      { name: t('main.title'), url: new URL('/', site).toString() },
-      { name: t('blog.index'), url: new URL('/blog/', site).toString() },
-      { name: post.data.title, url: fullUrl },
-    ]),
-  ]}
+  jsonLdSchema={scheduled
+    ? []
+    : [
+        ArticleLd(meta, post, site, imagePath),
+        BreadcrumbLd([
+          { name: t('main.title'), url: new URL('/', site).toString() },
+          { name: t('blog.index'), url: new URL('/blog/', site).toString() },
+          { name: post.data.title, url: fullUrl },
+        ]),
+      ]}
 >
-  <ReadingProgress />
-  <div
-    class="lg:grid lg:grid-cols-[minmax(0,42.5rem)_14rem] lg:justify-between lg:gap-12"
-  >
-    <div class="min-w-0">
-      <header class="mb-8">
-        <h1
-          class="font-heading text-foreground text-(length:--text-h1) leading-snug font-bold"
-        >
-          {heading}
+  {
+    scheduled && (
+      <div class="py-8">
+        <h1 class="font-heading text-foreground text-(length:--text-h1) leading-snug font-bold">
+          {post.data.title}
         </h1>
-        <ArticleHeader
-          post={post}
-          minRead={remarkPluginFrontmatter.minRead}
-          seriesInfo={seriesInfo}
-        />
-        {
-          post.data.heroImage && (
-            <Image
-              class="mt-4 rounded-lg"
-              src={post.data.heroImage}
-              alt=""
-              width={1200}
-              height={630}
-              loading="eager"
-              fetchpriority="high"
-            />
-          )
-        }
-      </header>
-
-      <div class="lg:hidden">
-        <ArticleTOC mode="mobile" headings={headings} />
+        <p class="text-muted-foreground">{scheduledNote}</p>
+        <p>
+          <Link href="/blog/">{t('content.back')}</Link>
+        </p>
       </div>
-
-      <article>
-        <Content components={components} />
-        {
-          seriesInfo && (
-            <SeriesNav
-              mode="end"
-              series={seriesInfo}
-              posts={seriesInfo.posts}
-              currentId={post.id}
+    )
+  }
+  {!scheduled && <ReadingProgress />}
+  {
+    !scheduled && (
+      <div class="lg:grid lg:grid-cols-[minmax(0,42.5rem)_14rem] lg:justify-between lg:gap-12">
+        <div class="min-w-0">
+          <header class="mb-8">
+            <h1 class="font-heading text-foreground text-(length:--text-h1) leading-snug font-bold">
+              {heading}
+            </h1>
+            <ArticleHeader
+              post={post}
+              minRead={remarkPluginFrontmatter.minRead}
+              seriesInfo={seriesInfo}
             />
-          )
-        }
-        <ArticleTags post={post} />
-        <ShareButtons url={fullUrl} title={post.data.title} />
-        <RelatedArticles posts={relatedPosts} />
-      </article>
-    </div>
+            {post.data.heroImage && (
+              <Image
+                class="mt-4 rounded-lg"
+                src={post.data.heroImage}
+                alt=""
+                width={1200}
+                height={630}
+                loading="eager"
+                fetchpriority="high"
+              />
+            )}
+          </header>
 
-    <aside class="hidden lg:block">
-      <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
-        <ArticleTOC mode="desktop" headings={headings} />
-        {
-          seriesInfo && (
-            <SeriesNav
-              mode="rail"
-              series={seriesInfo}
-              posts={seriesInfo.posts}
-              currentId={post.id}
-            />
-          )
-        }
+          <div class="lg:hidden">
+            <ArticleTOC mode="mobile" headings={headings} />
+          </div>
+
+          <article>
+            <Content components={components} />
+            {seriesInfo && (
+              <SeriesNav
+                mode="end"
+                series={seriesInfo}
+                posts={seriesInfo.posts}
+                currentId={post.id}
+              />
+            )}
+            <ArticleTags post={post} />
+            <ShareButtons url={fullUrl} title={post.data.title} />
+            <RelatedArticles posts={relatedPosts} />
+          </article>
+        </div>
+
+        <aside class="hidden lg:block">
+          <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+            <ArticleTOC mode="desktop" headings={headings} />
+            {seriesInfo && (
+              <SeriesNav
+                mode="rail"
+                series={seriesInfo}
+                posts={seriesInfo.posts}
+                currentId={post.id}
+              />
+            )}
+          </div>
+        </aside>
       </div>
-    </aside>
-  </div>
-  <ScrollToTop />
+    )
+  }
+  {!scheduled && <ScrollToTop />}
   <script is:inline slot="page-scripts">
     (function () {
       document

@@ -13,6 +13,8 @@ URL は `/blog/{year}/{slug}` で、年がそのまま URL に含まれる（pos
   `published` が未来の日付なら予約投稿になる。`isPublished: true` でマージしておけば、
   その日（JST）の 06:00 の再ビルド（`daily-rebuild.yml`）で公開される（`isLive`、`src/lib/posts.ts`）。
   予約中の記事は下書きと同じ扱いで、公開記事からリンクすると lint:content がエラーにする。
+  ただし URL は先に確保され、公開日まではタイトルと公開予定日だけの noindex ページになる
+  （サイトマップ・一覧・RSS には出ない）。イベントのカレンダーに先に URL を登録できる。
 - `ai` で AI の関与を示し、何に使ったかは導入の末尾に本文で書く。
 - `series` slug は既存 Part 記事の frontmatter を確認して一字一句揃える。
   表記揺れ（`kubernetes-the-hard-way-` と `kubernetes-hard-way-` など）があるとシリーズリンクが切れる。

@@ -25,6 +25,7 @@ import remarkLink from './src/lib/remark-link';
 import { remarkReadingTime } from './src/lib/remark-reading-time';
 import {
   getBlogPostLastmod,
+  isScheduledPostUrl,
   shouldIncludeInSitemap,
 } from './src/lib/sitemap-lastmod';
 
@@ -52,7 +53,8 @@ export default defineConfig({
     expressiveCode(),
     mdx(),
     sitemap({
-      filter: shouldIncludeInSitemap,
+      filter: (url) =>
+        shouldIncludeInSitemap(url) && !isScheduledPostUrl(url, readContent),
       serialize(item) {
         const lastmod = getBlogPostLastmod(item.url, readContent);
         return lastmod ? { ...item, lastmod } : item;
