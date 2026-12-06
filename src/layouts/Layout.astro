@@ -7,7 +7,6 @@ import { getEntry } from 'astro:content';
 
 import type { JsonLdSchema } from '@/lib/rich-results';
 
-import GoogleAnalytics from '@/components/analytics/GoogleAnalytics.astro';
 import Footer from '@/components/Footer.astro';
 import Header from '@/components/Header.astro';
 import { TailwindIndicator } from '@/components/tailwind-indicator';
@@ -49,7 +48,6 @@ const schemas = jsonLdSchema
     ? jsonLdSchema
     : [jsonLdSchema]
   : [];
-const isProd = import.meta.env.PROD;
 const meta = await getEntry('site', 'meta');
 if (!meta) {
   throw new Error('Site meta configuration not found');
@@ -147,7 +145,6 @@ if (!meta) {
         </>
       )
     }
-    {isProd && <GoogleAnalytics />}
     {
       schemas.map((schema) => (
         <script
