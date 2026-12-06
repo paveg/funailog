@@ -77,9 +77,9 @@
   "2024/uncovered-lc250": ["title"],
   "2025/best-buy-2025": [
     "h2:Edifier M60 レビュー｜VGP2025金賞のコスパ最強デスクトップスピーカー",
-    "h2:GARMIN Instinct 3 レビュー｜ソーラー充電対応のタフネスGPSスマートウォッチ",
+    "h2:GARMIN Instinct 3レビュー｜ソーラー充電対応のタフネスGPSスマートウォッチ",
     "h2:SanDisk 1TB microSD レビュー｜4K動画撮影に最適な超高速ストレージ",
-    "h2:サロモン TRAILBLAZER 10 レビュー｜スキー・トレランに最適な軽量10Lザック",
+    "h2:サロモン TRAILBLAZER 10レビュー｜スキー・トレランに最適な軽量10Lザック",
     "h2:CIO スパイラルケーブル レビュー｜PD 240W対応でデスク周りがスッキリ"
   ],
   "2025/dailydose-pwa-development": [
@@ -112,7 +112,7 @@
   ],
   "2026/alertmanager-discord-empty-embed-400": [
     "title",
-    "h2:復旧したあとも Discord が 400 で拒否した",
+    "h2:復旧したあとも Discord が400で拒否した",
     "h2:原因は Alertmanager が必ず embed を送ること",
     "h2:修正して、テストのアラートで確かめる"
   ],
@@ -200,7 +200,7 @@
     "title",
     "h3:Job の終了コードは「仕事が終わったか」を表す",
     "h2:ステートフルなサービスは別に考える",
-    "h3:tail sampling の Collector を 1 台消す",
+    "h3:tail sampling の Collector を1台消す",
     "h3:do-not-disrupt には保護の期間を付ける"
   ],
   "2026/kubernetes-hard-way-apple-silicon-part1-environment": [
@@ -215,8 +215,8 @@
   ],
   "2026/kubernetes-hard-way-apple-silicon-part2-bootstrap": [
     "title",
-    "h2:Chapter 4: PKI で CA と 8 証明書を発行",
-    "h2:Chapter 5: kubeconfig を 5 つ作る",
+    "h2:Chapter 4: PKI で CA と8証明書を発行",
+    "h2:Chapter 5: kubeconfig を5つ作る",
     "h2:Chapter 6: Encryption Config と隠れていた G20",
     "h2:Chapter 7: etcd Bootstrap で SSH host key が変わっていた (G21)",
     "h2:Chapter 8: kube-apiserver が無言で死ぬ (G22)",
@@ -232,16 +232,16 @@
     "h3:Step 5: K8s state 検証 (jumpbox から)",
     "h2:Tier 1 A: CoreDNS を手動 deploy する",
     "h3:Step 1-2: CoreDNS manifest 取得 + apply",
-    "h3:Step 3: G25 発覚、CoreDNS が READY 0/1 で停滞",
-    "h2:G25 の正体: テンプレート 2 ファイル間の値の不整合",
-    "h3:解決: cert を再発行 (key 維持、SAN に 10.0.0.1 追加)"
+    "h3:Step 3: G25 発覚、CoreDNS が READY 0/1で停滞",
+    "h2:G25 の正体: テンプレート2ファイル間の値の不整合",
+    "h3:解決: cert を再発行 (key 維持、SAN に10.0.0.1追加)"
   ],
   "2026/lexus-nx350f-car-camping-gear": [
     "title",
     "h2:NX350 F SPORT の荷室で寝られるか",
-    "h3:寝袋：mont-bell シームレス バロウバッグ #2 とダウンハガー",
+    "h3:寝袋：mont-bell シームレス バロウバッグ #2とダウンハガー",
     "h3:荷物入れ：リス トランクカーゴ TC-50S",
-    "h2:マイナス 10℃の夜をポータブル電源と電気毛布で越える"
+    "h2:マイナス10℃の夜をポータブル電源と電気毛布で越える"
   ],
   "2026/mbti-labeling-stance": [
     "title",
@@ -283,7 +283,7 @@
     "h2:これまで使っていた KAMINO の財布"
   ],
   "2026/smarthome-design-overview": [
-    "h3:フェーズ1: 本格展開（引越後 3〜6ヶ月）",
+    "h3:フェーズ1: 本格展開（引越後3〜6ヶ月）",
     "h3:フェーズ1.5: Wi-Fi のアップグレード",
     "h3:フェーズ2: 10G 有線 LAN（条件付き）",
     "h2:ISP: NURO 1G から en ひかりクロス 10G へ",

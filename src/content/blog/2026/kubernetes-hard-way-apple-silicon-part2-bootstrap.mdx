@@ -1,7 +1,7 @@
 ---
 title: 'Apple Silicon Mac で Kubernetes The Hard Way 2026年版 - PKI から Smoke Test まで完走編'
 heading: 'K8s Hard Way: 完走編'
-description: 'シリーズ Part 2。Chapter 4 (PKI で CA + 8 証明書発行) から Chapter 12 (Smoke Test 6 種パス) までを通しで進める。kube-apiserver が無言で死ぬ、port-forward が全部 Forbidden になるなど、進行中に踏んだ 4 個のハマり (G20-G23) も含めて記録する。'
+description: 'シリーズ Part 2。Chapter 4 (PKI で CA + 8証明書発行) から Chapter 12 (Smoke Test 6種パス) までを通しで進める。kube-apiserver が無言で死ぬ、port-forward が全部 Forbidden になるなど、進行中に踏んだ4個のハマり (G20-G23) も含めて記録する。'
 published: 2026-04-29
 tags:
   - Kubernetes
@@ -16,25 +16,25 @@ seriesOrder: 2
 
 ## はじめに
 
-[Part 1](/blog/2026/kubernetes-hard-way-apple-silicon-part1-environment) で `lima + socket_vmnet` の 4 VM (jumpbox / server / node-0 / node-1) が立ち上がりました。Part 2 では Hard Way の本編、**PKI から Smoke Test まで** を一気に進めます。
+[Part 1](/blog/2026/kubernetes-hard-way-apple-silicon-part1-environment) で `lima + socket_vmnet` の4 VM (jumpbox / server / node-0 / node-1) が立ち上がりました。Part 2では Hard Way の本編、**PKI から Smoke Test まで** を一気に進めます。
 
 具体的には:
 
-- Chapter 4: CA + 8 つの証明書発行
-- Chapter 5: kubeconfig 5 種
+- Chapter 4: CA + 8つの証明書発行
+- Chapter 5: kubeconfig 5種
 - Chapter 6: Encryption Config
 - Chapter 7: etcd bootstrap (★ 最初の実コンポーネント起動)
 - Chapter 8: Control plane (apiserver / scheduler / controller-manager)
 - Chapter 9-11: Worker bootstrap + Pod ネットワーク (static route)
-- Chapter 12: Smoke Test 6 種
+- Chapter 12: Smoke Test 6種
 
-Chapter 4-6 は公式手順がきれいに書かれていて躓きほぼ無し。一方 Chapter 7-12 は大物で、ここから本格的に詰まり始めます (4 個のハマりを踏みました)。
+Chapter 4-6は公式手順がきれいに書かれていて躓きほぼ無し。一方 Chapter 7-12は大物で、ここから本格的に詰まり始めます (4個のハマりを踏みました)。
 
-完走までの所要時間は Chapter 4-6 で 1.5 時間、Chapter 7-12 で 2.5 時間、合計 4 時間。Part 1 の環境構築 4 時間と合わせて、Hard Way 全体で延べ 8 時間という計算でした。
+完走までの所要時間は Chapter 4-6で1.5時間、Chapter 7-12で2.5時間、合計4時間。Part 1の環境構築4時間と合わせて、Hard Way 全体で延べ8時間という計算でした。
 
-## Chapter 4: PKI で CA と 8 証明書を発行
+## Chapter 4: PKI で CA と8証明書を発行
 
-最初に CA を作って、その下に 8 個の証明書を発行します。Hard Way が用意する `ca.conf` には各証明書の Subject や SAN が詰まっていて、Bash の for ループ 1 発で 8 個まとめて発行できる設計になっているのが気持ちいいです。
+最初に CA を作って、その下に8個の証明書を発行します。Hard Way が用意する `ca.conf` には各証明書の Subject や SAN が詰まっていて、Bash の for ループ1発で8個まとめて発行できる設計になっているのが気持ちいいです。
 
 ```bash
 # CA 自己署名
@@ -80,7 +80,7 @@ done
 
 kubelet の systemd unit は `--tls-cert-file=/var/lib/kubelet/kubelet.crt` を参照するので、ホスト名を含むファイル名のままだとノードごとに別 unit が必要になってしまう。リネームのおかげで全 worker で同じ unit を使い回せる、という地味に賢い設計です。
 
-## Chapter 5: kubeconfig を 5 つ作る
+## Chapter 5: kubeconfig を5つ作る
 
 各コンポーネント (kubelet × 2 / kube-proxy / kube-controller-manager / kube-scheduler / admin) が apiserver にアクセスするための kubeconfig を生成します。
 
@@ -104,13 +104,13 @@ done
 
 ここで気になったのが **admin だけ `127.0.0.1:6443` を server に指定する**設計です。他の kubeconfig は `https://server.kubernetes.local:6443` を向いていますが、admin だけ `https://127.0.0.1:6443`。
 
-これは「server VM 上で localhost 接続前提」という意味で、`admin.kubeconfig` を jumpbox にコピーしても**動きません** (jumpbox の 127.0.0.1 に繋ぎにいくため)。Chapter 10 で remote 用の admin kubeconfig を別途作る伏線になっています。
+これは「server VM 上で localhost 接続前提」という意味で、`admin.kubeconfig` を jumpbox にコピーしても**動きません** (jumpbox の127.0.0.1に繋ぎにいくため)。Chapter 10で remote 用の admin kubeconfig を別途作る伏線になっています。
 
-もう一つ `--embed-certs=true` の指定。これがないと kubeconfig 内に `certificate-authority: /root/.../ca.crt` のようにファイルパス参照になり、配布先で同じパスに ca.crt が無いと壊れます。`true` にすれば base64 化されて **YAML 1 ファイル完結**で持ち運べる。地味だけど大事。
+もう一つ `--embed-certs=true` の指定。これがないと kubeconfig 内に `certificate-authority: /root/.../ca.crt` のようにファイルパス参照になり、配布先で同じパスに ca.crt が無いと壊れます。`true` にすれば base64 化されて **YAML 1ファイル完結**で持ち運べる。地味だけど大事。
 
 ## Chapter 6: Encryption Config と隠れていた G20
 
-Chapter 6 はあっという間です:
+Chapter 6はあっという間です:
 
 ```bash
 export ENCRYPTION_KEY=$(head -c 32 /dev/urandom | base64)
@@ -147,21 +147,21 @@ resources:
 192.168.105.3 server.kubernetes.local server  ← Hard Way hosts ファイルが append
 ```
 
-`server.kubernetes.local` が 2 つの IP に紐付いている状態。`getent hosts` は 127.0.1.1 を先に返すので、server 上で `server.kubernetes.local` を引くと 127.0.1.1 が返ってきてしまいます (これを G20 と命名)。
+`server.kubernetes.local` が2つの IP に紐付いている状態。`getent hosts` は127.0.1.1を先に返すので、server 上で `server.kubernetes.local` を引くと127.0.1.1が返ってきてしまいます (これを G20 と命名)。
 
 TLS 検証は名前ベースなので動いてはいるんですが、server 上の `kube-controller-manager` が `127.0.1.1` 経由で apiserver に繋ぐ、という隠れ負債が残ります。
 
-修正は単純で、127.0.1.1 から FQDN を外しておく:
+修正は単純で、127.0.1.1から FQDN を外しておく:
 
 ```bash
 ssh root@server "sed -i 's|^127.0.1.1.*|127.0.1.1\tserver|' /etc/hosts"
 ```
 
-これで「FQDN を引いたときに 192.168.105.3 だけが返る」状態になりました。動いていても理由が想定通りでないのは気持ち悪いので、こういう違和感は早めに潰しておきたいところです。
+これで「FQDN を引いたときに192.168.105.3だけが返る」状態になりました。動いていても理由が想定通りでないのは気持ち悪いので、こういう違和感は早めに潰しておきたいところです。
 
 ## Chapter 7: etcd Bootstrap で SSH host key が変わっていた (G21)
 
-セッションを 2 日空けて Chapter 7 に入ろうとしたら、scp の段階で死にました:
+セッションを2日空けて Chapter 7に入ろうとしたら、scp の段階で死にました:
 
 ```text
 WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!
@@ -205,9 +205,9 @@ ssh root@server etcdctl member list
 
 ## Chapter 8: kube-apiserver が無言で死ぬ (G22)
 
-Chapter 8 は control plane の 3 コンポーネント (apiserver / scheduler / controller-manager) を server 上で起動させる章。素直に systemd を叩いたんですが、`kube-apiserver` だけが `activating (auto-restart)` を繰り返して起動しません (無言で)。
+Chapter 8は control plane の3コンポーネント (apiserver / scheduler / controller-manager) を server 上で起動させる章。素直に systemd を叩いたんですが、`kube-apiserver` だけが `activating (auto-restart)` を繰り返して起動しません (無言で)。
 
-`journalctl -u kube-apiserver -f` を見ると、起動時の flag dump (200 行超) で画面が埋まり、本当のエラーが流れていく:
+`journalctl -u kube-apiserver -f` を見ると、起動時の flag dump (200行超) で画面が埋まり、本当のエラーが流れていく:
 
 ```text
 --advertise-address=192.168.105.3
@@ -235,7 +235,7 @@ ssh root@server mv ca.crt ca.key \
 ssh root@server systemctl restart kube-apiserver
 ```
 
-肝心のエラーが 200 行の flag dump に埋もれて見えなくなるのは K8s の systemd 系コンポーネントでよくある罠です。**`grep -iE "error|failed|cannot|no such"` を癖にする** だけで原因特定が一気に早くなります。CKA の Troubleshooting (配点 30%) でも同じパターンが頻出します。
+肝心のエラーが200行の flag dump に埋もれて見えなくなるのは K8s の systemd 系コンポーネントでよくある罠です。**`grep -iE "error|failed|cannot|no such"` を癖にする** だけで原因特定が一気に早くなります。CKA の Troubleshooting (配点30%) でも同じパターンが頻出します。
 
 apiserver が立ち上がった瞬間のログには、apiserver が `default/kubernetes` Service を自動生成した跡が見えます:
 
@@ -244,11 +244,11 @@ allocated clusterIPs service="default/kubernetes" clusterIPs={"IPv4":"10.0.0.1"}
 Resetting endpoints for master service "kubernetes" to [192.168.105.3]
 ```
 
-これは「`default/kubernetes` という Service を apiserver 自身が自動生成」している瞬間です。Pod から `kubernetes.default.svc.cluster.local` で apiserver に繋ぐあの仕組みが、ここで初めて記録されています。なお Service IP `10.0.0.1` は、あとで Part 3 で上流バグ G25 を踏み抜くトリガーになります。
+これは「`default/kubernetes` という Service を apiserver 自身が自動生成」している瞬間です。Pod から `kubernetes.default.svc.cluster.local` で apiserver に繋ぐあの仕組みが、ここで初めて記録されています。なお Service IP `10.0.0.1` は、あとで Part 3で上流バグ G25 を踏み抜くトリガーになります。
 
 ## Chapter 9-11: Worker は tmux sync で並列、Pod ネットワークは static route
 
-worker のセットアップは node-0 と node-1 にまったく同じコマンドを打つので、tmux の `synchronize-panes` で並列化すると気持ちいいです:
+worker のセットアップは node-0と node-1にまったく同じコマンドを打つので、tmux の `synchronize-panes` で並列化すると気持ちいいです:
 
 ```bash
 tmux new-session -s hardway \; \
@@ -258,7 +258,7 @@ tmux new-session -s hardway \; \
   setw synchronize-panes on
 ```
 
-両ペインで同時に `apt-get install ...`、`mv ... /usr/local/bin/`、`systemctl enable --now containerd kubelet kube-proxy` を流す。30 秒くらいで両ノード Ready。
+両ペインで同時に `apt-get install ...`、`mv ... /usr/local/bin/`、`systemctl enable --now containerd kubelet kube-proxy` を流す。30秒くらいで両ノード Ready。
 
 ```bash
 kubectl get nodes
@@ -267,7 +267,7 @@ kubectl get nodes
 # node-1   Ready    <none>   51s   v1.32.3
 ```
 
-ここで Pod 同士が通信するための static route を Chapter 11 で各ノードに足します:
+ここで Pod 同士が通信するための static route を Chapter 11で各ノードに足します:
 
 ```bash
 ssh root@server <<EOF
@@ -278,11 +278,11 @@ ssh root@node-0 ip route add ${NODE_1_SUBNET} via ${NODE_1_IP}
 ssh root@node-1 ip route add ${NODE_0_SUBNET} via ${NODE_0_IP}
 ```
 
-Hard Way は CNI plugin (Cilium / Flannel / Calico) を入れない代わりに手動で route を書く設計です。再起動で消えるので本番なら systemd-networkd で永続化が必要ですが、学習用にはこの方が「Pod 間通信の正体は ip route」と素直に見えて分かりやすい。Part 3 で `tcpdump` で実際にパケットを追いかける予定です。
+Hard Way は CNI plugin (Cilium / Flannel / Calico) を入れない代わりに手動で route を書く設計です。再起動で消えるので本番なら systemd-networkd で永続化が必要ですが、学習用にはこの方が「Pod 間通信の正体は ip route」と素直に見えて分かりやすい。Part 3で `tcpdump` で実際にパケットを追いかける予定です。
 
 ## Chapter 12: Smoke Test と port-forward Forbidden 事件 (G23)
 
-最後の Chapter 12 は 6 種類の Smoke Test。1 つずつ通すんですが、Test 3 (port-forward) で詰まりました:
+最後の Chapter 12は6種類の Smoke Test。1つずつ通すんですが、Test 3 (port-forward) で詰まりました:
 
 ```bash
 kubectl port-forward $POD_NAME 8080:80
@@ -290,7 +290,7 @@ kubectl port-forward $POD_NAME 8080:80
 #   Forbidden (user=kubernetes, verb=create, resource=nodes, subresource(s)=[proxy])
 ```
 
-`Forbidden`。RBAC が効いている。原因は Chapter 8 の最後で `kube-apiserver-to-kubelet.yaml` を **apply し忘れていた** こと。これは apiserver がユーザー名 `kubernetes` で kubelet に subrequest (port-forward / logs / exec) するための ClusterRole + ClusterRoleBinding です。
+`Forbidden`。RBAC が効いている。原因は Chapter 8の最後で `kube-apiserver-to-kubelet.yaml` を **apply し忘れていた** こと。これは apiserver がユーザー名 `kubernetes` で kubelet に subrequest (port-forward / logs / exec) するための ClusterRole + ClusterRoleBinding です。
 
 ```bash
 ssh root@server cat kube-apiserver-to-kubelet.yaml | kubectl apply -f -
@@ -321,38 +321,38 @@ curl -I http://${NODE_NAME}:${NODE_PORT}
 # HTTP/1.1 200 OK
 ```
 
-Chapter 9 で仕込んだ `br_netfilter` + `bridge-nf-call-iptables=1` がここで初めて効いてきます (kube-proxy の iptables ルールが NodePort を Pod IP に DNAT する経路で必須)。
+Chapter 9で仕込んだ `br_netfilter` + `bridge-nf-call-iptables=1` がここで初めて効いてきます (kube-proxy の iptables ルールが NodePort を Pod IP に DNAT する経路で必須)。
 
-これで Smoke Test 6 種すべてパスし、Hard Way Chapter 1-12 完走です。
+これで Smoke Test 6種すべてパスし、Hard Way Chapter 1-12完走です。
 
 ## まとめと次回予告
 
-Chapter 4-12 の所要時間:
+Chapter 4-12の所要時間:
 
-| 章         | 内容                           | 時間          |
-| ---------- | ------------------------------ | ------------- |
-| Chapter 4  | PKI 8 cert 発行 + 配布         | 約 30 分      |
-| Chapter 5  | kubeconfig 5 種                | 約 25 分      |
-| Chapter 6  | Encryption Config + G20 修正   | 約 20 分      |
-| Chapter 7  | etcd bootstrap + G21 修正      | 約 30 分      |
-| Chapter 8  | Control plane + G22 ハマり込み | 約 45 分      |
-| Chapter 9  | Workers (tmux sync)            | 約 25 分      |
-| Chapter 10 | Remote kubectl                 | 約 5 分       |
-| Chapter 11 | Pod routes                     | 約 10 分      |
-| Chapter 12 | Smoke Test + G23 修正          | 約 30 分      |
-| **合計**   |                                | **約 4 時間** |
+| 章         | 内容                           | 時間        |
+| ---------- | ------------------------------ | ----------- |
+| Chapter 4  | PKI 8 cert 発行 + 配布         | 約30分      |
+| Chapter 5  | kubeconfig 5種                 | 約25分      |
+| Chapter 6  | Encryption Config + G20 修正   | 約20分      |
+| Chapter 7  | etcd bootstrap + G21 修正      | 約30分      |
+| Chapter 8  | Control plane + G22 ハマり込み | 約45分      |
+| Chapter 9  | Workers (tmux sync)            | 約25分      |
+| Chapter 10 | Remote kubectl                 | 約5分       |
+| Chapter 11 | Pod routes                     | 約10分      |
+| Chapter 12 | Smoke Test + G23 修正          | 約30分      |
+| **合計**   |                                | **約4時間** |
 
-Part 1 の環境構築 4 時間と合わせて延べ 8 時間で Hard Way 完走。発見したハマりは G20-G23 の 4 件 (FQDN 二重解決 / SSH host key / apiserver 無言失敗 / RBAC 漏れ) で、すべて lima + Apple Silicon + Hard Way 2024 固有のものでした。
+Part 1の環境構築4時間と合わせて延べ8時間で Hard Way 完走。発見したハマりは G20-G23 の4件 (FQDN 二重解決 / SSH host key / apiserver 無言失敗 / RBAC 漏れ) で、すべて lima + Apple Silicon + Hard Way 2024固有のものでした。
 
 学びとして大きかったのは:
 
-- **kubeadm が何を隠しているか** を素手で確認できたこと: PKI 8 cert / kubeconfig 5 種 / encryption / RBAC bootstrap / control plane 起動順 / Pod routing。それぞれが kubeadm では裏で自動化されている工程
+- **kubeadm が何を隠しているか** を素手で確認できたこと: PKI 8 cert / kubeconfig 5種 / encryption / RBAC bootstrap / control plane 起動順 / Pod routing。それぞれが kubeadm では裏で自動化されている工程
 - systemd unit のエラー切り分けは **flag dump を `grep` で剥がす** のが基本動作
 - `kube-apiserver-to-kubelet.yaml` の存在意義 (port-forward / logs / exec が動く理由)
 
-次の [Part 3](/blog/2026/kubernetes-hard-way-apple-silicon-part3-tier1-and-upstream-bug) では完走したクラスタを学習材料として深掘りします。Tier 1 B (etcd backup/restore で `etcdctl` から `etcdutl` への分離 G24)、Tier 1 A (CoreDNS 手動 deploy)、そして本シリーズの一番の見どころである Hard Way 2024 公式の上流バグ G25 (cert SAN と Service CIDR 不整合) の分析を扱います。
+次の [Part 3](/blog/2026/kubernetes-hard-way-apple-silicon-part3-tier1-and-upstream-bug) では完走したクラスタを学習材料として深掘りします。Tier 1 B (etcd backup/restore で `etcdctl` から `etcdutl` への分離 G24)、Tier 1 A (CoreDNS 手動 deploy)、そして本シリーズの一番の見どころである Hard Way 2024公式の上流バグ G25 (cert SAN と Service CIDR 不整合) の分析を扱います。
 
-CoreDNS を deploy したら Pod が `READY 0/1` のまま進まず、原因を追うと公式テンプレート 2 ファイル間の値の不整合だった、という話です。
+CoreDNS を deploy したら Pod が `READY 0/1` のまま進まず、原因を追うと公式テンプレート2ファイル間の値の不整合だった、という話です。
 
 それでは [Part 3](/blog/2026/kubernetes-hard-way-apple-silicon-part3-tier1-and-upstream-bug) でまたお会いしましょう。
 

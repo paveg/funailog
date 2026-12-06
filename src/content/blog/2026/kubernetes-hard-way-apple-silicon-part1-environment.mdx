@@ -1,7 +1,7 @@
 ---
 title: 'Apple Silicon Mac で Kubernetes The Hard Way 2026年版 - lima + socket_vmnet 環境構築編'
 heading: 'K8s Hard Way: 環境構築編'
-description: 'Apple Silicon Mac で Kelsey Hightower の Kubernetes The Hard Way (2024 版) を完走するシリーズの Part 1、環境構築編です。lima + socket_vmnet で 4 VM を立てる過程で踏んだ 8 個のハマりポイントと、その回避方法を記録します。'
+description: 'Apple Silicon Mac で Kelsey Hightower の Kubernetes The Hard Way (2024版) を完走するシリーズの Part 1、環境構築編です。lima + socket_vmnet で4 VM を立てる過程で踏んだ8個のハマりポイントと、その回避方法を記録します。'
 published: 2026-04-28
 tags:
   - Kubernetes
@@ -22,11 +22,11 @@ import vmLayoutFigure from '../../../assets/blog/2026/k8s-hard-way-part1-vms.png
 
 ## はじめに
 
-[Kubernetes The Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way) は、Kelsey Hightower 氏による Kubernetes の手動構築チュートリアルで、コンポーネント (etcd / kube-apiserver / kubelet / etc.) を 1 つずつ自分の手で設定していきます。完成したクラスタを 5 分で用意する `kubeadm` とは正反対のアプローチで、`Pod が起動するまでに何が動いているか` を理解するための定番教材です。
+[Kubernetes The Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way) は、Kelsey Hightower 氏による Kubernetes の手動構築チュートリアルで、コンポーネント (etcd / kube-apiserver / kubelet / etc.) を1つずつ自分の手で設定していきます。完成したクラスタを5分で用意する `kubeadm` とは正反対のアプローチで、`Pod が起動するまでに何が動いているか` を理解するための定番教材です。
 
-ところが Hard Way の現行版 (2024 版) は **Debian 12 + ARM64/AMD64 両対応** にリニューアルされたとはいえ、VM の用意は読者任せで、公式手順は実質的に GCP / AMD64 を前提として書かれている部分が多いです。そのため Apple Silicon Mac で完結させたい人は、**Hard Way 本編に入る前の環境構築**でまず壁にぶつかります（僕も例外なくぶつかりました）。
+ところが Hard Way の現行版 (2024版) は **Debian 12 + ARM64/AMD64 両対応** にリニューアルされたとはいえ、VM の用意は読者任せで、公式手順は実質的に GCP / AMD64 を前提として書かれている部分が多いです。そのため Apple Silicon Mac で完結させたい人は、**Hard Way 本編に入る前の環境構築**でまず壁にぶつかります（僕も例外なくぶつかりました）。
 
-このシリーズはその壁の越え方の記録です。Part 1 では `lima + socket_vmnet` で 4 VM を立てて [Chapter 1-3](https://github.com/kelseyhightower/kubernetes-the-hard-way/tree/master/docs) を消化するまでをカバーします。
+このシリーズはその壁の越え方の記録です。Part 1では `lima + socket_vmnet` で4 VM を立てて [Chapter 1-3](https://github.com/kelseyhightower/kubernetes-the-hard-way/tree/master/docs) を消化するまでをカバーします。
 
 ### 想定読者
 
@@ -51,7 +51,7 @@ Hard Way には VM プロバイダの指定がないので、まず何で VM を
 
 | 候補                     | 採否 | 理由                                                                      |
 | ------------------------ | ---- | ------------------------------------------------------------------------- |
-| GCP 公式版               | ✗    | 既存 Google アカウントだと $300 無料クレジットが使えない                  |
+| GCP 公式版               | ✗    | 既存 Google アカウントだと $300無料クレジットが使えない                   |
 | Oracle Cloud Always Free | △    | ARM A1 24GB RAM が永続無料だが、申請ハードル + 日本リージョンのキャパ問題 |
 | Hetzner Cloud            | △    | 週 ¥1,700、海外リージョンでレイテンシ                                     |
 | multipass                | △    | Apple Silicon ネイティブで動くが lima と機能的に重複                      |
@@ -64,7 +64,7 @@ Hard Way には VM プロバイダの指定がないので、まず何で VM を
 
 ## VM 構成と公式差分
 
-公式では VM 4 台 (jumpbox / server / node-0 / node-1) で、各 server / node に 20GB のディスクを推奨しています。Mac のディスクを節約するため、今回は以下のように縮小しました:
+公式では VM 4台 (jumpbox / server / node-0 / node-1) で、各 server / node に 20GB のディスクを推奨しています。Mac のディスクを節約するため、今回は以下のように縮小しました:
 
 | VM      | CPU | Memory | Disk (宣言) | 役割                                                              |
 | ------- | --- | ------ | ----------- | ----------------------------------------------------------------- |
@@ -73,11 +73,11 @@ Hard Way には VM プロバイダの指定がないので、まず何で VM を
 | node-0  | 1   | 2GB    | 8GB         | worker (kubelet / kube-proxy / containerd)                        |
 | node-1  | 1   | 2GB    | 8GB         | worker                                                            |
 
-合計 4 CPU / 7GB RAM / ディスク 31GB（宣言値）。Apple Silicon Mac M3 24GB RAM の半分以下のリソースで収まります。
+合計4 CPU / 7GB RAM / ディスク 31GB（宣言値）。Apple Silicon Mac M3 24GB RAM の半分以下のリソースで収まります。
 
 ディスクは `qcow2` の sparse なので実際の使用量は宣言値よりずっと小さく、4 VM を起動した直後で合計 **約 12GB** です。公式 20GB は余裕を持たせた値で、10GB でも Hard Way 全体を進めて余ります。
 
-なお、`lima` のメモリ指定は GB 整数なので、公式の jumpbox 推奨 512MB は表現できません。最小 1GB に丸めています。Mac 側の空きは **30GB** ほど確保しておくと安心です (起動直後の約 12GB に、Hard Way 進行中の証明書・バイナリ・etcd データが加わり、実測で 14-15GB まで増えます)。
+なお、`lima` のメモリ指定は GB 整数なので、公式の jumpbox 推奨 512MB は表現できません。最小 1GB に丸めています。Mac 側の空きは **30GB** ほど確保しておくと安心です (起動直後の約 12GB に、Hard Way 進行中の証明書・バイナリ・etcd データが加わり、実測で14-15GB まで増えます)。
 
 ## lima 起動でのハマりポイント (前半)
 
@@ -91,11 +91,11 @@ limactl start jumpbox
 limactl shell jumpbox
 ```
 
-ここで早速 1 つ目の罠です。**lima v2 から `template://debian-12` (スラッシュ 2 つ) ではなく `template:debian-12` (コロン 1 つ) が推奨形式**になっています。古い記事をコピペすると `template not found` で弾かれます（僕は最初の 5 分でやられました）。
+ここで早速1つ目の罠です。**lima v2 から `template://debian-12` (スラッシュ2つ) ではなく `template:debian-12` (コロン1つ) が推奨形式**になっています。古い記事をコピペすると `template not found` で弾かれます（僕は最初の5分でやられました）。
 
 VM 内に入ると `whoami` は Mac のユーザー名 (例: `ryota`) を継承していて、ホームディレクトリ `/Users/ryota` が自動 bind mount されます。**Mac で編集したファイルが VM から即見える**のは lima の強みで、Hard Way の証明書配布などでも便利です。
 
-残り 3 VM を一気に作ります:
+残り3 VM を一気に作ります:
 
 ```bash
 limactl create --name=server --cpus=1 --memory=2 --disk=10 template:debian-12 --yes
@@ -105,7 +105,7 @@ limactl create --name=node-1 --cpus=1 --memory=2 --disk=8  template:debian-12 --
 for vm in server node-0 node-1; do limactl start $vm; done
 ```
 
-2 台目以降は image cache (`~/Library/Caches/lima/download/`) が効いて create が **5 秒以内**に終わります。初回 jumpbox は image DL (326MB) + nerdctl (242MB) で 70 秒程度かかります。
+2台目以降は image cache (`~/Library/Caches/lima/download/`) が効いて create が **5秒以内**に終わります。初回 jumpbox は image DL (326MB) + nerdctl (242MB) で70秒程度かかります。
 
 起動時に `TCP 127.0.0.1:5355 address already in use` という警告が出ますが、これは Mac の `mdnsd` が LLMNR ポートを使っているだけなので実害ありません。`PermitRootLogin` が無効など、Hard Way の SSH 周辺で詰まる箇所は次節以降に出てきます。
 
@@ -146,7 +146,7 @@ lima のセキュリティ設計で「特権を持つバイナリは symlink 経
 - `/var` は `/private/var` への symlink
 - `/etc` は `/private/etc` への symlink
 
-の 3 つが組み合わさってこのエラーになります。
+の3つが組み合わさってこのエラーになります。
 
 ### Step 2: 実体パスを書く
 
@@ -237,11 +237,11 @@ for vm in server node-0 node-1; do
 done
 ```
 
-ポイントは `grep -qxF ... || echo ... >>` で冪等性を担保しているところです。何度実行しても authorized_keys に重複が発生しません。`PermitRootLogin` は `sed 's/^#*PermitRootLogin.*/.../'` で既存設定の有無 (`#PermitRootLogin prohibit-password` と `PermitRootLogin yes` の両方) を 1 文で上書きできます。
+ポイントは `grep -qxF ... || echo ... >>` で冪等性を担保しているところです。何度実行しても authorized_keys に重複が発生しません。`PermitRootLogin` は `sed 's/^#*PermitRootLogin.*/.../'` で既存設定の有無 (`#PermitRootLogin prohibit-password` と `PermitRootLogin yes` の両方) を1文で上書きできます。
 
 ## machines.txt と /etc/hosts 配布
 
-Chapter 3 は最後に各ノードの `hostname` 設定と `/etc/hosts` 配布で締めます。ここで地味な落とし穴がいくつかあります。
+Chapter 3は最後に各ノードの `hostname` 設定と `/etc/hosts` 配布で締めます。ここで地味な落とし穴がいくつかあります。
 
 ### `machines.txt` 末尾空行で空ループ
 
@@ -290,7 +290,7 @@ ssh root@${IP} "sed -i '/^127.0.1.1/d' /etc/hosts"  # 壊れたエントリを�
 ssh root@${IP} "printf '127.0.1.1\t%s %s\n' '${FQDN}' '${HOST}' >> /etc/hosts"
 ```
 
-`printf` は `%s` への引数展開を 1 個分の文字列として扱うので、引数に literal newline が混ざっても改行で分裂しません。
+`printf` は `%s` への引数展開を1個分の文字列として扱うので、引数に literal newline が混ざっても改行で分裂しません。
 
 なお `sed` のクォート escape (`'\''`) は `limactl shell X bash -c '...'` のように外側に single quote がある場合のみ必要で、素の SSH 経由では使わない方が無難です。コピペする前に「いまどの実行コンテキストにいるのか」を一度確認する癖をつけたいところです。
 
@@ -299,22 +299,22 @@ ssh root@${IP} "printf '127.0.1.1\t%s %s\n' '${FQDN}' '${HOST}' >> /etc/hosts"
 Chapter 1-3 (環境構築) だけで以下を消化しました:
 
 - VM プロバイダ選定 (lima 採用、socket_vmnet 必須)
-- 4 VM 起動 (合計 4 CPU / 7GB / 12GB 実使用)
+- 4 VM 起動 (合計4 CPU / 7GB / 12GB 実使用)
 - VM 間通信のための shared network 化
 - SSH 鍵配布 + root ログイン有効化
 - `machines.txt` + `/etc/hosts` 配布
 
-所要時間は **約 4 時間** でした。公式 Hard Way の進行時間目安には含まれていない部分で、Apple Silicon 経由だと +4 時間ぶんを覚悟しておくと精神的に楽です（僕は覚悟がないまま入って普通に疲弊しました）。
+所要時間は **約4時間** でした。公式 Hard Way の進行時間目安には含まれていない部分で、Apple Silicon 経由だと +4時間ぶんを覚悟しておくと精神的に楽です（僕は覚悟がないまま入って普通に疲弊しました）。
 
 学びとしては:
 
 - lima は「sudo でログインする普段使い Linux」という思想で、Hard Way が想定する「root SSH で一括設定する」というやり方とはそもそも文化が違います。Hard Way 用には別途すり合わせが必要です
-- `socket_vmnet` の 3 段階エラー（symlink / Cellar owner / パス）は、Homebrew のディレクトリ構造と lima のセキュリティモデルがぶつかる箇所で、結局のところ `/opt/socket_vmnet/` への手動コピーが正解になります
+- `socket_vmnet` の3段階エラー（symlink / Cellar owner / パス）は、Homebrew のディレクトリ構造と lima のセキュリティモデルがぶつかる箇所で、結局のところ `/opt/socket_vmnet/` への手動コピーが正解になります
 - `/etc/hosts` 周辺は cloud image 特有のミニマル仕様にシェルのコピペ事故が重なって複雑に見えるだけで、`grep` で存在確認したうえで `printf` で書く、を徹底すれば事故はほぼ消えます
 
-次回 [Part 2](/blog/2026/kubernetes-hard-way-apple-silicon-part2-bootstrap) は本格的に Kubernetes 内部に入ります。[Chapter 4 (Certificate Authority)](https://github.com/kelseyhightower/kubernetes-the-hard-way/blob/master/docs/04-certificate-authority.md) の PKI で **CA + 8 証明書** を発行し、[Chapter 7](https://github.com/kelseyhightower/kubernetes-the-hard-way/blob/master/docs/07-bootstrapping-etcd.md)-[8](https://github.com/kelseyhightower/kubernetes-the-hard-way/blob/master/docs/08-bootstrapping-kubernetes-controllers.md) で etcd / kube-apiserver の bootstrap を行い、[Chapter 12 (Smoke Test)](https://github.com/kelseyhightower/kubernetes-the-hard-way/blob/master/docs/12-smoke-test.md) まで通すところまでをカバーする予定です。途中で発見した **kube-apiserver 無言失敗** や **port-forward が全部 Forbidden になるバグ** なども記録するつもりです。
+次回 [Part 2](/blog/2026/kubernetes-hard-way-apple-silicon-part2-bootstrap) は本格的に Kubernetes 内部に入ります。[Chapter 4 (Certificate Authority)](https://github.com/kelseyhightower/kubernetes-the-hard-way/blob/master/docs/04-certificate-authority.md) の PKI で **CA + 8証明書** を発行し、[Chapter 7](https://github.com/kelseyhightower/kubernetes-the-hard-way/blob/master/docs/07-bootstrapping-etcd.md)-[8](https://github.com/kelseyhightower/kubernetes-the-hard-way/blob/master/docs/08-bootstrapping-kubernetes-controllers.md) で etcd / kube-apiserver の bootstrap を行い、[Chapter 12 (Smoke Test)](https://github.com/kelseyhightower/kubernetes-the-hard-way/blob/master/docs/12-smoke-test.md) まで通すところまでをカバーする予定です。途中で発見した **kube-apiserver 無言失敗** や **port-forward が全部 Forbidden になるバグ** なども記録するつもりです。
 
-Hard Way 本編よりも、その手前の環境構築でハマっている人を最近よく見かける気がします。この記事が、socket_vmnet や `/etc/hosts` のあたりで止まっている誰かの 4 時間を取り戻せたら嬉しいです。それでは [Part 2](/blog/2026/kubernetes-hard-way-apple-silicon-part2-bootstrap) でまたお会いしましょう。
+Hard Way 本編よりも、その手前の環境構築でハマっている人を最近よく見かける気がします。この記事が、socket_vmnet や `/etc/hosts` のあたりで止まっている誰かの4時間を取り戻せたら嬉しいです。それでは [Part 2](/blog/2026/kubernetes-hard-way-apple-silicon-part2-bootstrap) でまたお会いしましょう。
 
 ---
 

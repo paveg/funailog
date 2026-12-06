@@ -28,6 +28,7 @@ import {
   type DisclosureLabel,
 } from '../src/lib/content-checks';
 import { findHeadingViolations } from '../src/lib/heading-rules';
+import { hasNumberSpacing } from '../src/lib/ja-spacing';
 import { findProseWarnings } from '../src/lib/prose-checks';
 
 // ── Frontmatter schema ──────────────────────────────────────────────
@@ -240,6 +241,33 @@ const headingAllowList: Record<string, string[]> = JSON.parse(
   readFileSync('heading-rules.allow.json', 'utf-8'),
 );
 
+async function findNumberSpacing(mdxBody: string) {
+  const { unified } = await import('unified');
+  const remarkParse = (await import('remark-parse')).default;
+  const remarkMdx = (await import('remark-mdx')).default;
+  const remarkGfm = (await import('remark-gfm')).default;
+  const { visit } = await import('unist-util-visit');
+  const found: { line: number; text: string }[] = [];
+  try {
+    const tree = unified()
+      .use(remarkParse)
+      .use(remarkGfm)
+      .use(remarkMdx)
+      .parse(mdxBody);
+    visit(tree, 'text', (node) => {
+      if (hasNumberSpacing(node.value)) {
+        found.push({
+          line: node.position?.start.line ?? 0,
+          text: node.value.slice(0, 40),
+        });
+      }
+    });
+  } catch {
+    // MDX parse errors are reported separately
+  }
+  return found;
+}
+
 async function findProseShapeWarnings(mdxBody: string) {
   const { unified } = await import('unified');
   const remarkParse = (await import('remark-parse')).default;
@@ -382,6 +410,17 @@ async function validateFile(filePath: string): Promise<FileResult> {
         );
       }
     }
+  }
+
+  // 8. No space between numbers and Japanese text (bun run fix:ja-spacing)
+  for (const key of ['title', 'heading', 'description'] as const) {
+    const value = data?.[key];
+    if (typeof value === 'string' && hasNumberSpacing(value)) {
+      result.errors.push(`number spacing in ${key}: "${value}"`);
+    }
+  }
+  for (const { line, text } of await findNumberSpacing(body)) {
+    result.errors.push(`number spacing at line ~${line}: "${text}"`);
   }
 
   // 7. Prose shape (warnings): list depth and long table cells
