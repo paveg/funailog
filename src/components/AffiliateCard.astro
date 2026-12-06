@@ -6,13 +6,18 @@ import { getEntry } from 'astro:content';
 import Budoux from '@/components/Budoux.astro';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { formatYen, priceDateLabel } from '@/lib/prices';
+import { rakutenPriceForHref } from '@/lib/shop-prices';
 
 export interface AffiliateLink {
   /** 商品ページURL（Amazon以外、またはASINを使わない場合） */
   href?: string;
   /** Amazon ASIN（自動でアフィリエイトリンク生成） */
   asin?: string;
-  /** 価格表示（例: "¥12,980"） */
+  /**
+   * Not shown: a typed price goes stale. Rakuten prices come from the shop's
+   * API at build time instead (src/lib/shop-prices.ts).
+   */
   price?: string;
 }
 
@@ -64,9 +69,14 @@ interface ServiceLink {
   shop: string;
   label: string;
   href: string;
+  /** A price fetched at build time, shown with its date. */
   price: string | undefined;
   colorClass: string;
 }
+
+const rakutenPrice = rakuten?.href
+  ? await rakutenPriceForHref(rakuten.href, title)
+  : undefined;
 
 const services: ServiceLink[] = [];
 
@@ -78,7 +88,7 @@ if (amazon) {
     shop: 'amazon',
     label: 'Amazon',
     href,
-    price: amazon.price,
+    price: undefined,
     colorClass: 'bg-[#FF9900] hover:bg-[#FF9900]/90 text-black',
   });
 }
@@ -88,7 +98,7 @@ if (rakuten) {
     shop: 'rakuten',
     label: '楽天',
     href: rakuten.href || '#',
-    price: rakuten.price,
+    price: rakutenPrice && formatYen(rakutenPrice.yen),
     colorClass: 'bg-[#BF0000] hover:bg-[#BF0000]/90 text-white',
   });
 }
@@ -98,7 +108,7 @@ if (yahoo) {
     shop: 'yahoo',
     label: 'Yahoo!',
     href: yahoo.href || '#',
-    price: yahoo.price,
+    price: undefined,
     colorClass: 'bg-[#FF0033] hover:bg-[#FF0033]/90 text-white',
   });
 }
@@ -108,7 +118,7 @@ if (other) {
     shop: 'other',
     label: other.label,
     href: other.href || '#',
-    price: other.price,
+    price: undefined,
     colorClass: 'bg-secondary hover:bg-secondary/90 text-secondary-foreground',
   });
 }
@@ -195,14 +205,20 @@ if (other) {
                   ]}
                 >
                   <span>{service.label}</span>
-                  {/* 価格表示は PA-API 連携まで一時的に非表示
-                     （ハードコードした値が古くなり景表法上もリスクがあるため）。
-                     props.price 自体は受け取り続けるので、API 連携時に
-                     この {} を外せば復帰できる。 */}
+                  {service.price && (
+                    <span class="tabular-nums">{service.price}</span>
+                  )}
                 </a>
               ))
             }
           </div>
+          {
+            rakutenPrice && (
+              <p class="text-muted-foreground m-0 mt-2 text-sm">
+                {`価格は${priceDateLabel(rakutenPrice.at)}のものです。最新の価格は各ショップでご確認ください。`}
+              </p>
+            )
+          }
         </CardContent>
       </div>
     </div>
