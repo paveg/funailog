@@ -18,12 +18,25 @@ export const isLive = (
   data.published.toISOString().slice(0, 10) <= jstToday(now);
 
 /**
+ * A scheduled post (published, day not yet come) already has its URL: it renders a
+ * noindex "coming on {date}" page, so links shared ahead of time (event calendars) work.
+ */
+export const isScheduled = (
+  data: { isPublished: boolean; published: Date },
+  now: Date = new Date(),
+): boolean => data.isPublished && !isLive(data, now);
+
+/**
  * dev サーバ実行中は下書きと予約中の記事も含めて返す。
  * production ビルドでは公開日を迎えた公開記事のみ。
  */
 export function isVisible(post: CollectionEntry<'blog'>): boolean {
   return import.meta.env.DEV || isLive(post.data);
 }
+
+/** Posts that get a page: visible ones, plus scheduled ones as placeholders. */
+export const hasPage = (post: CollectionEntry<'blog'>): boolean =>
+  isVisible(post) || isScheduled(post.data);
 
 export const displayHeading = (data: {
   title: string;
