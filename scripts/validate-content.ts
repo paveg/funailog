@@ -15,6 +15,7 @@ import {
 } from '../src/lib/content-checks';
 import { findHeadingViolations } from '../src/lib/heading-rules';
 import { hasNumberSpacing } from '../src/lib/ja-spacing';
+import { findJaStyleIssues } from '../src/lib/ja-style';
 import { findKatakanaTerms } from '../src/lib/ja-terms';
 import { isLive } from '../src/lib/posts';
 import {
@@ -262,6 +263,28 @@ const HEADING_RULES_SINCE = new Date('2026-12-05');
 const headingAllowList: Record<string, string[]> = JSON.parse(
   readFileSync('heading-rules.allow.json', 'utf-8'),
 );
+
+// Posts published before the style checks only warn, so the backlog never fails CI.
+const JA_STYLE_SINCE = new Date('2026-12-06');
+
+/** Paragraphs outside quotes, as plain text, for the japanese-writing style checks. */
+async function findJaStyleIssuesInBody(mdxBody: string) {
+  const tree = await parseMdx(mdxBody);
+  if (!tree) return [];
+  const { toString } = await import('mdast-util-to-string');
+  const { visitParents } = await import('unist-util-visit-parents');
+  const found: { line: number; text: string }[] = [];
+  visitParents(tree, 'paragraph', (node, ancestors) => {
+    if (ancestors.some((a) => a.type === 'blockquote')) return;
+    for (const { rule, match, message } of findJaStyleIssues(toString(node))) {
+      found.push({
+        line: node.position?.start.line ?? 0,
+        text: `${rule} "${match}": ${message}`,
+      });
+    }
+  });
+  return found;
+}
 
 async function findJaTextIssues(mdxBody: string) {
   const { unified } = await import('unified');
@@ -512,6 +535,14 @@ async function validateFile(filePath: string): Promise<FileResult> {
   }
   for (const { line, text } of await findJaTextIssues(body)) {
     result.errors.push(`line ~${line}: ${text}`);
+  }
+
+  const styleTarget =
+    data && new Date(String(data.published)) >= JA_STYLE_SINCE
+      ? result.errors
+      : result.warnings;
+  for (const { line, text } of await findJaStyleIssuesInBody(body)) {
+    styleTarget.push(`line ~${line}: ${text}`);
   }
 
   for (const { line, url } of await findRemoteImages(body)) {

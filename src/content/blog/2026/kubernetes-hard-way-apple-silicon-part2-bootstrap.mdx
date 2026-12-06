@@ -56,7 +56,7 @@ for i in ${certs[*]}; do
 done
 ```
 
-各証明書の `Subject` (`CN` と `O`) が **K8s の RBAC に直結している**のがこの章でいちばん面白いところです:
+各証明書の `Subject` (`CN` と `O`) が **K8s の RBAC に直結している**のがこの章でいちばん面白いところです。
 
 | 証明書           | Subject                                 | 効果                                                         |
 | ---------------- | --------------------------------------- | ------------------------------------------------------------ |
@@ -67,7 +67,7 @@ done
 
 最後の `service-accounts` だけ役割がまったく違って、これは TLS 用ではなく ServiceAccount token (JWT) の署名用です。同じ `openssl genrsa` で作っているのに用途は別物、というのが少しトリッキーです（僕は最初混乱しました）。
 
-配布のところで一つ細かい工夫があって、`node-0.crt` を `kubelet.crt` にリネームして配布します:
+配布のところで一つ細かい工夫があって、`node-0.crt` を `kubelet.crt` にリネームして配布します。
 
 ```bash
 for host in node-0 node-1; do
@@ -110,7 +110,7 @@ done
 
 ## Chapter 6: Encryption Config と隠れていた G20
 
-Chapter 6はあっという間です:
+Chapter 6はあっという間です。
 
 ```bash
 export ENCRYPTION_KEY=$(head -c 32 /dev/urandom | base64)
@@ -134,7 +134,7 @@ resources:
       - identity: {}
 ```
 
-**provider の順序が key rotation メカニズム**そのものです:
+**provider の順序が key rotation メカニズム**そのものです。
 
 - 書き込み: 先頭 (`aescbc`) で暗号化
 - 読み込み: 順に試行 → 最後の `identity` (平文) にフォールバック
@@ -161,7 +161,7 @@ ssh root@server "sed -i 's|^127.0.1.1.*|127.0.1.1\tserver|' /etc/hosts"
 
 ## Chapter 7: etcd Bootstrap で SSH host key が変わっていた (G21)
 
-セッションを2日空けて Chapter 7に入ろうとしたら、scp の段階で死にました:
+セッションを2日空けて Chapter 7に入ろうとしたら、scp の段階で死にました。
 
 ```text
 WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!
@@ -183,7 +183,7 @@ for HOST in server node-0 node-1; do
 done
 ```
 
-ここを抜けると etcd 起動は素直です:
+ここを抜けると etcd 起動は素直です。
 
 ```bash
 scp downloads/controller/etcd downloads/client/etcdctl units/etcd.service root@server:~/
@@ -237,7 +237,7 @@ ssh root@server systemctl restart kube-apiserver
 
 肝心のエラーが200行の flag dump に埋もれて見えなくなるのは K8s の systemd 系コンポーネントでよくある罠です。**`grep -iE "error|failed|cannot|no such"` を癖にする** だけで原因特定が一気に早くなります。CKA の Troubleshooting (配点30%) でも同じパターンが頻出します。
 
-apiserver が立ち上がった瞬間のログには、apiserver が `default/kubernetes` Service を自動生成した跡が見えます:
+apiserver が立ち上がった瞬間のログには、apiserver が `default/kubernetes` Service を自動生成した跡が見えます。
 
 ```text
 allocated clusterIPs service="default/kubernetes" clusterIPs={"IPv4":"10.0.0.1"}
@@ -248,7 +248,7 @@ Resetting endpoints for master service "kubernetes" to [192.168.105.3]
 
 ## Chapter 9-11: Worker は tmux sync で並列、Pod ネットワークは static route
 
-worker のセットアップは node-0と node-1にまったく同じコマンドを打つので、tmux の `synchronize-panes` で並列化すると気持ちいいです:
+worker のセットアップは node-0と node-1にまったく同じコマンドを打つので、tmux の `synchronize-panes` で並列化すると気持ちいいです。
 
 ```bash
 tmux new-session -s hardway \; \
@@ -267,7 +267,7 @@ kubectl get nodes
 # node-1   Ready    <none>   51s   v1.32.3
 ```
 
-ここで Pod 同士が通信するための static route を Chapter 11で各ノードに足します:
+ここで Pod 同士が通信するための static route を Chapter 11で各ノードに足します。
 
 ```bash
 ssh root@server <<EOF
@@ -282,7 +282,7 @@ Hard Way は CNI plugin (Cilium / Flannel / Calico) を入れない代わりに�
 
 ## Chapter 12: Smoke Test と port-forward Forbidden 事件 (G23)
 
-最後の Chapter 12は6種類の Smoke Test。1つずつ通すんですが、Test 3 (port-forward) で詰まりました:
+最後の Chapter 12は6種類の Smoke Test。1つずつ通すんですが、Test 3 (port-forward) で詰まりました。
 
 ```bash
 kubectl port-forward $POD_NAME 8080:80
