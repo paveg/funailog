@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 // Weekly SEO report for the seo-growth skill: site totals, changes due for a
 // verdict, and the posts that miss the most clicks for their position. Writes a
-// query CSV per candidate to .ai/seo/<date>/ for the seo-auditor agent.
+// query CSV per candidate to $TMPDIR/funailog-seo/<date>/ for the seo-auditor
+// agent: search data stays out of the (public) repository.
 //
 // Env: GOOGLE_SERVICE_ACCOUNT_KEY (the JSON key, raw or base64) of a service
 // account added to the Search Console property as a restricted user.
@@ -9,6 +10,8 @@
 // Usage: bun run seo:report [--today=YYYY-MM-DD]
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import {
   type GrowthEntry,
@@ -254,11 +257,11 @@ out.push(
   '| page | clicks | impressions | CTR | expected CTR | position | missed clicks | queries |',
   '| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |',
 );
-const dir = `.ai/seo/${today}`;
+const dir = join(tmpdir(), 'funailog-seo', today);
 mkdirSync(dir, { recursive: true });
 for (const o of ranked) {
   const rows = await query(current, ['query'], o.page);
-  const csv = `${dir}/${o.page.split('/').slice(2, 4).join('-')}.csv`;
+  const csv = join(dir, `${o.page.split('/').slice(2, 4).join('-')}.csv`);
   writeFileSync(
     csv,
     [

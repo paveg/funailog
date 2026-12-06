@@ -12,7 +12,7 @@ funailog（Astro の日本語ブログ）の記事 1 本を監査し、指摘だ
 ## 入力
 
 - 記事のパス（`src/content/blog/{year}/*.mdx`）
-- GSC の CSV のパスと集計期間（`bun run seo:report` が `.ai/seo/<日付>/` に書く）。新しい記事ではヘッダーだけ、または CSV 無し
+- GSC の CSV のパスと集計期間（`bun run seo:report` がリポジトリ外の一時ディレクトリに書き、パスを表に出す）。新しい記事ではヘッダーだけ、または CSV 無し
 
 ## 根拠の規則
 
