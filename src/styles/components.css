@@ -7,7 +7,22 @@
 
 /* ─── Tag link ────────────────────────────────────────── */
 .tag-link {
-  @apply text-muted-foreground hover:text-foreground text-xs transition-colors;
+  /* Reads as plain link text; the padding makes the tap area --target tall
+     without drawing a button (Ryota 2026-12-06: chips looked heavy). */
+  @apply text-muted-foreground inline-flex min-h-(--target) items-center text-sm transition-colors;
+}
+/* Tags stay on one line that scrolls sideways, like the category tabs, so
+   48px tap rows never stack into a tall block on a phone. */
+.tag-row {
+  @apply flex gap-x-4 overflow-x-auto whitespace-nowrap;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+@media (hover: hover) {
+  .tag-link:hover {
+    @apply text-foreground;
+  }
 }
 
 /* ─── Post title (in lists/cards) ─────────────────────── */
@@ -21,7 +36,7 @@
 
 /* ─── Post rows (blog, category, tag, series, home) ───── */
 .post-row-link {
-  @apply border-border grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-b py-4;
+  @apply border-border grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-b py-4 no-underline;
 }
 .post-row-meta {
   @apply text-muted-foreground mt-0 mb-1 flex flex-wrap gap-x-2 text-(length:--text-caption) leading-normal;
@@ -42,7 +57,6 @@
 }
 
 /* ─── Category chips above a post list ───────────────── */
-.post-nav ul,
 .post-nav-list {
   @apply mb-6 flex flex-wrap gap-2;
 }
@@ -54,8 +68,24 @@
     @apply text-foreground;
   }
 }
-.post-nav-chip[aria-current='page'] {
-  @apply bg-foreground text-background border-foreground;
+
+/* Category nav: one line of tabs that scrolls sideways on a phone (Ryota
+   2026-12-06: two rows of pill buttons looked heavy). Full-bleed to the
+   screen edge; the current tab is underlined. */
+.post-nav {
+  @apply border-border mb-6 overflow-x-auto border-b;
+  margin-inline: calc(-1 * var(--gutter));
+  scrollbar-width: none;
+}
+.post-nav ul {
+  @apply flex gap-4 whitespace-nowrap;
+  padding-inline: var(--gutter);
+}
+.post-nav .post-nav-chip {
+  @apply -mb-px rounded-none border-0 border-b-2 border-transparent px-0;
+}
+.post-nav .post-nav-chip[aria-current='page'] {
+  @apply text-foreground border-foreground font-semibold;
 }
 .post-nav-count {
   @apply font-code text-(length:--text-caption);
@@ -63,4 +93,10 @@
 /* Category tiles are pale tints; dim them so they don't glare on the dark page. */
 .dark .post-row-thumb[src^='/api/thumb/'] {
   @apply brightness-75;
+}
+
+/* Code block copy button: expressive-code draws it at 40px; tap targets are --target. */
+:root .expressive-code .copy button {
+  width: var(--target);
+  height: var(--target);
 }

@@ -118,6 +118,13 @@
       h4,
       h5,
       h6 {
+        /* The "#" link only shows on hover; on touch it would be an invisible
+           tap target, so it is not rendered there (headings keep their ids). */
+        @media (hover: none) {
+          a:has(> span.heading-link-icon) {
+            display: none;
+          }
+        }
         a > span.heading-link-icon {
           &:after {
             content: '#';
@@ -228,7 +235,7 @@
       /* External links: ↗ after the text; the hidden label says so in words. */
       & .external-mark {
         margin-inline-start: 0.15em;
-        font-size: 0.8em;
+        font-size: max(0.8em, var(--text-caption));
         text-decoration: none;
         display: inline-block;
       }
@@ -289,6 +296,11 @@
         & > summary + * {
           @apply mt-0;
         }
+      }
+
+      /* Superscripts (exponents, footnote numbers) stay at the 13px floor. */
+      & sup {
+        font-size: var(--text-caption);
       }
 
       /* Footnotes: the number opens the note in place (popover); the list at
