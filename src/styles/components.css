@@ -26,11 +26,11 @@
   }
 }
 
-.share-link {
-  @apply text-muted-foreground inline-flex min-h-(--target) items-center gap-1.5 text-sm transition-colors;
+.share-icon {
+  @apply text-muted-foreground inline-flex size-(--target) items-center justify-center rounded-full transition-colors;
 }
 @media (hover: hover) {
-  .share-link:hover {
+  .share-icon:hover {
     @apply text-foreground;
   }
 }

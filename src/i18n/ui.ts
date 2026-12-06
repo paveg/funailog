@@ -47,7 +47,7 @@ export const ui = {
     'toc.title': '目次',
     'toc.ariaLabel': '目次',
     // Share
-    'share.label': 'Share',
+    'share.label': 'シェア',
     'share.x': 'Xでシェア',
     'share.facebook': 'Facebookでシェア',
     'share.hatena': 'はてなブックマークに追加',
