@@ -196,7 +196,7 @@ if (other) {
 
 <script>
   document.addEventListener('click', (event) => {
-    if (typeof window.gtag !== 'function') return;
+    if (!window.zaraz) return;
 
     const target = event.target;
     if (!(target instanceof Element)) return;
@@ -204,7 +204,7 @@ if (other) {
     const link = target.closest<HTMLAnchorElement>('a[data-affiliate-shop]');
     if (!link) return;
 
-    window.gtag('event', 'affiliate_click', {
+    window.zaraz.track('affiliate_click', {
       shop: link.dataset.affiliateShop,
       item_name: link.dataset.affiliateItem,
       link_url: link.href,
