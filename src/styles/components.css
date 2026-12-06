@@ -13,6 +13,28 @@
 }
 /* Tags stay on one line that scrolls sideways, like the category tabs, so
    48px tap rows never stack into a tall block on a phone. */
+.footer-link {
+  @apply text-muted-foreground inline-flex min-h-(--target) items-center transition-colors;
+}
+.footer-icon {
+  @apply text-muted-foreground inline-flex size-(--target) items-center justify-center transition-colors;
+}
+@media (hover: hover) {
+  .footer-link:hover,
+  .footer-icon:hover {
+    @apply text-foreground;
+  }
+}
+
+.share-icon {
+  @apply text-muted-foreground inline-flex size-(--target) items-center justify-center rounded-full transition-colors;
+}
+@media (hover: hover) {
+  .share-icon:hover {
+    @apply text-foreground;
+  }
+}
+
 .tag-row {
   @apply flex gap-x-4 overflow-x-auto whitespace-nowrap;
   margin-inline: calc(-1 * var(--gutter));

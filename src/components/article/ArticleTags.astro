@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+import { defaultLang } from '@/i18n/ui';
+import { useTranslations } from '@/i18n/utils';
+import { filterTags } from '@/lib/tags';
+
+export type Props = {
+  post: CollectionEntry<'blog'>;
+};
+
+const { post } = Astro.props;
+const t = useTranslations(defaultLang);
+const tags = filterTags(post.data.tags ?? []);
+---
+
+{
+  /* After the body: tags are a way to keep reading, not something to scan first. */
+}
+{
+  tags.length > 0 && (
+    <nav aria-label={t('tags.eyebrow')} class="not-prose tag-row mt-8">
+      {tags.map((tag) => (
+        <a href={`/${post.collection}/tags/${tag}/`} class="tag-link">
+          #{tag}
+        </a>
+      ))}
+    </nav>
+  )
+}

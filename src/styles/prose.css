@@ -141,7 +141,7 @@
           }
         }
       }
-      & a {
+      & a:not(.not-prose *) {
         @apply text-link underline underline-offset-3 transition-[color,text-decoration-color];
         /* Fallback for browsers without color-mix() (Safari < 16.2) */
         text-decoration-color: var(--color-link);

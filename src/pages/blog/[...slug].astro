@@ -9,6 +9,7 @@ import {
 } from 'astro:content';
 
 import ArticleHeader from '@/components/article/ArticleHeader.astro';
+import ArticleTags from '@/components/article/ArticleTags.astro';
 import ArticleTOC from '@/components/article/ArticleTOC.astro';
 import ReadingProgress from '@/components/article/ReadingProgress.astro';
 import RelatedArticles from '@/components/article/RelatedArticles.astro';
@@ -56,7 +57,6 @@ const site = Astro.site ?? '';
 const path = `${post.collection}/${post.id}`;
 const fullUrl = new URL(ensureTrailingSlash(path), site).toString();
 const t = useTranslations(defaultLang);
-const relatedPosts = getRelatedPosts(post, publishedPosts);
 const imagePath = await postImagePath(post);
 const seriesPosts = post.data.series
   ? publishedPosts
@@ -74,6 +74,13 @@ const seriesInfo =
         posts: seriesPosts,
       }
     : undefined;
+// The series nav already links the previous and next posts; don't repeat them.
+const seriesIndex = seriesPosts.findIndex((p) => p.id === post.id);
+const seriesNeighbours = [
+  seriesPosts[seriesIndex - 1],
+  seriesPosts[seriesIndex + 1],
+].flatMap((p) => (p && seriesIndex >= 0 ? [p.id] : []));
+const relatedPosts = getRelatedPosts(post, publishedPosts, 3, seriesNeighbours);
 ---
 
 <Layout
@@ -153,6 +160,7 @@ const seriesInfo =
             />
           )
         }
+        <ArticleTags post={post} />
         <ShareButtons url={fullUrl} title={post.data.title} />
         <RelatedArticles posts={relatedPosts} />
       </article>
