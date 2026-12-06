@@ -15,5 +15,7 @@ interface ImportMeta {
 
 interface Window {
   // Cloudflare Zaraz injects this on the live site; GA4 runs there, not in the page.
-  zaraz?: { track: (event: string, properties?: Record<string, unknown>) => void };
+  zaraz?: {
+    track: (event: string, properties?: Record<string, unknown>) => void;
+  };
 }
