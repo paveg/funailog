@@ -4,6 +4,7 @@ import type { UnifiedPost } from '@/types/unified-post';
 import Budoux from '@/components/Budoux.astro';
 import { defaultLang } from '@/i18n/ui';
 import { useTranslations } from '@/i18n/utils';
+import { postImagePath } from '@/lib/og-image';
 import { formatDateEn } from '@/lib/utils';
 
 const t = useTranslations(defaultLang);
@@ -15,11 +16,11 @@ export type Props = {
 
 const { post, variant = 'list' } = Astro.props;
 
-const heroImage =
-  post.originalPost?.data.heroImage ??
-  (post.collection && post.slug
+const heroImage = post.originalPost
+  ? await postImagePath(post.originalPost)
+  : post.collection && post.slug
     ? `/api/og/article/${post.collection}/${post.slug}.png`
-    : undefined);
+    : undefined;
 
 const effectiveVariant = variant === 'card' && heroImage ? 'card' : 'list';
 

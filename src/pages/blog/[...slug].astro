@@ -21,6 +21,7 @@ import ShareButtons from '@/components/ShareButtons.astro';
 import { defaultLang } from '@/i18n/ui';
 import { useTranslations } from '@/i18n/utils';
 import Layout from '@/layouts/Layout.astro';
+import { postImagePath } from '@/lib/og-image';
 import { displayHeading, isVisible } from '@/lib/posts';
 import { getRelatedPosts } from '@/lib/related-posts';
 import { ArticleLd, BreadcrumbLd } from '@/lib/rich-results';
@@ -56,6 +57,7 @@ const path = `${post.collection}/${post.id}`;
 const fullUrl = new URL(ensureTrailingSlash(path), site).toString();
 const t = useTranslations(defaultLang);
 const relatedPosts = getRelatedPosts(post, publishedPosts);
+const imagePath = await postImagePath(post);
 const seriesPosts = post.data.series
   ? publishedPosts
       .filter((p) => p.data.series === post.data.series)
@@ -84,11 +86,7 @@ const seriesInfo =
     enabled: true,
     width: 1200,
     height: 630,
-    image: new URL(
-      post.data.heroImage ??
-        `/api/og/article/${post.collection}/${post.id}.png`,
-      site,
-    ),
+    image: new URL(imagePath, site),
     type: 'article',
     publishedTime: post.data.published.toISOString(),
     tags: post.data.tags,
@@ -98,7 +96,7 @@ const seriesInfo =
     { path: `${path}`, hreflang: 'x-default' },
   ]}
   jsonLdSchema={[
-    ArticleLd(meta, post, site),
+    ArticleLd(meta, post, site, imagePath),
     BreadcrumbLd([
       { name: t('main.title'), url: new URL('/', site).toString() },
       { name: t('blog.index'), url: new URL('/blog/', site).toString() },

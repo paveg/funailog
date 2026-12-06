@@ -5,6 +5,7 @@ import { InfinitePostList } from '@/components/InfinitePostList';
 import { defaultLang } from '@/i18n/ui';
 import { useTranslations, generateHreflangs } from '@/i18n/utils';
 import Layout from '@/layouts/Layout.astro';
+import { postImagePath } from '@/lib/og-image';
 import { isVisible } from '@/lib/posts';
 import { BreadcrumbLd, CollectionPageLd } from '@/lib/rich-results';
 import { blogToUnified, sortUnifiedPosts } from '@/types/unified-post';
@@ -28,19 +29,23 @@ const blogPosts = (await getCollection('blog'))
 const allPosts = sortUnifiedPosts(blogPosts);
 
 // Serialize posts for client-side component
-const serializedPosts = allPosts.map((post) => ({
-  type: post.type,
-  slug: post.slug,
-  title: post.title,
-  heading: post.heading,
-  description: post.originalPost?.data.description,
-  date: post.date.toISOString(),
-  lastUpdated: post.lastUpdated?.toISOString(),
-  category: post.category,
-  tags: post.tags,
-  url: post.url,
-  heroImage: post.originalPost?.data.heroImage as string | undefined,
-}));
+const serializedPosts = await Promise.all(
+  allPosts.map(async (post) => ({
+    type: post.type,
+    slug: post.slug,
+    title: post.title,
+    heading: post.heading,
+    description: post.originalPost?.data.description,
+    date: post.date.toISOString(),
+    lastUpdated: post.lastUpdated?.toISOString(),
+    category: post.category,
+    tags: post.tags,
+    url: post.url,
+    heroImage: post.originalPost
+      ? await postImagePath(post.originalPost)
+      : undefined,
+  })),
+);
 ---
 
 <Layout

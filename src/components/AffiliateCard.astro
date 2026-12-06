@@ -1,4 +1,6 @@
 ---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 
 import Budoux from '@/components/Budoux.astro';
@@ -19,8 +21,11 @@ export interface Props {
   title: string;
   /** 商品説明（任意） */
   description?: string;
-  /** 商品画像URL */
-  image?: string;
+  /**
+   * Product image: your own photo imported from src/assets, or a store's image URL
+   * (store images stay on the store's server, as their programmes require).
+   */
+  image?: ImageMetadata | string;
   /** Amazonリンク情報 */
   amazon?: AffiliateLink;
   /** 楽天リンク情報 */
@@ -130,12 +135,22 @@ if (other) {
       {
         image && (
           <div class="bg-muted flex shrink-0 items-center justify-center p-4 sm:w-[180px]">
-            <img
-              src={image}
-              alt={title}
-              class="m-0 max-h-[140px] w-auto object-contain"
-              loading="lazy"
-            />
+            {typeof image === 'string' ? (
+              <img
+                src={image}
+                alt={title}
+                class="m-0 max-h-[140px] w-auto object-contain"
+                loading="lazy"
+              />
+            ) : (
+              <Image
+                src={image}
+                alt={title}
+                height={140}
+                class="m-0 max-h-[140px] w-auto object-contain"
+                loading="lazy"
+              />
+            )}
           </div>
         )
       }

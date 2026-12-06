@@ -62,6 +62,8 @@ export const ArticleLd = (
   meta: CollectionEntry<'site'>,
   blog: CollectionEntry<'blog'>,
   site: URL | '',
+  /** The post's og:image path (src/lib/og-image.ts). */
+  imagePath: string,
 ): WithContext<Article> => {
   const articleUrl = new URL(
     ensureTrailingSlash(`${blog.collection}/${blog.id}`),
@@ -73,11 +75,7 @@ export const ArticleLd = (
     '@id': articleUrl,
     headline: blog.data.title,
     description: blog.data.description,
-    image: new URL(
-      blog.data.heroImage ??
-        `/api/og/article/${blog.collection}/${blog.id}.png`,
-      site,
-    ).toString(),
+    image: new URL(imagePath, site).toString(),
     keywords: blog.data.tags ?? [],
     datePublished: blog.data.published.toISOString(),
     dateModified: (blog.data.lastUpdated ?? blog.data.published).toISOString(),

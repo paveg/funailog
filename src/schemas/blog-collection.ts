@@ -4,31 +4,33 @@ import { defineCollection } from 'astro:content';
 
 export const blogCollection = defineCollection({
   loader: glob({ base: './src/content/blog', pattern: '**/*.mdx' }),
-  schema: z.object({
-    /** <title> and og:title: up to 32 full-width units (src/lib/heading-rules.ts). */
-    title: z.string(),
-    /** On-page H1 and post lists: one line, up to 15 full-width units. */
-    heading: z.string().optional(),
-    description: z.string(),
-    heroImage: z.string().optional(),
-    published: z.date(),
-    lastUpdated: z.date().optional(),
-    isPublished: z.boolean(),
-    category: z
-      .enum([
-        'programming',
-        'design',
-        'gadgets',
-        'travel',
-        'lifestyle',
-        'vehicles',
-        'other',
-      ])
-      .default('other'),
-    tags: z.array(z.string()).optional(),
-    series: z.string().optional(),
-    seriesTitle: z.string().optional(),
-    seriesOrder: z.number().int().positive().optional(),
-    emoji: z.string().optional().default('📝'),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      /** <title> and og:title: up to 32 full-width units (src/lib/heading-rules.ts). */
+      title: z.string(),
+      /** On-page H1 and post lists: one line, up to 15 full-width units. */
+      heading: z.string().optional(),
+      description: z.string(),
+      /** A file in src/assets (relative path); also the post's og:image. */
+      heroImage: image().optional(),
+      published: z.date(),
+      lastUpdated: z.date().optional(),
+      isPublished: z.boolean(),
+      category: z
+        .enum([
+          'programming',
+          'design',
+          'gadgets',
+          'travel',
+          'lifestyle',
+          'vehicles',
+          'other',
+        ])
+        .default('other'),
+      tags: z.array(z.string()).optional(),
+      series: z.string().optional(),
+      seriesTitle: z.string().optional(),
+      seriesOrder: z.number().int().positive().optional(),
+      emoji: z.string().optional().default('📝'),
+    }),
 });

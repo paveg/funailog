@@ -58,7 +58,10 @@ Latin words and Japanese stay. `lint:content` errors on it; `bun run fix:ja-spac
   Keep cells short (validate-content warns over 42 units) and lists at most two levels deep.
 - Images: put the file in `src/assets/blog/{year}/` and link it with a relative path, so
   astro:assets sizes it. Remote microCMS / imgix images in Markdown fail lint:content
-  (`bun run localize:images` downloads them).
+  (`bun run localize:images` downloads them). `heroImage` is a relative path too; it is also
+  the post's og:image, cropped to 1200x630. Without one, the generated OG card is used.
+- `AffiliateCard` `image`: import your own photo from src/assets; a store's product image
+  stays a URL on the store's server.
 
 ## 執筆の手順
 
