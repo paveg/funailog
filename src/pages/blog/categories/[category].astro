@@ -78,10 +78,10 @@ const nav = categoryNav(allCategories, t('categories.all'));
   ]}
 >
   <PostIndex
-    eyebrow={t('categories.eyebrow')}
     title={category}
     posts={sortedPosts}
     nav={nav}
     current={`/blog/categories/${category}/`}
+    byYear
   />
 </Layout>

@@ -67,7 +67,6 @@ export const ui = {
     // Post list / Search
     'postList.count': '{count}本の記事',
     'categories.all': 'すべて',
-    'categories.eyebrow': 'カテゴリ',
     'tags.eyebrow': 'タグ',
     'tags.browse': 'タグから探す',
   },
@@ -130,7 +129,6 @@ export const ui = {
     // Post list / Search
     'postList.count': '{count} posts',
     'categories.all': 'All',
-    'categories.eyebrow': 'Category',
     'tags.eyebrow': 'Tag',
     'tags.browse': 'Browse by tag',
   },

@@ -3,10 +3,12 @@ import { readFileSync } from 'fs';
 import satori from 'satori';
 import sharp from 'sharp';
 
+import { categoryIconSrc } from '@/components/categoryTile';
+import { categoryStyle } from '@/lib/category-style';
 import { displayWidth } from '@/lib/heading-rules';
 
-// OG image in the paper design: ink on white, the title large, nothing else
-// competing with it. Rendered at build time; no network access (the emoji
+// OG image in the paper design: ink on white, the title large, the category
+// icon (src/lib/category-style.ts) as the only colour. Rendered at build time; no network access (the emoji
 // fetch from a CDN is gone).
 
 const fontData = readFileSync('./src/assets/LineSeedJP-Bold.ttf');
@@ -54,15 +56,43 @@ const ogImage = async (title: string, date?: Date, category?: string) => {
         padding: `${PADDING}px`,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-        <img
-          src={logoSrc}
-          alt=""
-          width={44}
-          height={44}
-          style={{ borderRadius: '9999px' }}
-        />
-        <span style={{ fontSize: '30px', fontWeight: 700 }}>funailog</span>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <img
+            src={logoSrc}
+            alt=""
+            width={44}
+            height={44}
+            style={{ borderRadius: '9999px' }}
+          />
+          <span style={{ fontSize: '30px', fontWeight: 700 }}>funailog</span>
+        </div>
+        {category && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '88px',
+              height: '88px',
+              borderRadius: '20px',
+              background: categoryStyle(category).tint,
+            }}
+          >
+            <img
+              src={categoryIconSrc(category)}
+              alt=""
+              width={52}
+              height={52}
+            />
+          </div>
+        )}
       </div>
 
       <div
@@ -114,3 +144,28 @@ const ogImage = async (title: string, date?: Date, category?: string) => {
 };
 
 export default ogImage;
+
+/** List thumbnail for a post without a photo: the category icon on its tint. */
+export const categoryThumbnail = async (
+  category: string | undefined,
+  width: number,
+  height: number,
+): Promise<Buffer> => {
+  const icon = Math.round(height * 0.46);
+  const svg = await satori(
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '100%',
+        height: '100%',
+        background: categoryStyle(category).tint,
+      }}
+    >
+      <img src={categoryIconSrc(category)} alt="" width={icon} height={icon} />
+    </div>,
+    { width, height, fonts: [] },
+  );
+  return await sharp(Buffer.from(svg)).webp({ quality: 85 }).toBuffer();
+};

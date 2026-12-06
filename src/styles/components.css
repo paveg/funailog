@@ -60,3 +60,7 @@
 .post-nav-count {
   @apply font-code text-(length:--text-caption);
 }
+/* Category tiles are pale tints; dim them so they don't glare on the dark page. */
+.dark .post-row-thumb[src^='/api/thumb/'] {
+  @apply brightness-75;
+}
