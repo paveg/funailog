@@ -30,6 +30,7 @@ import {
 import { findHeadingViolations } from '../src/lib/heading-rules';
 import { hasNumberSpacing } from '../src/lib/ja-spacing';
 import { findProseWarnings } from '../src/lib/prose-checks';
+import { isRemoteImage } from '../src/lib/remote-images';
 
 // ── Frontmatter schema ──────────────────────────────────────────────
 
@@ -286,6 +287,30 @@ async function findProseShapeWarnings(mdxBody: string) {
   }
 }
 
+async function findRemoteImages(mdxBody: string) {
+  const { unified } = await import('unified');
+  const remarkParse = (await import('remark-parse')).default;
+  const remarkMdx = (await import('remark-mdx')).default;
+  const remarkGfm = (await import('remark-gfm')).default;
+  const { visit } = await import('unist-util-visit');
+  const found: { line: number; url: string }[] = [];
+  try {
+    const tree = unified()
+      .use(remarkParse)
+      .use(remarkGfm)
+      .use(remarkMdx)
+      .parse(mdxBody);
+    visit(tree, 'image', (node) => {
+      if (isRemoteImage(node.url)) {
+        found.push({ line: node.position?.start.line ?? 0, url: node.url });
+      }
+    });
+  } catch {
+    // MDX parse errors are reported separately
+  }
+  return found;
+}
+
 async function findLinkUrls(mdxBody: string): Promise<string[]> {
   const { unified } = await import('unified');
   const remarkParse = (await import('remark-parse')).default;
@@ -421,6 +446,13 @@ async function validateFile(filePath: string): Promise<FileResult> {
   }
   for (const { line, text } of await findNumberSpacing(body)) {
     result.errors.push(`number spacing at line ~${line}: "${text}"`);
+  }
+
+  // 9. Images live in src/assets (bun scripts/localize-images.ts)
+  for (const { line, url } of await findRemoteImages(body)) {
+    result.errors.push(
+      `remote image at line ~${line}: ${url} (put it in src/assets)`,
+    );
   }
 
   // 7. Prose shape (warnings): list depth and long table cells
