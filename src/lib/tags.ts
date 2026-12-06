@@ -67,7 +67,10 @@ export const tagProblems = (
 };
 
 // Cloudflare percent-encodes both paths of a `_redirects` rule (wrangler's
-// parseRedirects runs them through `new URL`), so one raw line also matches the
-// encoded request path.
-export const tagRedirectLine = (from: string, to: string): string =>
-  `/blog/tags/${from}/ /blog/tags/${to}/ 301`;
+// parseRedirects runs them through `new URL`), so a raw line also matches the
+// encoded request path. The old page is gone, so nothing adds its trailing
+// slash: the path without it needs its own rule.
+export const tagRedirectLines = (from: string, to: string): string[] => [
+  `/blog/tags/${from} /blog/tags/${to}/ 301`,
+  `/blog/tags/${from}/ /blog/tags/${to}/ 301`,
+];

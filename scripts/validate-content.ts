@@ -16,6 +16,7 @@ import { findHeadingViolations } from '../src/lib/heading-rules';
 import { hasNumberSpacing } from '../src/lib/ja-spacing';
 import { findKatakanaTerms } from '../src/lib/ja-terms';
 import {
+  findBrokenFragmentLinks,
   findProseWarnings,
   findUnknownCallouts,
 } from '../src/lib/prose-checks';
@@ -269,7 +270,8 @@ async function findJaTextIssues(mdxBody: string) {
       .use(remarkGfm)
       .use(remarkMdx)
       .parse(mdxBody);
-    visit(tree, 'text', (node) => {
+    visit(tree, 'text', (node, _index, parent) => {
+      if (parent?.type === 'link' && parent.url === node.value) return;
       if (hasNumberSpacing(node.value)) {
         found.push({
           line: node.position?.start.line ?? 0,
@@ -289,20 +291,19 @@ async function findJaTextIssues(mdxBody: string) {
   return found;
 }
 
-async function findProseShapeWarnings(mdxBody: string) {
+async function parseMdx(mdxBody: string) {
   const { unified } = await import('unified');
   const remarkParse = (await import('remark-parse')).default;
   const remarkMdx = (await import('remark-mdx')).default;
   const remarkGfm = (await import('remark-gfm')).default;
   try {
-    const tree = unified()
+    return unified()
       .use(remarkParse)
       .use(remarkGfm)
       .use(remarkMdx)
       .parse(mdxBody);
-    return findProseWarnings(tree);
   } catch {
-    return [];
+    return undefined;
   }
 }
 
@@ -513,8 +514,12 @@ async function validateFile(filePath: string): Promise<FileResult> {
     );
   }
 
-  for (const { line, message } of await findProseShapeWarnings(body)) {
+  const tree = await parseMdx(body);
+  for (const { line, message } of tree ? findProseWarnings(tree) : []) {
     result.warnings.push(`prose at line ~${line}: ${message}`);
+  }
+  for (const { line, message } of tree ? findBrokenFragmentLinks(tree) : []) {
+    result.errors.push(`line ~${line}: ${message}`);
   }
 
   // 4. Internal links

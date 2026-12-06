@@ -1,3 +1,4 @@
+import GithubSlugger from 'github-slugger';
 import { toString } from 'mdast-util-to-string';
 import { visitParents } from 'unist-util-visit-parents';
 
@@ -57,3 +58,26 @@ export const findUnknownCallouts = (
         ]
       : [];
   });
+
+const FOOTNOTE_FRAGMENT = /^#user-content-fn/;
+
+/** Links to `#fragment` that no heading's id (rehype-slug) matches. */
+export const findBrokenFragmentLinks = (tree: Root): ProseWarning[] => {
+  const slugger = new GithubSlugger();
+  const ids = new Set<string>();
+  visitParents(tree, 'heading', (heading) => {
+    ids.add(slugger.slug(toString(heading)));
+  });
+  const broken: ProseWarning[] = [];
+  visitParents(tree, 'link', (link) => {
+    if (!link.url.startsWith('#') || FOOTNOTE_FRAGMENT.test(link.url)) return;
+    const id = decodeURIComponent(link.url.slice(1));
+    if (!ids.has(id)) {
+      broken.push({
+        line: link.position?.start.line ?? 0,
+        message: `link to ${link.url} matches no heading`,
+      });
+    }
+  });
+  return broken;
+};
