@@ -6,6 +6,8 @@ import {
   priceDateLabel,
   rakutenItemFromHref,
   rakutenPrice,
+  yahooItemFromHref,
+  yahooPrice,
 } from './prices';
 
 const affiliate = (itemUrl: string): string =>
@@ -132,5 +134,76 @@ describe('priceDateLabel', () => {
         },
       ),
     );
+  });
+});
+
+describe('yahooItemFromHref', () => {
+  const vc = (itemUrl: string): string =>
+    `https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=3766192&pid=1&vc_url=${encodeURIComponent(itemUrl)}`;
+
+  it('reads the item from a ValueCommerce link', () => {
+    expect(
+      yahooItemFromHref(
+        vc('https://store.shopping.yahoo.co.jp/dell/u4025qw.html'),
+      ),
+    ).toEqual({ sellerId: 'dell', itemId: 'u4025qw' });
+  });
+
+  it('reads a plain store URL and lowercases it', () => {
+    expect(
+      yahooItemFromHref(
+        'https://store.shopping.yahoo.co.jp/Dell/U4025QW.html?sc_i=x',
+      ),
+    ).toEqual({ sellerId: 'dell', itemId: 'u4025qw' });
+  });
+
+  it('gives nothing for other links', () => {
+    expect(
+      yahooItemFromHref('https://store.shopping.yahoo.co.jp/dell/'),
+    ).toBeUndefined();
+    expect(
+      yahooItemFromHref('https://store.shopping.yahoo.co.jp/dell/info'),
+    ).toBeUndefined();
+    expect(
+      yahooItemFromHref('https://shopping.yahoo.co.jp/search?p=x'),
+    ).toBeUndefined();
+    expect(
+      yahooItemFromHref(
+        'https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=1',
+      ),
+    ).toBeUndefined();
+    expect(yahooItemFromHref(vc('not a url'))).toBeUndefined();
+    expect(yahooItemFromHref('not a url')).toBeUndefined();
+  });
+});
+
+describe('yahooPrice', () => {
+  const item = { sellerId: 'dell', itemId: 'u4025qw' };
+  const url = 'https://store.shopping.yahoo.co.jp/dell/u4025qw.html';
+
+  it('takes the price of the linked item, not the cheapest hit', () => {
+    expect(
+      yahooPrice(
+        [
+          {
+            url: 'https://store.shopping.yahoo.co.jp/film/u4025qw.html',
+            price: 8662,
+            inStock: true,
+          },
+          { url, price: 250800, inStock: true },
+        ],
+        item,
+      ),
+    ).toBe(250800);
+  });
+
+  it('hides out-of-stock and nonsense prices', () => {
+    expect(
+      yahooPrice([{ url, price: 250800, inStock: false }], item),
+    ).toBeUndefined();
+    expect(yahooPrice([{ url, price: 0 }], item)).toBeUndefined();
+    expect(yahooPrice([{ url, price: 1.5 }], item)).toBeUndefined();
+    expect(yahooPrice([{ url, price: 250800 }], item)).toBe(250800);
+    expect(yahooPrice([], item)).toBeUndefined();
   });
 });

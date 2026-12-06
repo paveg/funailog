@@ -69,3 +69,60 @@ export const priceDateLabel = (date: Date): string => {
   const jst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
   return `${jst.getUTCMonth() + 1}月${jst.getUTCDate()}日時点`;
 };
+
+export type YahooItem = {
+  /** Store ID, the first path segment of store.shopping.yahoo.co.jp. */
+  sellerId: string;
+  /** Item ID, the page name without .html. */
+  itemId: string;
+};
+
+export type YahooHit = {
+  url: string;
+  price: number;
+  inStock?: boolean | undefined;
+};
+
+const YAHOO_STORE_HOST = 'store.shopping.yahoo.co.jp';
+
+const parseYahooUrl = (value: string): YahooItem | undefined => {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return undefined;
+  }
+  if (url.hostname !== YAHOO_STORE_HOST) return undefined;
+  const [sellerId, page] = url.pathname.split('/').filter(Boolean);
+  const itemId = page?.replace(/\.html$/, '');
+  if (!sellerId || !itemId || itemId === page) return undefined;
+  return { sellerId: sellerId.toLowerCase(), itemId: itemId.toLowerCase() };
+};
+
+/**
+ * The Yahoo!ショッピング item a link points to: a plain store item URL, or a
+ * ValueCommerce link (ck.jp.ap.valuecommerce.com) whose `vc_url` holds one.
+ */
+export const yahooItemFromHref = (href: string): YahooItem | undefined => {
+  const direct = parseYahooUrl(href);
+  if (direct) return direct;
+  try {
+    const target = new URL(href).searchParams.get('vc_url');
+    return target ? parseYahooUrl(target) : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/** The in-stock price of the linked item among search hits, if any. */
+export const yahooPrice = (
+  hits: readonly YahooHit[],
+  item: YahooItem,
+): number | undefined => {
+  const hit = hits.find((candidate) => {
+    const found = parseYahooUrl(candidate.url);
+    return found?.sellerId === item.sellerId && found.itemId === item.itemId;
+  });
+  if (!hit || hit.inStock === false) return undefined;
+  return Number.isInteger(hit.price) && hit.price > 0 ? hit.price : undefined;
+};
