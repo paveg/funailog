@@ -31,15 +31,15 @@ const platforms = [
 const hatenaHref = `https://b.hatena.ne.jp/entry/${encodeURIComponent(url)}`;
 ---
 
-<div class="mt-12">
-  <div class="flex flex-wrap items-center justify-center gap-2">
+<div class="not-prose mt-2">
+  <div class="flex flex-wrap items-center gap-x-4">
     {
       platforms.map((p) => (
         <a
           href={p.href}
           target="_blank"
           rel="noopener noreferrer"
-          class="border-border hover:bg-accent hover:text-accent-foreground text-muted-foreground inline-flex min-h-(--target) items-center gap-1.5 rounded-md border px-3 text-sm transition-colors"
+          class="share-link"
           aria-label={p.label}
         >
           <svg
@@ -58,7 +58,7 @@ const hatenaHref = `https://b.hatena.ne.jp/entry/${encodeURIComponent(url)}`;
       href={hatenaHref}
       target="_blank"
       rel="noopener noreferrer"
-      class="border-border hover:bg-accent hover:text-accent-foreground text-muted-foreground inline-flex min-h-(--target) items-center gap-1.5 rounded-md border px-3 text-sm transition-colors"
+      class="share-link"
       aria-label={t('share.hatena')}
     >
       <svg
@@ -81,7 +81,7 @@ const hatenaHref = `https://b.hatena.ne.jp/entry/${encodeURIComponent(url)}`;
     <button
       id="copy-link-btn"
       type="button"
-      class="border-border hover:bg-accent hover:text-accent-foreground text-muted-foreground inline-flex min-h-(--target) items-center gap-1.5 rounded-md border px-3 text-sm transition-colors"
+      class="share-link"
       aria-label={t('share.copyLink')}
       data-url={url}
     >
@@ -132,10 +132,10 @@ const hatenaHref = `https://b.hatena.ne.jp/entry/${encodeURIComponent(url)}`;
           if (label) {
             const orig = label.dataset.copyLabel ?? label.textContent;
             label.textContent = label.dataset.copiedLabel ?? 'Copied!';
-            btn.classList.add('text-foreground', 'bg-accent');
+            btn.classList.add('text-foreground');
             setTimeout(() => {
               label.textContent = orig;
-              btn.classList.remove('text-foreground', 'bg-accent');
+              btn.classList.remove('text-foreground');
             }, 2000);
           }
         } catch {

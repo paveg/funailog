@@ -54,7 +54,7 @@ export const ui = {
     'share.copyLink': 'リンクをコピー',
     'share.copied': 'コピーしました',
     // Related
-    'related.title': 'Related',
+    'related.title': '関連記事',
     // Article
     'article.updated': 'updated',
     'article.minRead': '{min} min read',
@@ -68,7 +68,6 @@ export const ui = {
     'postList.count': '{count}本の記事',
     'categories.all': 'すべて',
     'tags.eyebrow': 'タグ',
-    'tags.browse': 'タグから探す',
   },
   en: {
     'main.title': 'Funailog',
@@ -130,7 +129,6 @@ export const ui = {
     'postList.count': '{count} posts',
     'categories.all': 'All',
     'tags.eyebrow': 'Tag',
-    'tags.browse': 'Browse by tag',
   },
 } as const;
 
