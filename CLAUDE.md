@@ -50,7 +50,7 @@ Cloudflare Workers Builds builds every branch with the build command set in the 
 if [ -f bun.lock ]; then bun install --frozen-lockfile && bun run build; else pnpm install --frozen-lockfile && pnpm run build; fi
 ```
 
-TODO(cutover): after `renew` merges into main, change the dashboard build command to
+TODO(cutover): after `renew` merges into main, empty `seo-contract.allow.json`, change the dashboard build command to
 `bun install --frozen-lockfile && bun run build` and delete this note.
 
 Developer docs (CLAUDE.md files, ADRs, code comments, script docs) are written in English.
@@ -81,7 +81,9 @@ against main) and `scripts/seo-contract.ts` compares URLs, canonical, og:image, 
 RSS guids, sitemap URLs, `_redirects` and the list of files in dist.
 A removed page passes only if a 301 (exact path or splat) covers it. Title, description and heading
 anchor changes are warnings. List intended changes (removed pages, canonical or OG changes, redirect
-changes) in `seo-contract.allow.json`. The rules live in `src/lib/seo-contract.ts`.
+changes) in `seo-contract.allow.json`; a `changed` key may be a path, `/path/*` or `*`.
+Empty the file once the change is on main (main becomes the new baseline).
+The rules live in `src/lib/seo-contract.ts`.
 PRs into `renew` only report the diff; the final `renew` to main PR must pass.
 
 The path alias `@/` points to `src/`. ESLint enforces import order (`bun run fix` sorts it).

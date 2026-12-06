@@ -1,5 +1,8 @@
 {
   "removed": [],
-  "changed": {},
+  "changed": {
+    "*": ["ogImage"],
+    "/blog/tags/*": ["robots"]
+  },
   "redirects": []
 }
