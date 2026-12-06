@@ -16,7 +16,9 @@ the seo-auditor agent) stay Japanese.
 - `seo-auditor` agent: evidence-only SEO review of one post, called by both skills.
 
 A rule that a script can check goes in `bun run lint` or a test, not in these files. Agents open
-PRs; Ryota merges article PRs.
+PRs and never merge them. Ryota merges article PRs, except SEO growth PRs that
+`scripts/seo-auto-merge.ts` finds metadata-only: `seo-contract.yml` merges those once the
+contract holds (Ryota 2026-12-06).
 
 ## Shop prices
 

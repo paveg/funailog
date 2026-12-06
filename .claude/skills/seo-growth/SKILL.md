@@ -7,8 +7,11 @@ description: Use for the weekly funailog SEO routine, or when asked to improve a
 
 Each run changes at most one post and judges earlier changes. The numbers come from
 `bun run seo:report`; the rules behind them (windows, the site's own CTR curve, the
-verdict) live in `src/lib/seo-growth.ts`. Open PRs only. Never merge, never enable
-auto-merge: Ryota merges article PRs.
+verdict) live in `src/lib/seo-growth.ts`. Open PRs from `claude/seo-*` branches only. Never merge
+and never enable auto-merge yourself: `seo-contract.yml` merges a PR on its own once
+the SEO contract holds and `scripts/seo-auto-merge.ts` finds it metadata-only
+(`title`/`description` of one post, internal links, the growth log, removed heading
+allowances; at most one new change a week). Anything else waits for Ryota.
 
 ## 1. Report
 
@@ -49,7 +52,8 @@ Add an entry to `src/data/growth-log.json` in the same commit:
 ```
 
 No `date`: the report dates a change by the merge commit that added its entry.
-Open the PR `SEO: <slug> <what>` with the auditor's table in the body. Quote only
+Run `bun scripts/seo-auto-merge.ts` before pushing and say in the PR body whether it
+will merge on its own. Open the PR `SEO: <slug> <what>` with the auditor's table in the body. Quote only
 the queries the change targets; the repository is public.
 
 ## 4. Reply

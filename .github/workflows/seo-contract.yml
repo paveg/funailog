@@ -80,3 +80,58 @@ jobs:
             base.json
             head.json
           retention-days: 14
+
+  # SEO growth PRs (branches claude/seo-*) that only change post metadata, internal links and
+  # the growth log merge on their own once the contract holds (Ryota 2026-12-06). Everything
+  # else waits for Ryota. The gate is src/lib/seo-auto-merge.ts.
+  hold:
+    name: SEO auto-merge hold
+    if: startsWith(github.head_ref, 'claude/seo-') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Disable auto-merge until this push passes the gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --disable-auto "$PR" || true
+
+  auto-merge:
+    name: SEO auto-merge
+    needs: [contract, hold]
+    if: startsWith(github.head_ref, 'claude/seo-') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Gate
+        id: gate
+        run: |
+          set +e
+          bun scripts/seo-auto-merge.ts origin/main | tee gate.txt
+          echo "pass=$([ "${PIPESTATUS[0]}" = 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          cat gate.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Enable auto-merge
+        if: steps.gate.outputs.pass == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --squash "$PR"
