@@ -58,10 +58,12 @@ The Japanese writing rules for posts (`.claude/rules/blog-writing-style.md`, the
 
 ## Shop prices
 
-AffiliateCard shows Rakuten prices fetched at build time (src/lib/shop-prices.ts) with the date they
-were fetched. Typed `price` props are never shown. The build reads `RAKUTEN_APPLICATION_ID` and
-`RAKUTEN_ACCESS_KEY` (Workers Builds variables; locally .env or `op run --env-file=op.env`); without
-them cards show no price, and a failed lookup only warns. `daily-rebuild.yml` calls the Workers Builds
+AffiliateCard shows Rakuten and Yahoo!ショッピング prices fetched at build time (src/lib/shop-prices.ts)
+with the date they were fetched: the price of the exact item the card links to (Rakuten `pc` URL,
+ValueCommerce `vc_url`), never the cheapest search hit. Typed `price` props are never shown. The build
+reads `RAKUTEN_APPLICATION_ID`, `RAKUTEN_ACCESS_KEY` and `YAHOO_CLIENT_ID` (Workers Builds variables;
+locally .env or `op run --env-file=op.env`); a shop without them shows no price, and a failed lookup
+only warns. `daily-rebuild.yml` calls the Workers Builds
 deploy hook (secret `CF_DEPLOY_HOOK_URL`) at 06:00 JST so prices are at most a day old. Scheduled
 workflows run from main only, so it starts at the cutover.
 
