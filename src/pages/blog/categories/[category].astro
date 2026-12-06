@@ -2,10 +2,11 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
-import { InfinitePostList } from '@/components/InfinitePostList';
+import PostIndex from '@/components/PostIndex.astro';
 import { defaultLang } from '@/i18n/ui';
 import { useTranslations, generateHreflangs } from '@/i18n/utils';
 import Layout from '@/layouts/Layout.astro';
+import { categoryNav } from '@/lib/post-index';
 import { isVisible } from '@/lib/posts';
 import { BreadcrumbLd, CollectionPageLd } from '@/lib/rich-results';
 import { blogToUnified, sortUnifiedPosts } from '@/types/unified-post';
@@ -21,17 +22,21 @@ export const getStaticPaths: GetStaticPaths = async () => {
     params: { category },
     props: {
       posts: publishedPosts.filter((post) => post.data.category === category),
+      allCategories: publishedPosts.map((post) => post.data.category),
     },
   }));
 };
 
-type Props = { posts: CollectionEntry<'blog'>[] };
+type Props = {
+  posts: CollectionEntry<'blog'>[];
+  allCategories: string[];
+};
 
 const { category } = Astro.params;
 if (!category || typeof category !== 'string') {
   return Astro.redirect('/404');
 }
-const { posts } = Astro.props as Props;
+const { posts, allCategories } = Astro.props as Props;
 const lang = defaultLang;
 const t = useTranslations(lang);
 const site = Astro.site ?? '';
@@ -45,20 +50,7 @@ const homeUrl = new URL('/', site).toString();
 const blogUrl = new URL('/blog/', site).toString();
 
 const sortedPosts = sortUnifiedPosts(posts.map(blogToUnified));
-
-// Serialize posts for client-side component
-const serializedPosts = sortedPosts.map((post) => ({
-  type: post.type,
-  slug: post.slug,
-  title: post.title,
-  heading: post.heading,
-  description: post.originalPost?.data.description,
-  date: post.date.toISOString(),
-  lastUpdated: post.lastUpdated?.toISOString(),
-  category: post.category,
-  tags: post.tags,
-  url: post.url,
-}));
+const nav = categoryNav(allCategories, t('categories.all'));
 ---
 
 <Layout
@@ -85,11 +77,11 @@ const serializedPosts = sortedPosts.map((post) => ({
     ]),
   ]}
 >
-  <div>
-    <InfinitePostList
-      client:idle
-      initialPosts={serializedPosts}
-      title={category}
-    />
-  </div>
+  <PostIndex
+    eyebrow={t('categories.eyebrow')}
+    title={category}
+    posts={sortedPosts}
+    nav={nav}
+    current={`/blog/categories/${category}/`}
+  />
 </Layout>
