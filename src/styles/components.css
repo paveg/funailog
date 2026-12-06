@@ -7,7 +7,7 @@
 
 /* ─── Tag link ────────────────────────────────────────── */
 .tag-link {
-  @apply text-muted-foreground hover:text-foreground text-xs transition-colors;
+  @apply text-muted-foreground hover:text-foreground border-input inline-flex min-h-(--target) items-center rounded-full border px-3 text-(length:--text-caption) transition-colors;
 }
 
 /* ─── Post title (in lists/cards) ─────────────────────── */
@@ -63,4 +63,10 @@
 /* Category tiles are pale tints; dim them so they don't glare on the dark page. */
 .dark .post-row-thumb[src^='/api/thumb/'] {
   @apply brightness-75;
+}
+
+/* Code block copy button: expressive-code draws it at 40px; tap targets are --target. */
+:root .expressive-code .copy button {
+  width: var(--target);
+  height: var(--target);
 }

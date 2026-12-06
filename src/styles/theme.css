@@ -219,8 +219,11 @@
   --duration-normal: var(--duration-normal);
 
   /* Font sizes */
-  --text-2xs: 0.625rem;
-  --text-2xs--line-height: 0.875rem;
+  /* Nothing under 13px: Tailwind's text-xs and text-2xs map to --text-caption. */
+  --text-xs: var(--text-caption);
+  --text-xs--line-height: 1.25rem;
+  --text-2xs: var(--text-caption);
+  --text-2xs--line-height: 1.25rem;
 
   /* Animations */
   --animate-fade-in: fade-in 0.3s var(--ease-soft);
