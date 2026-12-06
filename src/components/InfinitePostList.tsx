@@ -6,7 +6,6 @@ import {
 } from '@radix-ui/react-icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { WbrText } from '@/components/WbrText';
 import { defaultLang } from '@/i18n/ui';
 import { useTranslations } from '@/i18n/utils';
 import { filterTags } from '@/lib/tags';
@@ -18,7 +17,8 @@ export type SerializedPost = {
   type: 'blog';
   slug: string;
   title: string;
-  titleSegments: string[];
+  /** On-page heading (one line on a phone). */
+  heading: string;
   description?: string | undefined;
   date: string;
   lastUpdated?: string | undefined;
@@ -56,11 +56,8 @@ function PostCardItem({ post }: { post: SerializedPost }) {
               <span className="category-badge">{post.category}</span>
               <time dateTime={post.date}>{formatDate(post.date)}</time>
             </div>
-            <h3
-              className="font-heading text-foreground group-hover:text-link line-clamp-2 text-lg transition-colors duration-150"
-              data-budoux
-            >
-              <WbrText segments={post.titleSegments} />
+            <h3 className="font-heading text-foreground group-hover:text-link line-clamp-2 text-lg transition-colors duration-150">
+              {post.heading}
             </h3>
             {post.description && (
               <p className="text-muted-foreground mt-2 line-clamp-2 text-sm">
@@ -107,11 +104,8 @@ function PostItem({ post }: { post: SerializedPost }) {
         </span>
       </div>
       <a href={post.url} className="block pt-1">
-        <h2
-          className="font-heading text-foreground group-hover:text-link line-clamp-2 text-base transition-colors duration-150 md:text-lg"
-          data-budoux
-        >
-          <WbrText segments={post.titleSegments} />
+        <h2 className="font-heading text-foreground group-hover:text-link line-clamp-2 text-base transition-colors duration-150 md:text-lg">
+          {post.heading}
         </h2>
       </a>
       {post.description && (

@@ -12,7 +12,6 @@ import ArticleHeader from '@/components/article/ArticleHeader.astro';
 import ArticleTOC from '@/components/article/ArticleTOC.astro';
 import ReadingProgress from '@/components/article/ReadingProgress.astro';
 import RelatedArticles from '@/components/article/RelatedArticles.astro';
-import Budoux from '@/components/Budoux.astro';
 import Figure from '@/components/Figure.astro';
 import Link from '@/components/Link.astro';
 import Image from '@/components/markdown/Image.astro';
@@ -119,9 +118,8 @@ const nextInSeries = seriesPosts.find(
       <header class="mb-8">
         <h1
           class="font-heading text-foreground text-(length:--text-h1) leading-snug font-bold"
-          data-budoux
         >
-          <Budoux text={heading} />
+          {heading}
         </h1>
         <ArticleHeader
           post={post}

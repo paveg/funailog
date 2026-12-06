@@ -60,11 +60,8 @@ const hasDistinctUpdate = !!lastUpdatedOnly && lastUpdatedOnly !== dateOnly;
                 </time>
               )}
             </div>
-            <h3
-              class="font-heading text-foreground group-hover:text-link line-clamp-2 text-lg transition-colors duration-150"
-              data-budoux
-            >
-              <Budoux text={post.heading} />
+            <h3 class="font-heading text-foreground group-hover:text-link line-clamp-2 text-lg transition-colors duration-150">
+              {post.heading}
             </h3>
             {post.description && (
               <p
@@ -97,11 +94,8 @@ const hasDistinctUpdate = !!lastUpdatedOnly && lastUpdatedOnly !== dateOnly;
                 </time>
               )}
             </div>
-            <h3
-              class="font-heading text-foreground group-hover:text-link text-base font-semibold transition-colors duration-150"
-              data-budoux
-            >
-              <Budoux text={post.heading} />
+            <h3 class="font-heading text-foreground group-hover:text-link text-base font-semibold transition-colors duration-150">
+              {post.heading}
             </h3>
           </div>
         </div>
