@@ -67,6 +67,19 @@ if (byYear) {
       </nav>
     )
   }
+  {/* Keep the current tab visible when the row scrolls sideways on a phone. */}
+  <script>
+    const nav = document.querySelector<HTMLElement>('.post-nav');
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (
+      nav &&
+      current &&
+      current.offsetLeft + current.offsetWidth > nav.clientWidth
+    ) {
+      nav.scrollLeft =
+        current.offsetLeft - nav.clientWidth / 2 + current.offsetWidth / 2;
+    }
+  </script>
 
   {
     groups.map((group, groupIndex) =>

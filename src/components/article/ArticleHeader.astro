@@ -124,7 +124,7 @@ const hasDistinctUpdate = !!lastUpdatedOnly && lastUpdatedOnly !== dateOnly;
   {/* Tags */}
   {
     tags.length > 0 && (
-      <div class="flex flex-wrap gap-2">
+      <div class="tag-row">
         {tags.map((tag) => (
           <a href={`/${collection}/tags/${tag}/`} class="tag-link">
             #{tag}
