@@ -1,6 +1,6 @@
 // Downloads the microCMS / imgix images that posts embed with Markdown image
 // syntax into src/assets/blog/{year}/{slug}/NN.ext and points the posts at the
-// local copies, so astro:assets sizes and encodes them at build time.
+// local copies (shrunk like scripts/shrink-image.ts), so astro:assets sizes and encodes them at build time.
 // Usage: bun scripts/localize-images.ts [--dry-run] [files...]
 import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, relative } from 'node:path';
@@ -17,6 +17,8 @@ import {
   localImageName,
   originalImageUrl,
 } from '../src/lib/remote-images';
+
+import { shrinkImage } from './shrink-image';
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
@@ -74,7 +76,10 @@ for (const file of targets) {
       if (!ext) throw new Error(`${url}: not an image`);
       const target = `src/assets/${localImageName(postId, i + 1, ext)}`;
       mkdirSync(dirname(target), { recursive: true });
-      writeFileSync(target, new Uint8Array(await response.arrayBuffer()));
+      writeFileSync(
+        target,
+        await shrinkImage(new Uint8Array(await response.arrayBuffer()), ext),
+      );
       return { ...image, path: relative(dirname(file), target) };
     }),
   );
