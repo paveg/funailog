@@ -1,0 +1,93 @@
+---
+import type { NavItem } from '@/lib/post-index';
+import type { UnifiedPost } from '@/types/unified-post';
+
+import PostRow from '@/components/PostRow.astro';
+import { defaultLang } from '@/i18n/ui';
+import { useTranslations } from '@/i18n/utils';
+
+export type Props = {
+  title: string;
+  /** Small line above the title, such as "カテゴリ". */
+  eyebrow?: string | undefined;
+  posts: UnifiedPost[];
+  /** Chips under the title (categories); the one whose href is `current` is marked. */
+  nav?: NavItem[] | undefined;
+  current?: string | undefined;
+  /** Split the rows under one h2 per year. */
+  byYear?: boolean;
+};
+
+const { title, eyebrow, posts, nav, current, byYear = false } = Astro.props;
+const t = useTranslations(defaultLang);
+
+const groups: { year: number | undefined; posts: UnifiedPost[] }[] = [];
+if (byYear) {
+  for (const post of posts) {
+    const year = post.date.getFullYear();
+    const last = groups.at(-1);
+    if (last?.year === year) last.posts.push(post);
+    else groups.push({ year, posts: [post] });
+  }
+} else {
+  groups.push({ year: undefined, posts });
+}
+---
+
+<div class="py-8">
+  <header class="mb-6">
+    {eyebrow && <p class="text-muted-foreground mb-1 text-sm">{eyebrow}</p>}
+    <h1
+      class="font-heading text-foreground text-(length:--text-h1) font-bold capitalize"
+    >
+      {title}
+    </h1>
+    <p class="text-muted-foreground mt-1 text-sm">
+      {t('postList.count').replace('{count}', String(posts.length))}
+    </p>
+  </header>
+
+  {
+    nav && nav.length > 0 && (
+      <nav aria-label={t('categories.index')} class="post-nav">
+        <ul>
+          {nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="post-nav-chip"
+                aria-current={item.href === current ? 'page' : undefined}
+              >
+                <span class="capitalize">{item.label}</span>
+                <span class="post-nav-count">{item.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+
+  {
+    groups.map((group, groupIndex) =>
+      group.year === undefined ? (
+        <div class="border-border border-t">
+          {group.posts.map((post, i) => (
+            <PostRow post={post} eager={i < 3} />
+          ))}
+        </div>
+      ) : (
+        <section class="mb-8">
+          <h2 class="font-code text-muted-foreground mb-2 text-sm">
+            {group.year}
+          </h2>
+          <div class="border-border border-t">
+            {group.posts.map((post, i) => (
+              <PostRow post={post} as="h3" eager={groupIndex === 0 && i < 3} />
+            ))}
+          </div>
+        </section>
+      ),
+    )
+  }
+</div>

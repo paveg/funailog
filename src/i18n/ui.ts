@@ -65,14 +65,10 @@ export const ui = {
       'ガジェット・仕事道具・乗り物、そして技術について綴る個人メディア。',
     'footer.descriptionShort': 'ガジェット・道具・乗り物・技術の個人メディア。',
     // Post list / Search
-    'postList.searchPlaceholder': '記事を検索…',
-    'postList.searchAriaLabel': '記事を検索',
-    'postList.clearSearch': '検索をクリア',
-    'postList.searchResults': '「{query}」の検索結果: {count}件',
-    'postList.noResults': '検索結果が見つかりませんでした',
-    'postList.noPosts': '記事がありません',
-    'postList.loading': '読み込み中…',
-    'postList.allShown': 'すべての記事を表示しました',
+    'postList.count': '{count}本の記事',
+    'categories.all': 'すべて',
+    'tags.eyebrow': 'タグ',
+    'tags.browse': 'タグから探す',
   },
   en: {
     'main.title': 'Funailog',
@@ -131,14 +127,10 @@ export const ui = {
       'A personal media about gadgets, work tools, vehicles, and technology.',
     'footer.descriptionShort': 'Gadgets, tools, vehicles, and tech.',
     // Post list / Search
-    'postList.searchPlaceholder': 'Search posts…',
-    'postList.searchAriaLabel': 'Search posts',
-    'postList.clearSearch': 'Clear search',
-    'postList.searchResults': 'Results for "{query}": {count}',
-    'postList.noResults': 'No results found',
-    'postList.noPosts': 'No posts',
-    'postList.loading': 'Loading…',
-    'postList.allShown': 'All posts displayed',
+    'postList.count': '{count} posts',
+    'categories.all': 'All',
+    'tags.eyebrow': 'Tag',
+    'tags.browse': 'Browse by tag',
   },
 } as const;
 

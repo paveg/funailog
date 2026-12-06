@@ -1,0 +1,52 @@
+---
+import type { UnifiedPost } from '@/types/unified-post';
+
+import { postThumbnailPath, THUMB_HEIGHT, THUMB_WIDTH } from '@/lib/og-image';
+import { formatDateEn } from '@/lib/utils';
+
+export type Props = {
+  post: UnifiedPost;
+  /** Heading level of the post title; h2 under a page h1, h3 under a section h2. */
+  as?: 'h2' | 'h3';
+  /** Load the thumbnail eagerly (the first rows above the fold). */
+  eager?: boolean;
+};
+
+const { post, as: Heading = 'h2', eager = false } = Astro.props;
+
+const thumbnail = post.originalPost
+  ? await postThumbnailPath(post.originalPost)
+  : undefined;
+---
+
+<article class="post-row">
+  <a href={post.url} class="post-row-link group">
+    <div class="min-w-0">
+      <p class="post-row-meta">
+        {post.category && <span class="capitalize">{post.category}</span>}
+        <time datetime={post.date.toISOString()}>
+          {formatDateEn(post.date)}
+        </time>
+      </p>
+      <Heading class="post-row-heading">{post.heading}</Heading>
+      {
+        post.description && (
+          <p class="post-row-description">{post.description}</p>
+        )
+      }
+    </div>
+    {
+      thumbnail && (
+        <img
+          src={thumbnail}
+          alt=""
+          width={THUMB_WIDTH}
+          height={THUMB_HEIGHT}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          class="post-row-thumb"
+        />
+      )
+    }
+  </a>
+</article>

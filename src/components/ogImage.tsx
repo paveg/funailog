@@ -3,11 +3,14 @@ import { readFileSync } from 'fs';
 import satori from 'satori';
 import sharp from 'sharp';
 
+import { emojiSrc } from '@/components/emojiSrc';
+import { categoryStyle } from '@/lib/category-style';
 import { displayWidth } from '@/lib/heading-rules';
 
-// OG image in the paper design: ink on white, the title large, nothing else
-// competing with it. Rendered at build time; no network access (the emoji
-// fetch from a CDN is gone).
+// OG image in the paper design: the post's topic emoji on its category tint
+// (src/lib/topics.ts, src/lib/category-style.ts) above the title, ink on
+// white, the site and date along the bottom. Rendered at build time with
+// vendored Twemoji; no network access.
 
 const fontData = readFileSync('./src/assets/LineSeedJP-Bold.ttf');
 const logoBuffer = readFileSync('./src/assets/logo_512.png');
@@ -36,7 +39,12 @@ export const titleFontSize = (title: string): number => {
   return 40;
 };
 
-const ogImage = async (title: string, date?: Date, category?: string) => {
+const ogImage = async (
+  title: string,
+  date?: Date,
+  category?: string,
+  emoji?: string,
+) => {
   const meta = [category, date?.toISOString().slice(0, 10)]
     .filter(Boolean)
     .join(' · ');
@@ -54,24 +62,30 @@ const ogImage = async (title: string, date?: Date, category?: string) => {
         padding: `${PADDING}px`,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-        <img
-          src={logoSrc}
-          alt=""
-          width={44}
-          height={44}
-          style={{ borderRadius: '9999px' }}
-        />
-        <span style={{ fontSize: '30px', fontWeight: 700 }}>funailog</span>
-      </div>
-
       <div
         style={{
           display: 'flex',
+          flexDirection: 'column',
           flexGrow: 1,
-          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '32px',
         }}
       >
+        {emoji && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '120px',
+              height: '120px',
+              borderRadius: '28px',
+              background: categoryStyle(category).tint,
+            }}
+          >
+            <img src={emojiSrc(emoji)} alt="" width={76} height={76} />
+          </div>
+        )}
         <h1
           style={{
             fontSize: `${titleFontSize(title)}px`,
@@ -90,6 +104,7 @@ const ogImage = async (title: string, date?: Date, category?: string) => {
       <div
         style={{
           display: 'flex',
+          alignItems: 'center',
           justifyContent: 'space-between',
           paddingTop: '24px',
           borderTop: `2px solid ${FG}`,
@@ -97,8 +112,17 @@ const ogImage = async (title: string, date?: Date, category?: string) => {
           color: MUTED,
         }}
       >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <img
+            src={logoSrc}
+            alt=""
+            width={36}
+            height={36}
+            style={{ borderRadius: '9999px' }}
+          />
+          <span style={{ color: FG, fontWeight: 700 }}>funailog</span>
+        </div>
         <span>{meta}</span>
-        <span>funailog.com</span>
       </div>
     </div>,
     {
@@ -114,3 +138,29 @@ const ogImage = async (title: string, date?: Date, category?: string) => {
 };
 
 export default ogImage;
+
+/** List thumbnail for a post without a photo: its emoji on the category tint. */
+export const emojiThumbnail = async (
+  emoji: string,
+  category: string | undefined,
+  width: number,
+  height: number,
+): Promise<Buffer> => {
+  const icon = Math.round(height * 0.5);
+  const svg = await satori(
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '100%',
+        height: '100%',
+        background: categoryStyle(category).tint,
+      }}
+    >
+      <img src={emojiSrc(emoji)} alt="" width={icon} height={icon} />
+    </div>,
+    { width, height, fonts: [] },
+  );
+  return await sharp(Buffer.from(svg)).webp({ quality: 85 }).toBuffer();
+};

@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
-import PostCard from '@/components/PostCard.astro';
+import PostRow from '@/components/PostRow.astro';
 import { defaultLang } from '@/i18n/ui';
 import { useTranslations, generateHreflangs } from '@/i18n/utils';
 import Layout from '@/layouts/Layout.astro';
@@ -88,7 +88,7 @@ const unifiedPosts = posts.map(blogToUnified);
       {seriesTitle}
     </h1>
   </header>
-  <div>
-    {unifiedPosts.map((post) => <PostCard post={post} variant="list" />)}
+  <div class="border-border border-t">
+    {unifiedPosts.map((post) => <PostRow post={post} as="h2" />)}
   </div>
 </Layout>

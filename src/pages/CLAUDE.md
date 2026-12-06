@@ -9,9 +9,9 @@
 - ブログ記事は `blog/[...slug].astro`。URL は `/blog/{year}/{slug}`（post.id に年が含まれる）。
 - ルート直下の `[slug].astro` は `page` コレクション（about, privacy など）用で、ブログとは別系統。
 - シリーズページは `blog/series/[series].astro`。frontmatter の `series` 文字列がキーで、`seriesOrder` 順。
-- ブログ一覧・カテゴリ・タグの各ページは Astro の `paginate()` を使わず、
-  React island の `InfinitePostList` が `/api/posts.json` を fetch する無限スクロールで表示する。
-  ページネーション変更はこの island が対象。
+- Blog, category and tag pages render every post as static HTML through `src/components/PostIndex.astro`
+  (rows are `PostRow.astro`: hero image or OG card as the thumbnail). No client JS, no pagination.
+  Tag pages with fewer than `MIN_INDEXED_TAG_POSTS` posts (src/lib/post-index.ts) are noindex.
 
 ## i18n（手動運用）
 
