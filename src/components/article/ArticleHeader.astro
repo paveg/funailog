@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 
+import { defaultLang } from '@/i18n/ui';
+import { useTranslations } from '@/i18n/utils';
 import { filterTags } from '@/lib/tags';
 import { formatDateEn } from '@/lib/utils';
 
@@ -19,7 +21,11 @@ export type Props = {
 };
 
 const { post, minRead, seriesInfo } = Astro.props;
-const { published, lastUpdated, category, tags: rawTags } = post.data;
+const { published, lastUpdated, category, tags: rawTags, ai } = post.data;
+const t = useTranslations(defaultLang);
+// `none` needs no label: the reader assumes a person wrote it.
+const aiLabel =
+  ai === 'assisted' || ai === 'drafted' ? t(`article.ai.${ai}`) : undefined;
 const tags = filterTags(rawTags ?? []);
 const { collection } = post;
 
@@ -112,6 +118,8 @@ const hasDistinctUpdate = !!lastUpdatedOnly && lastUpdatedOnly !== dateOnly;
       )
     }
   </div>
+
+  {aiLabel && <p data-testid="ai-disclosure">{aiLabel}</p>}
 
   {/* Tags */}
   {

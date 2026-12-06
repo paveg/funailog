@@ -22,6 +22,7 @@ import { resolve, relative } from 'node:path';
 
 import { parse as parseYAML } from 'yaml';
 
+import { aiFieldError } from '../src/lib/ai-disclosure';
 import {
   checkInternalLink,
   findDisclosures,
@@ -89,6 +90,16 @@ function validateFrontmatter(
       field: 'category',
       message: `invalid: "${data.category}" (valid: ${[...VALID_CATEGORIES].join(', ')})`,
     });
+  }
+
+  // ai: required for new posts (src/lib/ai-disclosure.ts)
+  const published =
+    data.published instanceof Date
+      ? data.published
+      : new Date(String(data.published));
+  if (!isNaN(published.getTime())) {
+    const aiError = aiFieldError(data.ai, published);
+    if (aiError) errors.push({ field: 'ai', message: aiError });
   }
 
   // tags: optional but must be string array
