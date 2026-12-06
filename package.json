@@ -23,6 +23,8 @@
     "fix:ja-spacing": "bun scripts/fix-ja-spacing.ts",
     "check:amazon": "bun scripts/check-amazon-creators.ts",
     "check:amazon:op": "op run --env-file=op.env -- bun scripts/check-amazon-creators.ts",
+    "check:prices": "bun scripts/check-shopping-apis.ts",
+    "check:prices:op": "op run --env-file=op.env -- bun scripts/check-shopping-apis.ts",
     "localize:images": "bun scripts/localize-images.ts",
     "lint:content": "bun scripts/validate-content.ts",
     "lint:eslint": "eslint --cache .",
