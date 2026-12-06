@@ -161,7 +161,6 @@ describe('diffSnapshots', () => {
         changed: { '*': ['ogImage'], '/blog/tags/*': ['robots'] },
       }).errors,
     ).toEqual([]);
-    // A pattern covers only its own keys and its own paths.
     expect(
       diffSnapshots(base, head, {
         changed: { '/blog/tags/*': ['ogImage', 'robots'] },

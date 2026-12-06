@@ -1,7 +1,3 @@
-// Fixes Japanese prose in posts: removes spaces between numbers and Japanese
-// text (src/lib/ja-spacing.ts) and gives katakana terms one spelling
-// (src/lib/ja-terms.ts). Prose only: code, inline code and JSX are left alone.
-// Usage: bun scripts/fix-ja.ts [files...]
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 
 import remarkGfm from 'remark-gfm';
@@ -16,14 +12,13 @@ import { fixKatakanaTerms } from '../src/lib/ja-terms';
 const fixJa = (text: string): string =>
   fixKatakanaTerms(fixNumberSpacing(text));
 
-// Lines of the frontmatter that hold prose: title, heading, description and tags
-// (the only list in post frontmatter).
+const TAG_LIST_ITEM = '  - ';
 const FRONTMATTER_LINES = [
   'title:',
   'heading:',
   'description:',
   'tags:',
-  '  - ',
+  TAG_LIST_ITEM,
 ];
 
 const files = process.argv.slice(2);

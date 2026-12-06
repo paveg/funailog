@@ -9,7 +9,6 @@ export type UnifiedPost = {
   type: 'blog';
   slug: string;
   title: string;
-  /** On-page heading: `heading`, or `title` when a post has none. */
   heading: string;
   description: string;
   date: Date;

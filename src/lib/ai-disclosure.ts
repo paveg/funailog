@@ -1,11 +1,6 @@
-// How much AI took part in writing a post (frontmatter `ai`). The article
-// header shows it; the post's own text says what the AI did.
-
 export const AI_LEVELS = ['none', 'assisted', 'drafted'] as const;
 export type AiLevel = (typeof AI_LEVELS)[number];
 
-// Posts published from this day on must say. Older posts may leave it out:
-// nobody can say now how they were written.
 export const AI_REQUIRED_FROM = new Date('2026-12-06T00:00:00+09:00');
 
 export const aiFieldError = (

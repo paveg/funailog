@@ -62,7 +62,6 @@ export const ArticleLd = (
   meta: CollectionEntry<'site'>,
   blog: CollectionEntry<'blog'>,
   site: URL | '',
-  /** The post's og:image path (src/lib/og-image.ts). */
   imagePath: string,
 ): WithContext<Article> => {
   const articleUrl = new URL(

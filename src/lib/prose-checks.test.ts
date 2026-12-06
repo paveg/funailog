@@ -3,7 +3,12 @@ import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import { describe, expect, it } from 'vitest';
 
-import { MAX_CELL_WIDTH, findProseWarnings } from './prose-checks';
+import {
+  MAX_CELL_WIDTH,
+  findProseWarnings,
+  findUnknownCallouts,
+} from './prose-checks';
+import { CALLOUTS } from './rehype-prose';
 
 const warnings = (markdown: string) =>
   findProseWarnings(unified().use(remarkParse).use(remarkGfm).parse(markdown));
@@ -27,5 +32,18 @@ describe('prose checks', () => {
     const found = warnings(`| h |\n| - |\n| ${over} |`);
     expect(found).toHaveLength(1);
     expect(found[0]?.message).toContain('43 units');
+  });
+
+  it('PC4: only the callout kinds rehype-prose renders pass', () => {
+    const kinds = Object.keys(CALLOUTS);
+    expect(
+      findUnknownCallouts('> [!NOTE]\n> ok\n\n> [!WARNING]\n> ok', kinds),
+    ).toEqual([]);
+    expect(findUnknownCallouts('text\n> [!TIP]\n> no', kinds)).toEqual([
+      {
+        line: 2,
+        message: 'callout [!TIP] is not rendered; use [!NOTE] or [!WARNING]',
+      },
+    ]);
   });
 });

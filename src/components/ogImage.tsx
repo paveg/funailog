@@ -7,30 +7,24 @@ import { emojiSrc } from '@/components/emojiSrc';
 import { categoryLabel } from '@/lib/categories';
 import { categoryStyle } from '@/lib/category-style';
 import { displayWidth } from '@/lib/heading-rules';
-
-// OG image in the paper design: the post's topic emoji on its category tint
-// (src/lib/topics.ts, src/lib/category-style.ts) above the title, ink on
-// white, the site and date along the bottom. Rendered at build time with
-// vendored Twemoji; no network access.
+import { readTokens } from '@/lib/theme-contrast';
 
 const fontData = readFileSync('./src/assets/LineSeedJP-Bold.ttf');
 const logoBuffer = readFileSync('./src/assets/logo_512.png');
 const logoSrc = `data:image/png;base64,${logoBuffer.toString('base64')}`;
 
-// theme.css light palette
-const BG = '#ffffff';
-const FG = '#1a1a1a';
-const MUTED = '#5c5c5c';
+const light = readTokens(
+  readFileSync('./src/styles/theme.css', 'utf-8'),
+  ':root',
+);
+const BG = light['background'];
+const FG = light['foreground'];
+const MUTED = light['muted-foreground'];
 
 const WIDTH = 1200;
 const HEIGHT = 630;
 const PADDING = 72;
 
-/**
- * The largest title size that fits in three lines. A title within the 32-unit
- * rule (heading-rules.ts) fits two lines at 64px; longer legacy titles step
- * down. Units: full-width = 1, half-width = 0.55 (displayWidth).
- */
 export const titleFontSize = (title: string): number => {
   const units = displayWidth(title);
   const perLine = (size: number) => (WIDTH - PADDING * 2) / size;
@@ -143,7 +137,6 @@ const ogImage = async (
 
 export default ogImage;
 
-/** List thumbnail for a post without a photo: its emoji on the category tint. */
 export const emojiThumbnail = async (
   emoji: string,
   category: string | undefined,

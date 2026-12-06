@@ -1,7 +1,3 @@
-// Post emoji are drawn from vendored Twemoji SVGs (src/assets/emoji/), so the
-// list thumbnail and the OG card look the same on every device and the build
-// needs no network. `bun run emoji:add 🎧` downloads one.
-
 export const EMOJI_DIR = 'src/assets/emoji';
 
 /** Twemoji's file name: code points in hex joined by "-", without U+FE0F unless a ZWJ sequence. */
@@ -13,7 +9,6 @@ export const emojiFileName = (emoji: string): string => {
   return `${kept.join('-')}.svg`;
 };
 
-/** One emoji: a single grapheme that is pictographic. */
 export const isSingleEmoji = (value: string): boolean => {
   const graphemes = [
     ...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(value),

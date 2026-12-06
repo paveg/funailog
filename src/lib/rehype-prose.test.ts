@@ -39,7 +39,6 @@ describe('tables', () => {
     );
     expect(html).toContain('<th class="num">月額</th>');
     expect(html).toContain('<td data-label="月額" class="num">5,700円</td>');
-    // 備考 mixes text and numbers, so it keeps the author's alignment.
     expect(html).toContain('<th align="left">備考</th>');
     expect(html).not.toContain('data-label="備考" class="num"');
   });
@@ -115,7 +114,6 @@ describe('footnotes', () => {
     expect(html).toContain(
       '<span id="fn-popover-a" popover="auto" class="footnote-popover">注の <em>中身</em>。 <a href="#user-content-fn-a" class="footnote-popover-list">脚注一覧</a></span>',
     );
-    // The list at the end still links back to the reference.
     expect(html).toContain('href="#user-content-fnref-a"');
   });
 

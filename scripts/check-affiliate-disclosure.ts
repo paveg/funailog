@@ -4,9 +4,6 @@
  *
  * 収益リンクを含む記事に「アフィリエイトリンク（広告）を含みます」の表記が
  * なければ失敗させる。ステマ規制対応を CI で担保するためのもの。
- *
- * Usage:
- *   bun scripts/check-affiliate-disclosure.ts
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';

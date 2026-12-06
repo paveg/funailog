@@ -7,9 +7,7 @@ import { formatDate } from '@/lib/utils';
 
 export type Props = {
   post: UnifiedPost;
-  /** Heading level of the post title; h2 under a page h1, h3 under a section h2. */
   as?: 'h2' | 'h3';
-  /** Load the thumbnail eagerly (the first rows above the fold). */
   eager?: boolean;
 };
 

@@ -28,7 +28,6 @@ export const metaCollection = defineCollection({
             associateId: z.string(),
           })
           .optional(),
-        /** ValueCommerce IDs for Yahoo!ショッピング MyLink links. */
         yahoo: z
           .object({
             sid: z.string(),

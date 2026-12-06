@@ -3,9 +3,6 @@ import type { CollectionEntry } from 'astro:content';
 
 import { displayHeading } from '@/lib/posts';
 
-// Series navigation. mode="end": previous / next rows at the end of the
-// article (the main path for readers going through a series). mode="rail":
-// every post in the series, for the desktop right rail.
 export type Props = {
   mode: 'end' | 'rail';
   series: { id: string; title: string };

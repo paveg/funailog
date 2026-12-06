@@ -328,7 +328,10 @@ app.post(
 ```ts
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi';
 import { problemDetailsHandler } from 'hono-problem-details';
-import { problemDetailsResponse, createProblemDetailsSchema } from 'hono-problem-details/openapi';
+import {
+  problemDetailsResponse,
+  createProblemDetailsSchema,
+} from 'hono-problem-details/openapi';
 
 const app = new OpenAPIHono();
 app.onError(problemDetailsHandler());
@@ -415,7 +418,11 @@ problemDetailsHandler({
   // カスタムエラーのマッピング
   mapError: (error) => {
     if (error instanceof DatabaseError) {
-      return { status: 503, title: 'Service Unavailable', detail: 'Database is down' };
+      return {
+        status: 503,
+        title: 'Service Unavailable',
+        detail: 'Database is down',
+      };
     }
     return undefined; // デフォルト処理にフォールバック
   },

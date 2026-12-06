@@ -1,8 +1,4 @@
-/**
- * A fetched page title worth showing on a link card. Error pages and bot
- * walls ("Error: 404", "Just a moment...") are not: the card shows the URL.
- */
-const UNUSABLE = [
+const ERROR_PAGE_TITLES = [
   /^\s*$/,
   /^error\b/i,
   /^\s*40[34]\b/,
@@ -14,9 +10,10 @@ const UNUSABLE = [
 ];
 
 export const usableTitle = (title: string | undefined): string | undefined =>
-  title && !UNUSABLE.some((pattern) => pattern.test(title)) ? title : undefined;
+  title && !ERROR_PAGE_TITLES.some((pattern) => pattern.test(title))
+    ? title
+    : undefined;
 
-/** The card's fallback label: host and path, without the query or hash. */
 export const urlLabel = (href: string): string => {
   const url = new URL(href);
   const path = decodeURIComponent(url.pathname).replace(/\/$/, '');

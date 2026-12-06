@@ -2,7 +2,6 @@ import { categoryLabel } from './categories';
 
 export type NavItem = { label: string; href: string; count: number };
 
-/** Category chips above a post list: "all" first, then each category by post count. */
 export const categoryNav = (
   categories: readonly (string | undefined)[],
   allLabel: string,
@@ -24,12 +23,10 @@ export const categoryNav = (
   ];
 };
 
-/** Tags with at least this many posts are indexed; a one-post tag page repeats its post. */
 export const MIN_INDEXED_TAG_POSTS = 2;
 
 export type TagCount = { tag: string; count: number };
 
-/** Every tag with its post count, most used first. */
 export const tagCounts = (
   tagLists: readonly (readonly string[])[],
 ): TagCount[] => {

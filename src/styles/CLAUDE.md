@@ -2,19 +2,9 @@
 
 Tailwind v4 の CSS-first 構成。
 テーマ（色・フォント・トークン）は `theme.css` の `:root` / `.dark` トークンを編集する。
-ルートの `tailwind.config.mjs` は読み込まれていないので触らない。
 
-## Tokens (renew "paper" design)
-
-- Every colour is a hex token in `theme.css` (`:root` light, `.dark` dark).
-  `src/lib/theme-contrast.test.ts` checks text pairs at 4.5:1 and control outlines (`--input`,
-  `--ring`) at 3:1 in both themes; add a pair there when you add a colour that text sits on.
-- `--border` is a decorative rule between rows. A control's only edge uses `--input`.
-- Type scale `--text-caption` (13px, the floor) to `--text-h1`; headings are sized so the limits in
-  `src/lib/heading-rules.ts` fit on one line. `--measure` (40em) is the article column, `--target` the
-  tap target (48px, 40px with a mouse only).
-- Device fonts only (`--font-body`, `--font-code`); no web font is downloaded. The OG image embeds
-  `src/assets/LineSeedJP-Bold.ttf` itself, and `src/components/ogImage.tsx` hard-codes its colours.
+A colour that text sits on gets a pair in `src/lib/theme-contrast.test.ts`. `--border` is only a
+decorative rule between rows; a control's only edge uses `--input`.
 
 ## import 経路
 

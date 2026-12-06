@@ -9,8 +9,6 @@
     article {
       /* prose with responsive font size */
       @apply prose dark:prose-invert max-w-none flex-grow break-words;
-      /* 16px on every screen: 14px body text was tiring on a phone. Body
-         text uses the full foreground colour, not the plugin's grey. */
       @apply text-base;
       --tw-prose-body: var(--foreground);
       --tw-prose-bullets: var(--muted-foreground);
@@ -116,8 +114,6 @@
       h4,
       h5,
       h6 {
-        /* The "#" link only shows on hover; on touch it would be an invisible
-           tap target, so it is not rendered there (headings keep their ids). */
         @media (hover: none) {
           a:has(> span.heading-link-icon) {
             display: none;
@@ -155,8 +151,6 @@
           text-decoration-color: currentColor;
         }
       }
-      /* Inline code: a light tint, regular weight (the plugin's bold made
-         every identifier shout). */
       & :not(pre) > code {
         @apply bg-muted font-code rounded px-1 py-0.5;
         font-size: max(0.875em, var(--text-caption));
@@ -177,8 +171,6 @@
       & pre.mermaid {
         @apply bg-transparent p-0;
       }
-      /* Quotes: a rule on the left, no surface. A last paragraph that starts
-         with "— " is the source line (rehype-prose.ts). */
       & blockquote {
         @apply my-6 not-italic;
         border-inline-start: 2px solid var(--border);
@@ -203,7 +195,6 @@
         }
       }
 
-      /* Callouts: only 補足 (note) and 注意 (warning). */
       & .callout {
         @apply my-6;
         padding: var(--space-3) var(--space-4);
@@ -234,7 +225,6 @@
         }
       }
 
-      /* External links: ↗ after the text; the hidden label says so in words. */
       & .external-mark {
         margin-inline-start: 0.15em;
         font-size: max(0.8em, var(--text-caption));
@@ -242,7 +232,6 @@
         display: inline-block;
       }
 
-      /* Link cards: one line, title and host, no image. */
       & .link-card {
         @apply my-4 flex items-baseline;
         gap: var(--space-2);
@@ -300,13 +289,10 @@
         }
       }
 
-      /* Superscripts (exponents, footnote numbers) stay at the 13px floor. */
       & sup {
         font-size: var(--text-caption);
       }
 
-      /* Footnotes: the number opens the note in place (popover); the list at
-         the end stays for reading all notes and for no-popover browsers. */
       & .footnote-ref {
         min-width: 24px;
         min-height: 24px;
@@ -359,7 +345,6 @@
         }
       }
 
-      /* Tables (rehype-prose.ts sets the classes) */
       & .table-wrapper {
         @apply my-6;
       }
@@ -388,7 +373,6 @@
         font-variant-numeric: tabular-nums;
       }
 
-      /* 3+ columns: scroll sideways, first column stays, cells wrap at 14em. */
       & .table-scroll {
         overflow-x: auto;
         margin-inline: calc(-1 * var(--gutter));
@@ -422,7 +406,6 @@
         }
       }
 
-      /* 2 columns: label/value pairs on a phone, a plain table when wide. */
       @media (max-width: 47.99em) {
         & .table-stack {
           & thead {

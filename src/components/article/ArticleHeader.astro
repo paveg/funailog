@@ -23,7 +23,6 @@ export type Props = {
 const { post, minRead, seriesInfo } = Astro.props;
 const { published, lastUpdated, category, ai } = post.data;
 const t = useTranslations(defaultLang);
-// `none` needs no label: the reader assumes a person wrote it.
 const aiLabel =
   ai === 'assisted' || ai === 'drafted' ? t(`article.ai.${ai}`) : undefined;
 
@@ -33,7 +32,6 @@ const { collection } = post;
 const hasDistinctUpdate = !!lastUpdatedOnly && lastUpdatedOnly !== dateOnly;
 ---
 
-{/* Same plain caption line as a post row's meta: no badge box, no icons. */}
 <div class="text-muted-foreground my-4 space-y-1 text-sm">
   <p class="article-meta m-0">
     <a href={`/${collection}/categories/${category}/`}>

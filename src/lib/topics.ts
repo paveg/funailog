@@ -1,8 +1,3 @@
-// Every post belongs to one topic; the topic's emoji is the post's picture on
-// list thumbnails and the OG card (vendored Twemoji, src/assets/emoji/).
-// Ryota 2026-12-06: one emoji per topic, not one per post, so the lists look
-// of a piece. Add a topic here (and `bun run emoji:add`) before using it.
-
 export const TOPICS = {
   infra: { emoji: '☸️', label: 'インフラ・運用' },
   backend: { emoji: '🧱', label: 'API・バックエンド' },

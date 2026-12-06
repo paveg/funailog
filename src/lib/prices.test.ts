@@ -93,7 +93,6 @@ describe('formatYen', () => {
     expect(formatYen(980)).toBe('¥980');
   });
 
-  // Law: the label reads back as the number (naive model: strip ¥ and commas).
   it('round-trips through a naive parser', () => {
     fc.assert(
       fc.property(fc.integer({ min: 1, max: 99_999_999 }), (yen) => {
@@ -107,7 +106,6 @@ describe('formatYen', () => {
 
 describe('priceDateLabel', () => {
   it('uses the Japan date', () => {
-    // 23:30 UTC on 5 Dec is 08:30 JST on 6 Dec.
     expect(priceDateLabel(new Date('2026-12-05T23:30:00Z'))).toBe(
       '12月6日時点',
     );
@@ -117,7 +115,6 @@ describe('priceDateLabel', () => {
     expect(priceDateLabel(new Date('2026-12-31T15:00:00Z'))).toBe('1月1日時点');
   });
 
-  // Law: agrees with Intl's Asia/Tokyo calendar (a different implementation).
   it('matches Intl in Asia/Tokyo', () => {
     const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: 'Asia/Tokyo',
@@ -232,7 +229,6 @@ describe('cheapestYahooHit', () => {
     expect(cheapestYahooHit([first, { ...hit(100), url: 'x' }])).toBe(first);
   });
 
-  // Law: agrees with a naive model (sort a copy by price, take the first).
   it('matches sorting by price', () => {
     fc.assert(
       fc.property(
@@ -287,7 +283,6 @@ describe('isJan', () => {
     expect(isJan('')).toBe(false);
   });
 
-  // Law: changing any one digit of a valid code breaks the check.
   it('catches every single-digit change', () => {
     fc.assert(
       fc.property(

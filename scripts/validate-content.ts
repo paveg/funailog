@@ -1,24 +1,4 @@
 #!/usr/bin/env bun
-/**
- * Blog content validator — catches issues that only surface at build/render time.
- *
- * Checks:
- * 1. Frontmatter schema (required fields, valid category enum, date format)
- * 2. MDX parse errors (syntax issues caught before build)
- * 3. Broken emphasis (** rendered as literal text instead of bold)
- * 4. Internal links (broken paths, missing posts, links from published posts to drafts)
- * 5. Disclosure (real name, MAC address, global IPv6 address, email address)
- * 6. Topic: one of src/lib/topics.ts (its emoji is the post's picture)
- * 7. Title and heading lengths (src/lib/heading-rules.ts); existing posts are listed in
- *    heading-rules.allow.json until they are rewritten
- * 8. Japanese text: number spacing (src/lib/ja-spacing.ts), katakana spelling
- *    (src/lib/ja-terms.ts); fix with `bun run fix:ja`
- * 9. Tags: no renamed tag names, no tag spelled two ways (src/lib/tags.ts)
- *
- * Usage:
- *   bun run lint:content                    # All blog MDX files
- *   bun run lint:content src/content/blog/2026/my-post.mdx  # Specific files
- */
 
 import { readFileSync, existsSync } from 'node:fs';
 import { globSync } from 'node:fs';
@@ -35,7 +15,11 @@ import {
 import { findHeadingViolations } from '../src/lib/heading-rules';
 import { hasNumberSpacing } from '../src/lib/ja-spacing';
 import { findKatakanaTerms } from '../src/lib/ja-terms';
-import { findProseWarnings } from '../src/lib/prose-checks';
+import {
+  findProseWarnings,
+  findUnknownCallouts,
+} from '../src/lib/prose-checks';
+import { CALLOUTS } from '../src/lib/rehype-prose';
 import { isRemoteImage } from '../src/lib/remote-images';
 import { tagProblems } from '../src/lib/tags';
 import { isTopic, TOPIC_IDS } from '../src/lib/topics';
@@ -99,7 +83,6 @@ function validateFrontmatter(
     });
   }
 
-  // ai: required for new posts (src/lib/ai-disclosure.ts)
   const published =
     data.published instanceof Date
       ? data.published
@@ -266,7 +249,9 @@ const allTags = globSync('src/content/blog/*/*.mdx').flatMap((file) => {
   return Array.isArray(data?.tags) ? data.tags.map(String) : [];
 });
 
-/** Post id (`{year}/{slug}`) → violation keys accepted for that post. */
+// The allow list holds only posts that predate the heading rules (PR #243).
+const HEADING_RULES_SINCE = new Date('2026-12-05');
+
 const headingAllowList: Record<string, string[]> = JSON.parse(
   readFileSync('heading-rules.allow.json', 'utf-8'),
 );
@@ -288,13 +273,13 @@ async function findJaTextIssues(mdxBody: string) {
       if (hasNumberSpacing(node.value)) {
         found.push({
           line: node.position?.start.line ?? 0,
-          text: `number spacing: "${node.value.slice(0, 40)}"`,
+          text: `number spacing: "${node.value.slice(0, 40)}" (bun run fix:ja)`,
         });
       }
       for (const { found: term, canonical } of findKatakanaTerms(node.value)) {
         found.push({
           line: node.position?.start.line ?? 0,
-          text: `write ${canonical}, not ${term}`,
+          text: `write ${canonical}, not ${term} (bun run fix:ja)`,
         });
       }
     });
@@ -317,7 +302,6 @@ async function findProseShapeWarnings(mdxBody: string) {
       .parse(mdxBody);
     return findProseWarnings(tree);
   } catch {
-    // MDX parse errors are reported separately
     return [];
   }
 }
@@ -440,6 +424,21 @@ async function validateFile(filePath: string): Promise<FileResult> {
   }
 
   // 3. Broken emphasis
+  for (const { line, message } of findUnknownCallouts(
+    body,
+    Object.keys(CALLOUTS),
+  )) {
+    result.errors.push(`line ~${line}: ${message}`);
+  }
+
+  for (const [card] of body.matchAll(/<AffiliateCard[\s\S]*?\/>/g)) {
+    if (/\bprice\s*:/.test(card)) {
+      result.errors.push(
+        'AffiliateCard: remove the typed price; prices come from the shop APIs at build time',
+      );
+    }
+  }
+
   const emphasisIssues = await findBrokenEmphasis(body);
   for (const issue of emphasisIssues) {
     result.errors.push(
@@ -447,12 +446,19 @@ async function validateFile(filePath: string): Promise<FileResult> {
     );
   }
 
-  // 6. Title and heading lengths
   if (data && typeof data.title === 'string') {
     const postId = rel
       .replace(/^src\/content\/blog\//, '')
       .replace(/\.mdx$/, '');
     const allowed = new Set(headingAllowList[postId] ?? []);
+    if (
+      allowed.size > 0 &&
+      new Date(String(data.published)) >= HEADING_RULES_SINCE
+    ) {
+      result.errors.push(
+        'heading-rules.allow.json lists a post published after the heading rules; fix its headings instead',
+      );
+    }
     const found = findHeadingViolations({
       title: data.title,
       heading: typeof data.heading === 'string' ? data.heading : undefined,
@@ -472,12 +478,12 @@ async function validateFile(filePath: string): Promise<FileResult> {
     }
   }
 
-  // 8. Japanese text (bun run fix:ja): no space between numbers and Japanese,
-  // one spelling per katakana term (src/lib/ja-terms.ts)
   for (const key of ['title', 'heading', 'description'] as const) {
     const value = data?.[key];
     if (typeof value === 'string' && hasNumberSpacing(value)) {
-      result.errors.push(`number spacing in ${key}: "${value}"`);
+      result.errors.push(
+        `number spacing in ${key}: "${value}" (bun run fix:ja)`,
+      );
     }
   }
   const proseFields = [
@@ -486,7 +492,9 @@ async function validateFile(filePath: string): Promise<FileResult> {
   ].filter((value): value is string => typeof value === 'string');
   for (const value of proseFields) {
     for (const { found, canonical } of findKatakanaTerms(value)) {
-      result.errors.push(`frontmatter: write ${canonical}, not ${found}`);
+      result.errors.push(
+        `frontmatter: write ${canonical}, not ${found} (bun run fix:ja)`,
+      );
     }
   }
   for (const problem of tagProblems(
@@ -499,14 +507,12 @@ async function validateFile(filePath: string): Promise<FileResult> {
     result.errors.push(`line ~${line}: ${text}`);
   }
 
-  // 9. Images live in src/assets (bun scripts/localize-images.ts)
   for (const { line, url } of await findRemoteImages(body)) {
     result.errors.push(
       `remote image at line ~${line}: ${url} (put it in src/assets)`,
     );
   }
 
-  // 7. Prose shape (warnings): list depth and long table cells
   for (const { line, message } of await findProseShapeWarnings(body)) {
     result.warnings.push(`prose at line ~${line}: ${message}`);
   }

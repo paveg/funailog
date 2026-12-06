@@ -4,9 +4,6 @@ import { visit } from 'unist-util-visit';
 import type { Element, ElementContent, Root } from 'hast';
 import type { Plugin } from 'unified';
 
-// Body parts for articles (tables, quotes, callouts, footnotes).
-// Every part works without JavaScript; prose.css styles the classes set here.
-
 const isElement = (node: unknown, tagName?: string): node is Element =>
   typeof node === 'object' &&
   node !== null &&
@@ -22,12 +19,6 @@ const addClass = (node: Element, name: string) => {
   node.properties.className = [...list, name];
 };
 
-// ---------------------------------------------------------------------------
-// Tables
-// ---------------------------------------------------------------------------
-
-// A cell that holds only a number (with an optional sign, currency and unit)
-// is right-aligned so digits line up.
 const NUMBER_CELL =
   /^[-+±]?[¥$€]?\d[\d,]*(?:\.\d+)?\s*(?:%|円|ms|s|秒|分|時間|KB|MB|GB|TB|kg|g|km|m|mm|W|件|個|回|倍|x|×)?$/i;
 
@@ -53,11 +44,6 @@ export const columnCount = (table: Element): number =>
     ),
   );
 
-/**
- * Two-column tables stack as label/value pairs on a phone (`table-stack`).
- * Wider tables scroll sideways in a focusable region with a sticky first
- * column (`table-scroll`). All-number columns get `num`.
- */
 export const rehypeTables: Plugin<[], Root> = () => (tree) => {
   visit(tree, 'element', (node, index, parent) => {
     if (node.tagName !== 'table' || index === undefined || !parent) return;
@@ -78,9 +64,6 @@ export const rehypeTables: Plugin<[], Root> = () => (tree) => {
       });
     }
 
-    // A column right-aligns only when every body cell in it is a number, so
-    // a column never mixes alignments. This overrides the Markdown alignment
-    // (`:--`), which authors often set by habit.
     labels.forEach((_, column) => {
       const cells = bodyCells.flatMap((row) => row[column] ?? []);
       if (
@@ -118,11 +101,7 @@ export const rehypeTables: Plugin<[], Root> = () => (tree) => {
   });
 };
 
-// ---------------------------------------------------------------------------
-// Quotes and callouts
-// ---------------------------------------------------------------------------
-
-const CALLOUTS = {
+export const CALLOUTS = {
   NOTE: { className: 'callout-note', label: '補足' },
   WARNING: { className: 'callout-warning', label: '注意' },
 } as const;
@@ -132,7 +111,6 @@ const CALLOUT_MARKER = /^\[!(NOTE|WARNING)\][ \t]*\n?/;
 const firstParagraph = (node: Element): Element | undefined =>
   elementChildren(node).find((child) => child.tagName === 'p');
 
-/** Removes the `[!NOTE]` marker; returns the callout kind it named. */
 const takeCalloutMarker = (
   blockquote: Element,
 ): keyof typeof CALLOUTS | undefined => {
@@ -153,11 +131,6 @@ const takeCalloutMarker = (
 
 const QUOTE_SOURCE = /^[—―]\s*/;
 
-/**
- * `> [!NOTE]` and `> [!WARNING]` (GitHub's alert syntax) become 補足 and 注意
- * callouts; no other kinds exist. In a plain quote, a last paragraph that
- * starts with "— " is the source line.
- */
 export const rehypeQuotes: Plugin<[], Root> = () => (tree) => {
   visit(tree, 'element', (node, index, parent) => {
     if (node.tagName !== 'blockquote' || index === undefined || !parent) return;
@@ -197,13 +170,8 @@ export const rehypeQuotes: Plugin<[], Root> = () => (tree) => {
   });
 };
 
-// ---------------------------------------------------------------------------
-// Footnotes
-// ---------------------------------------------------------------------------
-
 const FOOTNOTE_PREFIX = '#user-content-fn-';
 
-/** Inline content of a footnote definition, without its back links. */
 const footnoteContent = (item: Element): ElementContent[] => {
   const parts: ElementContent[] = [];
   for (const child of elementChildren(item)) {
@@ -220,11 +188,6 @@ const footnoteContent = (item: Element): ElementContent[] => {
   return parts;
 };
 
-/**
- * Each footnote reference becomes a button that opens the note in place
- * (HTML popover: no JavaScript, light dismiss, Esc closes). The list at the
- * end of the article stays, and its back links still land on the reference.
- */
 export const rehypeFootnotePopovers: Plugin<[], Root> = () => (tree) => {
   const definitions = new Map<string, Element>();
   visit(tree, 'element', (node) => {

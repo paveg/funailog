@@ -23,7 +23,6 @@ export const contrastRatio = (a: string, b: string): number => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-/** Hex custom properties declared directly in the first block that opens with `selector {`. */
 export const readTokens = (
   css: string,
   selector: string,

@@ -4,12 +4,6 @@
 /* ─── Dark mode: class strategy ────────────────────────── */
 @custom-variant dark (&:is(.dark *));
 
-/* ─── Design tokens ───────────────────────────────────── */
-/*
- * "Paper" design (renew): ink on white, one link colour, lines instead of surfaces.
- * Colours are hex so src/lib/theme-contrast.test.ts can check every text pair against
- * WCAG 2.2 (text 4.5:1, control outlines 3:1). Change a colour, then run `bun run test`.
- */
 :root {
   color-scheme: light;
 
@@ -30,9 +24,7 @@
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
 
-  /* Decorative rules between rows; never the only edge of a control. */
   --border: #ececec;
-  /* Outline of a control (button, chip, card link, input): 3:1 on the background. */
   --input: #888888;
   --ring: #1f4fa0;
   --hover: #f4f4f2;
@@ -54,7 +46,6 @@
   --surface-sunken: #f4f4f2;
   --border-elevated: transparent;
 
-  /* Lines, not shadows: shadows stay for floating layers (menus, dialogs) only. */
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.06);
   --shadow: 0 2px 8px rgb(0 0 0 / 0.08);
@@ -66,20 +57,18 @@
   --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
 
-  /* Type scale (px values at the default 16px root). Nothing under --text-caption. */
-  --text-caption: 0.8125rem; /* 13px: captions, meta */
-  --text-small: 0.875rem; /* 14px: tables, notes */
-  --text-body: 1.0625rem; /* 17px: article body */
-  --text-h3: 1.125rem; /* 18px, one line: H3 <= 18 units */
-  --text-h2: 1.3125rem; /* 21px, one line: H2 <= 16 units */
-  --text-h1: 1.375rem; /* 22px, one line: heading <= 15 units */
+  --text-caption: 0.8125rem;
+  --text-small: 0.875rem;
+  --text-body: 1.0625rem;
+  --text-h3: 1.125rem;
+  --text-h2: 1.3125rem;
+  --text-h1: 1.375rem;
   --leading-body: 1.85;
   --leading-heading: 1.5;
 
-  /* Layout */
-  --measure: 40em; /* article column: about 40 Japanese characters */
+  --measure: 40em;
   --gutter: 1.25rem;
-  --target: 48px; /* tap target; never under 44px */
+  --target: 48px;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -95,7 +84,7 @@
 
 @media (min-width: 48em) {
   :root {
-    --text-h1: 2.125rem; /* 34px on wide screens */
+    --text-h1: 2.125rem;
     --text-h2: 1.5rem;
     --gutter: 2rem;
   }
@@ -103,7 +92,7 @@
 
 @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
   :root {
-    --target: 40px; /* mouse or trackpad only (WCAG 2.5.8 floor is 24px) */
+    --target: 40px;
   }
 }
 
@@ -191,7 +180,6 @@
   --color-border-elevated: var(--border-elevated);
 
   /* Typography */
-  /* Device fonts only: no web font download (page speed). OG images embed their own font. */
   --font-body:
     -apple-system, BlinkMacSystemFont, 'Hiragino Sans',
     'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', system-ui,
@@ -219,7 +207,6 @@
   --duration-normal: var(--duration-normal);
 
   /* Font sizes */
-  /* Nothing under 13px: Tailwind's text-xs and text-2xs map to --text-caption. */
   --text-xs: var(--text-caption);
   --text-xs--line-height: 1.25rem;
   --text-2xs: var(--text-caption);
