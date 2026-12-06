@@ -35,7 +35,7 @@ https://developers.google.com/analytics/devguides/reporting/data/v1?hl=ja
 
 ### ライブラリの準備
 
-今回はNext.js + TypeScriptで実装していきます。好きなパッケージマネージャでインストールしましょう。
+今回はNext.js + TypeScriptで実装していきます。好きなパッケージマネージャーでインストールしましょう。
 
 ```bash
 npm install @google-analytics/data
@@ -212,8 +212,8 @@ export const fetchPopularPosts = async (
 { value: '/about', oneValue: 'value' } { value: '24', oneValue: 'value' }
 ```
 
-上記のデータから記事データのみでフィルタしたいので`dimensionFilter` の部分に正規表現を入れます。
-フィルタに利用する `MatchType` には `FULL_REGEXP` を利用しています。
+上記のデータから記事データのみでフィルターしたいので`dimensionFilter` の部分に正規表現を入れます。
+フィルターに利用する `MatchType` には `FULL_REGEXP` を利用しています。
 
 ```typescript
 namespace StringFilter {

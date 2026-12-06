@@ -1,7 +1,7 @@
 ---
 title: 'Apple Silicon Mac で Kubernetes The Hard Way 2026年版 - Tier 1深堀り編 + 公式の隠れたバグ G25'
 heading: 'K8s Hard Way: 深堀り編'
-description: 'シリーズ Part 3。完走したクラスタで etcd backup/restore (Tier 1 B) と CoreDNS 手動 deploy (Tier 1 A) を行う。CoreDNS が READY 0/1で停滞した原因は Hard Way 2024公式テンプレート2ファイル間の Service CIDR 不整合 (G25) という、上流バグだった。lima 関係なく踏む。'
+description: 'シリーズ Part 3。完走したクラスターで etcd backup/restore (Tier 1 B) と CoreDNS 手動 deploy (Tier 1 A) を行う。CoreDNS が READY 0/1で停滞した原因は Hard Way 2024公式テンプレート2ファイル間の Service CIDR 不整合 (G25) という、上流バグだった。lima 関係なく踏む。'
 published: 2026-04-30
 tags:
   - Kubernetes
@@ -18,7 +18,7 @@ seriesOrder: 3
 
 [Part 1](/blog/2026/kubernetes-hard-way-apple-silicon-part1-environment) で環境構築、[Part 2](/blog/2026/kubernetes-hard-way-apple-silicon-part2-bootstrap) で Hard Way Chapter 1-12完走まで来ました。Part 3は完走後の**深堀り** です。テーマは3つ:
 
-- Tier 1 B: etcd backup/restore (動いてる K8s クラスタの etcd を入れ替えても state が生き残るか)
+- Tier 1 B: etcd backup/restore (動いてる K8s クラスターの etcd を入れ替えても state が生き残るか)
 - Tier 1 A: CoreDNS 手動 deploy (Hard Way には CoreDNS が無いので、kubeadm が裏でやっている工程を素手で経験する)
 - G25: Hard Way 2024の **上流バグ** (cert SAN と Service CIDR の不整合)
 
@@ -26,7 +26,7 @@ seriesOrder: 3
 
 ## 完走後の観察: kubeadm が隠しているもの
 
-Tier 1に入る前に少しだけクラスタを観察します。CKA の Troubleshooting 視点で「普段 kubeadm が裏でやっていることが、Hard Way だとどう見えるか」を確認するパートです。
+Tier 1に入る前に少しだけクラスターを観察します。CKA の Troubleshooting 視点で「普段 kubeadm が裏でやっていることが、Hard Way だとどう見えるか」を確認するパートです。
 
 最初に `default/kubernetes` Service の正体:
 
@@ -58,11 +58,11 @@ kubectl auth can-i create pods --as=system:node:node-0
 
 kubelet (`system:node:<name>`) は任意の Pod 作成権限を持たない。これが「kubelet が compromise されても他ノードに横展開できない」セキュリティモデルで、`Node Authorizer + NodeRestriction` admission plugin の効果です。
 
-クラスタが動いた後に何が起きているかを素手で観察すると、CKA の Troubleshooting で問われるレイヤが見えてきます。
+クラスターが動いた後に何が起きているかを素手で観察すると、CKA の Troubleshooting で問われるレイヤーが見えてきます。
 
 ## Tier 1 B: etcd backup / restore で G24 を踏む
 
-CKA の Troubleshooting 30%に直結する重要訓練。動いてる K8s クラスタの etcd を入れ替えて state が生き残るか確認するシナリオです。
+CKA の Troubleshooting 30%に直結する重要訓練。動いてる K8s クラスターの etcd を入れ替えて state が生き残るか確認するシナリオです。
 
 ### Step 1: snapshot save
 
@@ -280,7 +280,7 @@ Tier 1 A までやると、Hard Way で出てくる CIDR が6つあると気付�
 | `10.200.1.0/24`    | node-1の **Pod CIDR**                     | (動作中の Pod なし)                                       |
 | `10.200.0.0/16`    | Pod CIDR の親 (各 node /24を切り出す範囲) | -                                                         |
 
-「Service IP は仮想 (kube-proxy が DNAT)、Pod IP は実体 (CNI/route で疎通)、物理 IP は別レイヤ」という3層構造は、自分の手で組むと腹落ちします。Service CIDR と Pod CIDR を混同していると CKA でも実務でもハマるので、ここで一度整理しておくと役に立ちます。
+「Service IP は仮想 (kube-proxy が DNAT)、Pod IP は実体 (CNI/route で疎通)、物理 IP は別レイヤー」という3層構造は、自分の手で組むと腹落ちします。Service CIDR と Pod CIDR を混同していると CKA でも実務でもハマるので、ここで一度整理しておくと役に立ちます。
 
 ## まとめ
 
@@ -306,7 +306,7 @@ Part 1の環境構築4時間 + Part 2の Hard Way 完走4時間 + Part 3の Tier
 
 これで Apple Silicon Mac × Hard Way × 2024版のシリーズは完結です。読みながら同じ場所で詰まっていた誰かの9.5時間を返せたら何より。
 
-次は TCP/IP マスタリング 入門編を読みつつ、`ip netns` + `iptables` で同じレイヤを1 VM 内で再現する実験編に進む予定 (これは別シリーズで)。
+次は TCP/IP マスタリング 入門編を読みつつ、`ip netns` + `iptables` で同じレイヤーを1 VM 内で再現する実験編に進む予定 (これは別シリーズで)。
 
 ---
 

@@ -3,7 +3,7 @@ title: 'Vercel の React Best Practices を個人開発アプリに適用した�
 heading: 'React 最適化で GC が22%増'
 description: Vercel の React Best Practices (Agent Skills) を read-it-later アプリ Tuck に適用したところ、GC イベントが22.3%増えました。計測結果と、このガイドラインが向く規模・向かない規模を実体験から整理します。
 published: 2026-01-15
-tags: ['React', 'Performance', 'Vercel', '個人開発', 'TypeScript']
+tags: ['React', 'パフォーマンス', 'Vercel', '個人開発', 'TypeScript']
 heroImage: ../../../assets/blog/2026/premature-optimization-react-best-practices/hero.jpg
 isPublished: true
 category: programming
@@ -56,7 +56,7 @@ Claude Code は `AGENTS.md` のルールに従って、以下のような最適�
 
 - `memo()` でコンポーネントをラップ
 - `useMemo()` で派生値をメモ化
-- `useCallback()` でイベントハンドラを安定化
+- `useCallback()` でイベントハンドラーを安定化
 - barrel import を直接 import に変更
 
 「Vercel のベストプラクティスに従った最適化」という安心感がありました。しかし...
@@ -99,7 +99,7 @@ Vercel が強調しているのは、「600ms の待機時間があれば、`use
 
 - コンポーネントを `memo()` でラップ
 - 派生値を `useMemo()` で計算
-- イベントハンドラを `useCallback()` で安定化
+- イベントハンドラーを `useCallback()` で安定化
 - barrel import を直接 import に変更
 
 「React のベストプラクティス」に従った最適化...のつもりでした。
@@ -188,7 +188,7 @@ export const CategoryChart = memo(function CategoryChart({
 
 ---
 
-### 2. useCallback() でハンドラを安定化
+### 2. useCallback() でハンドラーを安定化
 
 **Before（適用前）**
 
@@ -593,7 +593,7 @@ Vercel のガイドラインが効く場面と、逆効果になりやすい場�
 
 ## 補足: React Compiler について
 
-React Compiler（ビルド時にコンポーネントを解析するコンパイラで、React 本体とは別に導入する）を使うと、`memo()`, `useMemo()`, `useCallback()` 相当のメモ化を自動で入れてくれます。
+React Compiler（ビルド時にコンポーネントを解析するコンパイラーで、React 本体とは別に導入する）を使うと、`memo()`, `useMemo()`, `useCallback()` 相当のメモ化を自動で入れてくれます。
 
 ```tsx
 // React Compiler が有効な場合、これだけで最適化される

@@ -52,8 +52,19 @@ textlint（AI 文体検出）も MDX に対して走る。
 ### Number spacing
 
 No space between a number and Japanese text (「3年」, 「89%削減」, 「HTTP 400で」); spaces between
-Latin words and Japanese stay. `lint:content` errors on it; `bun run fix:ja-spacing` fixes it
+Latin words and Japanese stay. `lint:content` errors on it; `bun run fix:ja` fixes it
 (prose only, not code). Rule: `src/lib/ja-spacing.ts`.
+
+### Katakana and tags
+
+One spelling per katakana term: -er/-or/-ar words take ー (サーバー, ブラウザー, コンテナー),
+technical -y words do not (メモリ, カテゴリ). `lint:content` errors on the other spelling and
+`bun run fix:ja` fixes it. Rule and word list: `src/lib/ja-terms.ts`.
+
+Tags: the common Japanese word for an idea (シェル, パフォーマンス), the official spelling for a
+name (Ghostty, Dell). Reuse an existing tag (`/blog/tags/`). Renaming a tag moves its page: add
+it to `RENAMED_TAGS` in `src/lib/tags.ts` and its 301 lines to `public/_redirects` (tags.test.ts
+checks them). Categories keep their slugs; their labels live in `src/lib/categories.ts`.
 
 ### Body parts
 

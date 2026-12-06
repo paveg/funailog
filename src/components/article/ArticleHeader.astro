@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 
 import { defaultLang } from '@/i18n/ui';
 import { useTranslations } from '@/i18n/utils';
+import { categoryLabel } from '@/lib/categories';
 import { formatDate } from '@/lib/utils';
 
 export type Props = {
@@ -35,8 +36,8 @@ const hasDistinctUpdate = !!lastUpdatedOnly && lastUpdatedOnly !== dateOnly;
 {/* Same plain caption line as a post row's meta: no badge box, no icons. */}
 <div class="text-muted-foreground my-4 space-y-1 text-sm">
   <p class="article-meta m-0">
-    <a href={`/${collection}/categories/${category}/`} class="capitalize">
-      {category}
+    <a href={`/${collection}/categories/${category}/`}>
+      {categoryLabel(category)}
     </a>
     <time datetime={published.toISOString()}>{formatDate(published)}</time>
     {

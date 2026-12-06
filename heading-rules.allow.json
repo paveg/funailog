@@ -265,7 +265,7 @@
     "title",
     "h2:個人開発アプリに適用できるか試した",
     "h2:Vercel の React Best Practices とは",
-    "h3:2. useCallback() でハンドラを安定化",
+    "h3:2. useCallback() でハンドラーを安定化",
     "h3:3. barrel import を直接 import に変更",
     "h3:教訓: Premature Optimization is the Root of All Evil",
     "h3:Vercel の React Best Practices が有効な場面"

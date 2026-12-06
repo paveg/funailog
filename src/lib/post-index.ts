@@ -1,3 +1,5 @@
+import { categoryLabel } from './categories';
+
 export type NavItem = { label: string; href: string; count: number };
 
 /** Category chips above a post list: "all" first, then each category by post count. */
@@ -11,9 +13,9 @@ export const categoryNav = (
   }
   const items = [...counts]
     .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
-    .map(([label, count]) => ({
-      label,
-      href: `/blog/categories/${label}/`,
+    .map(([slug, count]) => ({
+      label: categoryLabel(slug),
+      href: `/blog/categories/${slug}/`,
       count,
     }));
   return [

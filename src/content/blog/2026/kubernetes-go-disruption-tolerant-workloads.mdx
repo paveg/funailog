@@ -214,7 +214,7 @@ podFailurePolicy:
 
 そのため期限の目安は、「（起動待ち + 処理時間）×（再実行の回数 + 1）+ 旧 Pod の終了 × 再実行の回数 + バックオフの合計」です。バックオフは指数バックオフで、10秒、20秒、40秒…と伸びます（上限は10分）[^job]。3回作り直せば合計70秒です。再開点を Pod の外に持っていれば、2回目以降の処理時間は短くなります。
 
-なお、Job の `restartPolicy` には `Never` と `OnFailure` があります。`OnFailure` は、コンテナが失敗したときに同じ Pod の中で再起動するだけです。ドレインや退避で Pod そのものが消える場合には効かず、代替 Pod は `restartPolicy` によらず Job コントローラーが作ります[^job]。`podFailurePolicy` を使うなら、`Never` が必須です。また、期限に達して `Failed` になった Job が、自動で再実行されることはありません[^job]。期限で止まった仕事をやり直すには、次の CronJob の実行など、Job の外の仕組みが必要です。
+なお、Job の `restartPolicy` には `Never` と `OnFailure` があります。`OnFailure` は、コンテナーが失敗したときに同じ Pod の中で再起動するだけです。ドレインや退避で Pod そのものが消える場合には効かず、代替 Pod は `restartPolicy` によらず Job コントローラーが作ります[^job]。`podFailurePolicy` を使うなら、`Never` が必須です。また、期限に達して `Failed` になった Job が、自動で再実行されることはありません[^job]。期限で止まった仕事をやり直すには、次の CronJob の実行など、Job の外の仕組みが必要です。
 
 ### バッチ処理：再開点を外に持つ
 

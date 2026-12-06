@@ -1,6 +1,7 @@
 ---
 import type { UnifiedPost } from '@/types/unified-post';
 
+import { categoryLabel } from '@/lib/categories';
 import { postThumbnailPath, THUMB_HEIGHT, THUMB_WIDTH } from '@/lib/og-image';
 import { formatDate } from '@/lib/utils';
 
@@ -23,7 +24,7 @@ const thumbnail = post.originalPost
   <a href={post.url} class="post-row-link group">
     <div class="min-w-0">
       <p class="post-row-meta">
-        {post.category && <span class="capitalize">{post.category}</span>}
+        {post.category && <span>{categoryLabel(post.category)}</span>}
         <time datetime={post.date.toISOString()}>
           {formatDate(post.date)}
         </time>

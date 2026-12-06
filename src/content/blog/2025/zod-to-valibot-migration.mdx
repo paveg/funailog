@@ -3,7 +3,7 @@ title: Cloudflare Workers × Hono プロジェクトで Zod から Valibot に�
 heading: 'Valibot 移行で89%軽くした'
 description: Cloudflare Workers のバンドルを小さくするため、スキーマバリデーションライブラリをZodからValibotに移行。ライブラリ分のサイズを約89%削った具体的な変換パターンと移行手順を解説します。
 published: 2025-12-06
-tags: ['Valibot', 'Cloudflare', 'Hono', 'PWA', 'Performance', 'TypeScript']
+tags: ['Valibot', 'Cloudflare', 'Hono', 'PWA', 'パフォーマンス', 'TypeScript']
 isPublished: true
 category: programming
 topic: backend
@@ -11,7 +11,7 @@ topic: backend
 
 ## はじめに
 
-バンドルサイズは、ブラウザに配るフロントエンドだけでなく、Cloudflare Workers のようなエッジで動くバックエンドでも気にしておきたい指標です。Workers ではバンドルが大きいほど起動に時間がかかります。
+バンドルサイズは、ブラウザーに配るフロントエンドだけでなく、Cloudflare Workers のようなエッジで動くバックエンドでも気にしておきたい指標です。Workers ではバンドルが大きいほど起動に時間がかかります。
 
 今回、サプリメント摂取管理アプリ「DailyDose」のAPIバックエンド（Cloudflare Workers + Hono）で使用していたスキーマバリデーションライブラリを Zod から Valibot に移行し、ライブラリ分のサイズを約89%削りました。
 

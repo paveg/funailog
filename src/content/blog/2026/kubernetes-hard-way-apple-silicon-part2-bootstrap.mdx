@@ -201,7 +201,7 @@ ssh root@server etcdctl member list
 # 6702b0a34e2cfd39, started, controller, http://127.0.0.1:2380, http://127.0.0.1:2379, false
 ```
 
-これで K8s の最下層 = 状態の永続化レイヤが動き始めました。
+これで K8s の最下層 = 状態の永続化レイヤーが動き始めました。
 
 ## Chapter 8: kube-apiserver が無言で死ぬ (G22)
 
@@ -309,7 +309,7 @@ kubectl exec -it $POD_NAME -- nginx -v
 # nginx version: nginx/1.29.8
 ```
 
-`kubeadm` で立てたクラスタなら自動でこの RBAC が入るので意識せずに済みますが、Hard Way は意図的に手動 apply を要求してきます。`kubeadm` の便利さの正体が分かる、いい題材です。
+`kubeadm` で立てたクラスターなら自動でこの RBAC が入るので意識せずに済みますが、Hard Way は意図的に手動 apply を要求してきます。`kubeadm` の便利さの正体が分かる、いい題材です。
 
 最後の Test 6 (NodePort Service) では:
 
@@ -350,7 +350,7 @@ Part 1の環境構築4時間と合わせて延べ8時間で Hard Way 完走。�
 - systemd unit のエラー切り分けは **flag dump を `grep` で剥がす** のが基本動作
 - `kube-apiserver-to-kubelet.yaml` の存在意義 (port-forward / logs / exec が動く理由)
 
-次の [Part 3](/blog/2026/kubernetes-hard-way-apple-silicon-part3-tier1-and-upstream-bug) では完走したクラスタを学習材料として深掘りします。Tier 1 B (etcd backup/restore で `etcdctl` から `etcdutl` への分離 G24)、Tier 1 A (CoreDNS 手動 deploy)、そして本シリーズの一番の見どころである Hard Way 2024公式の上流バグ G25 (cert SAN と Service CIDR 不整合) の分析を扱います。
+次の [Part 3](/blog/2026/kubernetes-hard-way-apple-silicon-part3-tier1-and-upstream-bug) では完走したクラスターを学習材料として深掘りします。Tier 1 B (etcd backup/restore で `etcdctl` から `etcdutl` への分離 G24)、Tier 1 A (CoreDNS 手動 deploy)、そして本シリーズの一番の見どころである Hard Way 2024公式の上流バグ G25 (cert SAN と Service CIDR 不整合) の分析を扱います。
 
 CoreDNS を deploy したら Pod が `READY 0/1` のまま進まず、原因を追うと公式テンプレート2ファイル間の値の不整合だった、という話です。
 

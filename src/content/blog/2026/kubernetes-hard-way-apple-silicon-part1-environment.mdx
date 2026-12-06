@@ -5,9 +5,9 @@ description: 'Apple Silicon Mac で Kelsey Hightower の Kubernetes The Hard Way
 published: 2026-04-28
 tags:
   - Kubernetes
-  - lima
+  - Lima
   - 開発環境
-  - 自宅サーバ
+  - 自宅サーバー
   - インフラ
 isPublished: true
 category: programming
@@ -22,7 +22,7 @@ import vmLayoutFigure from '../../../assets/blog/2026/k8s-hard-way-part1-vms.png
 
 ## はじめに
 
-[Kubernetes The Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way) は、Kelsey Hightower 氏による Kubernetes の手動構築チュートリアルで、コンポーネント (etcd / kube-apiserver / kubelet / etc.) を1つずつ自分の手で設定していきます。完成したクラスタを5分で用意する `kubeadm` とは正反対のアプローチで、`Pod が起動するまでに何が動いているか` を理解するための定番教材です。
+[Kubernetes The Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way) は、Kelsey Hightower 氏による Kubernetes の手動構築チュートリアルで、コンポーネント (etcd / kube-apiserver / kubelet / etc.) を1つずつ自分の手で設定していきます。完成したクラスターを5分で用意する `kubeadm` とは正反対のアプローチで、`Pod が起動するまでに何が動いているか` を理解するための定番教材です。
 
 ところが Hard Way の現行版 (2024版) は **Debian 12 + ARM64/AMD64 両対応** にリニューアルされたとはいえ、VM の用意は読者任せで、公式手順は実質的に GCP / AMD64 を前提として書かれている部分が多いです。そのため Apple Silicon Mac で完結させたい人は、**Hard Way 本編に入る前の環境構築**でまず壁にぶつかります（僕も例外なくぶつかりました）。
 
@@ -32,7 +32,7 @@ import vmLayoutFigure from '../../../assets/blog/2026/k8s-hard-way-part1-vms.png
 
 Apple Silicon Mac で Hard Way を完走したい人、`lima` を普段使いしていて Hard Way 用にネットワークまで踏み込みたい人、`kubeadm` の裏側にある Kubernetes の仕組みを覗きたい人向けです。
 
-逆に「とりあえず動くクラスタが欲しいだけ」なら `kind` や `minikube` の方が早いです。本シリーズは公式手順をなぞる過程で詰まる箇所だけに絞って書くので、Hard Way 自体の意義や CKA / CKS との関係は別の記事でまとめる予定です。
+逆に「とりあえず動くクラスターが欲しいだけ」なら `kind` や `minikube` の方が早いです。本シリーズは公式手順をなぞる過程で詰まる箇所だけに絞って書くので、Hard Way 自体の意義や CKA / CKS との関係は別の記事でまとめる予定です。
 
 ### 完成イメージ
 
@@ -45,9 +45,9 @@ Apple Silicon Mac で Hard Way を完走したい人、`lima` を普段使いし
   height={652}
 />
 
-## VM プロバイダ選定
+## VM プロバイダー選定
 
-Hard Way には VM プロバイダの指定がないので、まず何で VM を立てるかを決める必要があります。検討した候補は以下です:
+Hard Way には VM プロバイダーの指定がないので、まず何で VM を立てるかを決める必要があります。検討した候補は以下です:
 
 | 候補                     | 採否 | 理由                                                                      |
 | ------------------------ | ---- | ------------------------------------------------------------------------- |
@@ -121,7 +121,7 @@ node-0: 192.168.5.15
 node-1: 192.168.5.15
 ```
 
-これは [lima のデフォルトネットワーク](https://lima-vm.io/docs/config/network/) (`user-v2` / usernet) の仕様で、各 VM が独立した NAT ゲートウェイを持ち、その NAT gateway IP (192.168.5.15) を「自分の IP」と認識しています。**VM 間の直接通信はこのネットワークではできません**。Hard Way の etcd クラスタや、apiserver と kubelet の間の通信が全滅します。
+これは [lima のデフォルトネットワーク](https://lima-vm.io/docs/config/network/) (`user-v2` / usernet) の仕様で、各 VM が独立した NAT ゲートウェイを持ち、その NAT gateway IP (192.168.5.15) を「自分の IP」と認識しています。**VM 間の直接通信はこのネットワークではできません**。Hard Way の etcd クラスターや、apiserver と kubelet の間の通信が全滅します。
 
 解決策は [`socket_vmnet`](https://github.com/lima-vm/socket_vmnet) で shared network に切り替えることです。ただ、その切り替えでさらに数段階つまずきます。
 
@@ -298,7 +298,7 @@ ssh root@${IP} "printf '127.0.1.1\t%s %s\n' '${FQDN}' '${HOST}' >> /etc/hosts"
 
 Chapter 1-3 (環境構築) だけで以下を消化しました:
 
-- VM プロバイダ選定 (lima 採用、socket_vmnet 必須)
+- VM プロバイダー選定 (lima 採用、socket_vmnet 必須)
 - 4 VM 起動 (合計4 CPU / 7GB / 12GB 実使用)
 - VM 間通信のための shared network 化
 - SSH 鍵配布 + root ログイン有効化

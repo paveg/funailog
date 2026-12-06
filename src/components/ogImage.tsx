@@ -4,6 +4,7 @@ import satori from 'satori';
 import sharp from 'sharp';
 
 import { emojiSrc } from '@/components/emojiSrc';
+import { categoryLabel } from '@/lib/categories';
 import { categoryStyle } from '@/lib/category-style';
 import { displayWidth } from '@/lib/heading-rules';
 
@@ -45,7 +46,10 @@ const ogImage = async (
   category?: string,
   emoji?: string,
 ) => {
-  const meta = [category, date?.toISOString().slice(0, 10)]
+  const meta = [
+    category && categoryLabel(category),
+    date?.toISOString().slice(0, 10),
+  ]
     .filter(Boolean)
     .join(' · ');
 
