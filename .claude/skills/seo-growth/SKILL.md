@@ -30,9 +30,9 @@ them in the body.
 
 ## 3. One change
 
-One change a week, from one of two tracks. Take the click track when the newest
-growth-log entry has a `metric` of `index`, or the log is empty; otherwise the
-index track. When the chosen track has nothing to do, take the other.
+One change a week, from one of three tracks that take turns: click → index →
+reach. The report names this week's order (`trackOrder` in
+`seo-growth.ts`); take the first track that has something to do.
 
 ### Click track
 
@@ -78,10 +78,31 @@ technical fault (noindex, redirect, error) to fix first. A manual "Request
 indexing" in Search Console helps every row: on 2026-12-06 it got 10 of 12 posts
 indexed within minutes.
 
+### Reach track
+
+The report's "Low reach" table lists indexed posts, 60 days or older, with fewer
+than 50 impressions in 90 days (`src/lib/seo-reach.ts`), most impressions first.
+Take the first row; its action says what to try:
+
+- `link`: no other post's body links to it yet. Add one sentence with a link, as in
+  the index track, from the first post under "link from" that fits the text. Log a
+  `change` of `internal link: <source page> → <page>`.
+- `retarget`: it is linked, or a link was already tried. Run the `seo-auditor` agent
+  with the post's path and the CSV from the table (90-day window). Change the
+  `title` or the `description`, not both, toward a query the CSV or the auditor's
+  evidence shows people search. No evidence of demand (an empty CSV and nothing the
+  auditor can cite): skip to the next row; never invent a query.
+
+Log it with `"metric": "reach"`. Its verdict compares the page's impressions in the
+28 days after the change with the 28 days before, scaled by the site's own swing:
+20 or more over the expected count is `better`, 20 or more under is `worse`
+(revert it). Copy the report's `result` line, which carries a `gain`, not a ratio.
+
 ## 4. Reply
 
-Site totals, verdicts, the PR links, the next candidate, and the not-indexed
-posts with their action and full URL (for a manual request). Nothing else.
+Site totals, verdicts, the PR links, the next candidate, the not-indexed
+posts with their action and full URL (for a manual request), and how many
+posts are under "Low reach". Nothing else.
 
 ## Setup (once, by Ryota)
 
