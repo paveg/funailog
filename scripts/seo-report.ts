@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 // Weekly SEO report for the seo-growth skill: site totals, changes due for a
-// verdict, the posts that miss the most clicks for their position, and the
-// posts Google has not indexed (URL Inspection, the unread track). Writes a
+// verdict, the posts that miss the most clicks for their position, the posts
+// Google has not indexed (URL Inspection, the unread track), and the indexed
+// posts Google rarely shows (the reach track). Writes a
 // query CSV per candidate to $TMPDIR/funailog-seo/<date>/ for the seo-auditor
 // agent: search data stays out of the (public) repository.
 //
@@ -28,6 +29,7 @@ import {
   type Totals,
   type Window,
   MIN_POST_AGE_DAYS,
+  addDays,
   daysBetween,
   evaluationWindows,
   isDue,
@@ -36,6 +38,7 @@ import {
   judgeIndex,
   rankOpportunities,
   recentWindows,
+  trackOrder,
 } from '../src/lib/seo-growth';
 import {
   type PostFacts,
@@ -45,6 +48,13 @@ import {
   linkSources,
   nearest,
 } from '../src/lib/seo-index';
+import {
+  REACH_WINDOW_DAYS,
+  judgeReach,
+  linkTried,
+  rankLowReach,
+  reachAction,
+} from '../src/lib/seo-reach';
 
 const SITE = process.env.GSC_SITE_URL ?? 'sc-domain:funailog.com';
 const LOG = 'src/data/growth-log.json';
@@ -251,6 +261,7 @@ const [now, before] = await Promise.all([
 ]);
 out.push(
   `Site, ${current.start}..${current.end}: ${now.clicks} clicks, ${now.impressions} impressions (previous 28 days: ${before.clicks}, ${before.impressions}).`,
+  `This week's tracks, in order: ${trackOrder(log).join(' → ')} (take the first with something to do).`,
   '',
   '## Due for a verdict',
   '',
@@ -289,6 +300,17 @@ for (const entry of log.filter((e) => !e.result)) {
     siteTotals(w.before),
     siteTotals(w.after),
   ]);
+  if (entry.metric === 'reach') {
+    const { verdict, gain } = judgeReach(
+      { before: pb, after: pa },
+      { before: sb, after: sa },
+    );
+    out.push(
+      `- ${entry.id} (${entry.page}): **${verdict}**, gain ${gain}. Page impressions ${pb.impressions} → ${pa.impressions}; site impressions ${sb.impressions} → ${sa.impressions}.`,
+      `  result: {"evaluated": "${today}", "verdict": "${verdict}", "gain": ${gain}}`,
+    );
+    continue;
+  }
   const { verdict, ratio } = judge(
     { before: pb, after: pa },
     { before: sb, after: sa },
@@ -321,9 +343,10 @@ out.push(
 );
 const dir = join(tmpdir(), 'funailog-seo', today);
 mkdirSync(dir, { recursive: true });
-for (const o of ranked) {
-  const rows = await query(current, ['query'], o.page);
-  const csv = join(dir, `${o.page.split('/').slice(2, 4).join('-')}.csv`);
+/** The page's queries as CSV for the seo-auditor agent; returns the path. */
+const writeQueries = async (window: Window, page: string) => {
+  const rows = await query(window, ['query'], page);
+  const csv = join(dir, `${page.split('/').slice(2, 4).join('-')}.csv`);
   writeFileSync(
     csv,
     [
@@ -334,6 +357,10 @@ for (const o of ranked) {
       ),
     ].join('\n') + '\n',
   );
+  return csv;
+};
+for (const o of ranked) {
+  const csv = await writeQueries(current, o.page);
   out.push(
     `| ${o.page} | ${o.clicks} | ${o.impressions} | ${pct(o.clicks / Math.max(1, o.impressions))} | ${pct(o.expectedCtr)} | ${o.position.toFixed(1)} | ${o.missed.toFixed(0)} | ${csv} |`,
   );
@@ -388,13 +415,13 @@ const clicksOf = new Map(currentPages.map((p) => [p.page, p.clicks]));
 const indexedPosts = livePosts
   .filter((p) => coverageOf(states.get(p.page)?.coverageState) === 'indexed')
   .map((p) => ({ ...p, clicks: clicksOf.get(p.page) ?? 0 }));
+const inboundOf = (page: string) =>
+  livePosts.filter((o) => o.page !== page && o.links.includes(page)).length;
 const openPages = new Set(log.filter((e) => !e.result).map((e) => e.page));
 const notIndexed = livePosts
   .filter((p) => coverageOf(states.get(p.page)?.coverageState) !== 'indexed')
   .map((p) => {
-    const inbound = livePosts.filter(
-      (o) => o.page !== p.page && o.links.includes(p.page),
-    ).length;
+    const inbound = inboundOf(p.page);
     const near = nearest(p, livePosts);
     const action = indexAction({
       coverage: coverageOf(states.get(p.page)?.coverageState),
@@ -435,5 +462,52 @@ if (manual.length > 0) {
     ...manual.map((n) => `- https://www.funailog.com${n.p.page}`),
   );
 }
+
+// The reach track: indexed posts old enough to judge that Google rarely shows.
+const reachWindow = {
+  start: addDays(current.end, -(REACH_WINDOW_DAYS - 1)),
+  end: current.end,
+};
+const reachStats = new Map(
+  pageStats(await query(reachWindow, ['page'])).map((p) => [p.page, p]),
+);
+const lowReach = rankLowReach(
+  indexedPosts
+    .filter((p) => daysBetween(p.published, today) >= MIN_POST_AGE_DAYS)
+    .map((p) => ({
+      ...p,
+      impressions: reachStats.get(p.page)?.impressions ?? 0,
+      position: reachStats.get(p.page)?.position,
+    })),
+  log,
+);
+out.push(
+  '',
+  `## Low reach (${lowReach.length} indexed posts, ${reachWindow.start}..${reachWindow.end})`,
+  '',
+  '| page | impressions | position | body links in | action | link from / queries |',
+  '| :--- | ---: | ---: | ---: | :--- | :--- |',
+);
+let retargets = 0;
+for (const p of lowReach) {
+  const inbound = inboundOf(p.page);
+  const action = reachAction({
+    bodyInbound: inbound,
+    linkTried: linkTried(p.page, log),
+  });
+  const detail =
+    action === 'link'
+      ? linkSources(p, indexedPosts)
+          .filter((s) => !s.links.includes(p.page))
+          .map((s) => `${s.page} (${s.clicks} clicks)`)
+          .join(', ')
+      : retargets++ < CANDIDATES
+        ? await writeQueries(reachWindow, p.page)
+        : '';
+  out.push(
+    `| ${p.page} | ${p.impressions} | ${p.position?.toFixed(1) ?? '-'} | ${inbound} | ${action} | ${detail} |`,
+  );
+}
+if (lowReach.length === 0) out.push('', 'No low-reach posts.');
 
 console.log(out.join('\n'));

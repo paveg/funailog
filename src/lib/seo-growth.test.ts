@@ -208,12 +208,13 @@ const growthLog = z.array(
     page: z.string().regex(/^\/blog\/\d{4}\/[^/]+\/$/),
     change: z.string().min(1),
     hypothesis: z.string().min(1),
-    metric: z.literal('index').optional(),
+    metric: z.enum(['index', 'reach']).optional(),
     result: z
       .strictObject({
         evaluated: z.iso.date(),
         verdict: z.enum(['better', 'worse', 'flat', 'insufficient']),
         ratio: z.number().positive().optional(),
+        gain: z.number().int().optional(),
       })
       .optional(),
   }),
@@ -241,9 +242,10 @@ describe('src/data/growth-log.json', () => {
     expect(open.length).toBe(new Set(open).size);
   });
 
-  it('gives a click verdict a ratio and an index verdict none', () => {
+  it('gives a click verdict a ratio, a reach verdict a gain, an index verdict neither', () => {
     for (const e of log.filter((e) => e.result)) {
-      expect(e.result!.ratio === undefined, e.id).toBe(e.metric === 'index');
+      expect(e.result!.ratio === undefined, e.id).toBe(e.metric !== undefined);
+      expect(e.result!.gain === undefined, e.id).toBe(e.metric !== 'reach');
     }
   });
 });

@@ -23,10 +23,30 @@ export type GrowthEntry = {
   /**
    * What the verdict measures. Omitted: clicks against the site (`judge`).
    * `index`: whether Google indexes the page (the unread track, seo-index.ts).
+   * `reach`: the page's impressions (the low-reach track, seo-reach.ts).
    */
-  metric?: 'index';
-  /** `ratio` only for clicks. */
-  result?: { evaluated: string; verdict: Verdict; ratio?: number };
+  metric?: 'index' | 'reach';
+  /** `ratio` only for clicks, `gain` only for reach. */
+  result?: {
+    evaluated: string;
+    verdict: Verdict;
+    ratio?: number;
+    gain?: number;
+  };
+};
+
+export type Track = 'click' | 'index' | 'reach';
+const TRACKS: readonly Track[] = ['click', 'index', 'reach'];
+const trackOf = (e: GrowthEntry): Track => e.metric ?? 'click';
+
+/**
+ * The tracks in the order this week tries them: the one after the newest
+ * entry's track first, so the three take turns. An empty log starts with clicks.
+ */
+export const trackOrder = (log: readonly GrowthEntry[]): Track[] => {
+  const last = log.at(-1);
+  const start = last ? (TRACKS.indexOf(trackOf(last)) + 1) % TRACKS.length : 0;
+  return TRACKS.map((_, i) => TRACKS[(start + i) % TRACKS.length]!);
 };
 
 /** An index change is judged once 28 days have passed since it went live. */
