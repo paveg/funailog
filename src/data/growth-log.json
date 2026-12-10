@@ -4,5 +4,12 @@
     "page": "/blog/2024/review-monitors-u4025qw-dell/",
     "change": "title: DELL U4025QW を2年以上使ったレビュー｜5K2K 40インチウルトラワイドの実用性 → DELL U4025QW レビュー｜5K2K 40インチを2年以上使用",
     "hypothesis": "dell u4025qw の CTR が順位 9.6 の平均より低い。title が上限 32 を超えて検索結果で切れており、型番の直後に「レビュー」を置いて短くすれば型番クエリでクリックされやすくなる。"
+  },
+  {
+    "id": "2026-12-best-buy-2019-index-link",
+    "page": "/blog/2019/best-buy-2019/",
+    "metric": "index",
+    "change": "internal link: /blog/2025/best-buy-2025/ → /blog/2019/best-buy-2019/",
+    "hypothesis": "URL is unknown to Google で、他記事の本文からのリンクが 0 本。年違いの同シリーズで最もクリックのある 2025 年版の総評から 1 文でリンクすれば、クロールされインデックスされる。"
   }
 ]
