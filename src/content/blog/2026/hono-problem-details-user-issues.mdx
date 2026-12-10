@@ -27,19 +27,11 @@ https://github.com/paveg/hono-problem-details
 
 調査・事実確認に AI（Claude）を使い、AI が書いた下書きを僕が校正する形で執筆しています。
 
-## 想定読者
-
-- Hono で JSON API を書いていて、エラーレスポンスの形を揃えたい人
-- Hono のミドルウェアやライブラリを npm に公開している、または公開しようとしている人
-- OSS に出した Issue がその後どう扱われるのか気になる人
-
 ## TL;DR
 
-- `app.onError(problemDetailsHandler())` の1行で、ハンドラーやミドルウェアが投げたエラーはすべて `application/problem+json` になる（未定義のルートの404は `notFound` が返すので対象外）。この使い方はv0.1.0から変えていない
-- 利用者の報告で直した不具合は2つで、どちらもこのリポジトリの開発環境では起きないものだった。[#67](https://github.com/paveg/hono-problem-details/issues/67)は `moduleResolution: "node"` でサブパスの型が見つからない不具合、[#226](https://github.com/paveg/hono-problem-details/issues/226)は Hono 5で全エラーが `text/plain` になる不具合。どちらについても、同じ種類の問題を見つけるテストを CI に足した（#67向けのテストが実際に効くようになったのは8月から）
-- 「zod が2つ入ると読み込んだ瞬間に落ちる」という報告（[#133](https://github.com/paveg/hono-problem-details/issues/133)）には、手元で再現しないまま破壊的変更で応えた。この記事のために検証し直したところ、試した構成ではライブラリから同じ例外は出なかった
-- 外部の方からの PR で、レスポンスに OpenTelemetry の `traceId` が入るようになった（[#139](https://github.com/paveg/hono-problem-details/pull/139)）
-- ライブラリ自身のビルド設定が原因で、同じクラスが2つできる不具合を起こしていた（[#235](https://github.com/paveg/hono-problem-details/issues/235)）
+- `app.onError(problemDetailsHandler())` の1行で、Hono のエラーレスポンスを `application/problem+json` に揃えるミドルウェア
+- 利用者の報告で直した不具合（[#67](https://github.com/paveg/hono-problem-details/issues/67)、[#226](https://github.com/paveg/hono-problem-details/issues/226)）と自分のビルドの不具合（[#235](https://github.com/paveg/hono-problem-details/issues/235)）は、どれも手元の開発環境では起きないもので、それぞれを見つけるテストを CI に足した
+- 再現しないまま破壊的変更で応えた [#133](https://github.com/paveg/hono-problem-details/issues/133) は、検証し直すと試した構成では再現しなかった
 
 ---
 
@@ -51,22 +43,17 @@ RFC 9457は、エラーの形を `type`・`status`・`title`・`detail`・`insta
 
 ```ts
 import { Hono } from 'hono';
-import { HTTPException } from 'hono/http-exception';
 import { problemDetails, problemDetailsHandler } from 'hono-problem-details';
 
 const app = new Hono();
 app.onError(problemDetailsHandler());
 
 app.get('/orders/:id', (c) => {
-  const id = c.req.param('id');
-  if (id === 'locked') {
-    throw problemDetails({
-      status: 409,
-      type: 'https://api.example.com/problems/order-locked',
-      detail: `Order ${id} is locked`,
-    });
-  }
-  throw new HTTPException(404, { message: 'Order not found' });
+  throw problemDetails({
+    status: 409,
+    type: 'https://api.example.com/problems/order-locked',
+    detail: `Order ${c.req.param('id')} is locked`,
+  });
 });
 ```
 
@@ -75,7 +62,7 @@ app.get('/orders/:id', (c) => {
   "type": "https://api.example.com/problems/order-locked",
   "status": 409,
   "title": "Conflict",
-  "detail": "Order locked is locked"
+  "detail": "Order 42 is locked"
 }
 ```
 
@@ -99,15 +86,11 @@ npm install hono-problem-details
 
 拡張メンバーはトップレベルに展開します。名前がぶつかったときは、標準メンバーを優先します（[ADR-0002](https://github.com/paveg/hono-problem-details/blob/main/docs/adr/0002-extension-flatten-with-standard-field-precedence.md)）。`extensions: { status: 999 }` を渡しても、`status` は HTTP のステータスコードのままです。
 
-もっとも、最初のv0.1.0では、拡張メンバーが標準メンバーを上書きできてしまっていました。方針どおりになったのはv0.1.1からです。
-
 ### 3. ハンドラーから例外を漏らさない
 
 `localize` や `mapError` は利用者が書くコールバックなので、例外を投げることがあります。この例外を `onError` の外に出すと、Hono 4では、その例外が `app.request()` の呼び出し元まで抜けます（ミドルウェアがあると、`onError` も呼び直されます）。Hono 5では `500 text/plain` が返ります。どちらも、Problem Details ではないレスポンスになります。
 
 そこで、コールバックが投げた例外は握りつぶして、変換前の内容で応答します（[ADR-0003](https://github.com/paveg/hono-problem-details/blob/main/docs/adr/0003-swallow-exceptions-from-localize-callback.md)、[ADR-0005](https://github.com/paveg/hono-problem-details/blob/main/docs/adr/0005-swallow-exceptions-from-map-error-callback.md)）。翻訳処理が失敗しても、404は404のまま返ります。その代わり、コールバック自体の不具合はどこにも記録されません。気づきたい場合は、コールバックの中で例外をキャッチしてログに出してください（ADR にもそう書いています）。
-
-この方針も、最初から守れていたわけではありません。`localize` はv0.1.8（[#77](https://github.com/paveg/hono-problem-details/pull/77)）で、`mapError` はv0.12.0（[#213](https://github.com/paveg/hono-problem-details/pull/213)）で、例外が外に漏れる穴を塞いでいます。
 
 ### 4. 必須の依存は `hono` だけ
 
@@ -153,8 +136,6 @@ Cannot find module 'hono-problem-details/standard-schema' or its corresponding t
   }
 }
 ```
-
-修正は8行でしたが、返信までに2週間以上かかりました（Issue のコメントで謝っています）。
 
 その後、公開する型を TypeScript 5.0〜7.0で確かめる CI を段階的に足しました。ただ、この CI は `dist` を相対パスで読んでいたので、`exports` と `typesVersions` を検査できていませんでした。気づいたのは[#67](https://github.com/paveg/hono-problem-details/issues/67)から5か月後です。8月の [#192](https://github.com/paveg/hono-problem-details/pull/192) で、テストの import をパッケージ名に切り替えました。あわせて、[are-the-types-wrong](https://github.com/arethetypeswrong/arethetypeswrong.github.io)（`attw --pack`）で、pack したパッケージで型が解決できるかを検査しています。検査する `moduleResolution` は `node10`・`node16`・`bundler` の3つです。[#67](https://github.com/paveg/hono-problem-details/issues/67)と同じ種類の取りこぼしは、ここで見つかるはずです。
 
@@ -227,15 +208,7 @@ export { /* ... */ z };
   width={1200}
 />
 
-試した構成は次のとおりです。
-
-- pnpm と npm でのインストール
-- パッケージごとに zod のバージョンが違う monorepo
-- wrangler でのバンドル
-- CommonJS と ESM の混在
-- 循環 import
-
-v0.6.1とv0.12.3はすべての構成で、v0.7.0は一部の構成で試しました。どのバージョンでも、ライブラリから `.openapi is not a function` は出ませんでした。`./openapi` が対応していない zod 3.25では、v0.6.1が読み込み時に別のエラーで落ちています。どれも Node で動かした結果で、workerd では試していません。同じエラーが出たのは、利用者のコード自身が `import { z } from 'zod'` で別の zod を読み込み、そこで `.openapi()` を呼んだときだけでした。報告者の Worker で実際に何が起きていたのかは、今も分かりません。
+試した構成は、pnpm と npm、パッケージごとに zod のバージョンが違う monorepo、wrangler でのバンドル、CommonJS と ESM の混在、循環 import です（どれも Node での検証です）。同じエラーが出たのは、利用者のコード自身が `import { z } from 'zod'` で別の zod を読み込み、そこで `.openapi()` を呼んだときだけでした。報告者の Worker で実際に何が起きていたのかは、今も分かりません。
 
 #### 代わりに見つかった、メタデータが消える構成
 
@@ -325,7 +298,7 @@ tsup は既定で、ESM ではチャンクを共有しますが、CommonJS で�
 | [#226](https://github.com/paveg/hono-problem-details/issues/226) | Hono 4しか入れていなかった             | Hono 5でも型検査とテストを回すジョブ         |
 | [#235](https://github.com/paveg/hono-problem-details/issues/235) | テストが `src` を直接読んでいた        | ビルド後の `dist` を CJS と ESM で読むテスト |
 
-一方、[#133](https://github.com/paveg/hono-problem-details/issues/133)はその逆で、手元で起きるかどうかを確かめないまま直していました。OpenTelemetry（[#139](https://github.com/paveg/hono-problem-details/pull/139)）は機能の提案なので、ここでは数えていません。
+一方、[#133](https://github.com/paveg/hono-problem-details/issues/133)はその逆で、手元で起きるかどうかを確かめないまま直していました。
 
 ライブラリを公開している人に伝えたいことを、自分への戒めも込めて3つ挙げます。
 
@@ -333,7 +306,7 @@ tsup は既定で、ESM ではチャンクを共有しますが、CommonJS で�
 - **パッケージをまたぐ `instanceof` で、同じクラスだと決めつけない。** バンドラーとビルドの設定しだいで、同じクラスは簡単に2つになります
 - **型が通っても、動くとは限らない。** Hono 5の `ErrorHandler` のように、依存先が型の定義を変えたせいで、古い呼び出し方を前提にしたコードでも型が通ることがあります。テストは、公開する形（`dist`）と、サポートするすべてのメジャーバージョンで回します
 
-そして、報告者の方々には本当に助けられました。[#226](https://github.com/paveg/hono-problem-details/issues/226)は再現コードと回避策まで書いてくれていて、僕がやったのはほとんど「確かめて、選んで、テストを書く」ことでした。[#133](https://github.com/paveg/hono-problem-details/issues/133)も、修正案の比較まで書いてくれていました（確かめる工程を飛ばしたのは僕のほうです）。ありがとうございました。
+そして、報告者の方々には本当に助けられました。[#133](https://github.com/paveg/hono-problem-details/issues/133)は修正案の比較まで書いてくれていました（確かめる工程を飛ばしたのは僕のほうです）。ありがとうございました。
 
 Hono でエラーレスポンスの形を揃えたいなら、ぜひ試してみてください。Hono 5で使うならv0.12.1以降、CommonJS で `delegateToHandler` を使うならv0.12.3以降を入れてください。使ってみて困ったことがあれば、Issue も PR も歓迎です。役に立ちそうだと思ったら、GitHub でスターを付けてもらえるとメンテナンスの励みになります。
 
