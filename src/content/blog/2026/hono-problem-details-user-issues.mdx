@@ -1,7 +1,7 @@
 ---
 title: Hono の RFC 9457ミドルウェア、利用者の Issue で変わったこと
 heading: Issue で変わったこと
-description: HonoのエラーレスポンスをRFC 9457（Problem Details）に揃えるミドルウェア「hono-problem-details」を公開して9か月。公開以来の設計方針と、利用者のIssueとPRで変わったところ（サブパスの型解決、zodの二重読み込みの報告、OpenTelemetry、Hono 5のonError）を、判断の理由とあわせて振り返ります。
+description: HonoのエラーレスポンスをRFC 9457（Problem Details）に揃えるミドルウェア「hono-problem-details」を公開して約10か月。公開以来の設計方針と、利用者のIssueとPRで変わったところ（サブパスの型解決、zodの二重読み込みの報告、OpenTelemetry、Hono 5のonError）を、判断の理由とあわせて振り返ります。
 published: 2026-12-11
 tags: ['Hono', 'RFC 9457', 'API設計', 'TypeScript', 'エラーハンドリング', 'OSS']
 isPublished: true
@@ -23,7 +23,7 @@ import cjsClassCopiesFigure from '../../../assets/blog/2026/hono-problem-details
 
 https://github.com/paveg/hono-problem-details
 
-それから9か月で、バージョンはv0.1.0からv0.12.3になりました。自分で見つけて直した問題も多い一方、自分の環境では起きない問題には気づけず、利用者からの Issue や PR で知りました。この記事では、公開以来の設計方針と、利用者の Issue や PR で変わったところを判断の理由とあわせて書きます。
+それから約10か月で、バージョンはv0.1.0からv0.13.1になりました。自分で見つけて直した問題も多くありますが、手元の環境では起きない問題には気づけず、利用者からの Issue や PR で初めて知りました。この記事では、公開以来の設計方針と、そうした Issue や PR を受けて変えたところを、判断の理由とあわせて書きます。
 
 調査・事実確認に AI（Claude）を使い、AI が書いた下書きを僕が校正する形で執筆しています。
 
