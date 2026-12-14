@@ -109,7 +109,9 @@ posts are under "Low reach". Nothing else.
 1. In Google Cloud, enable the Search Console API and create a service account
    with a JSON key.
 2. Search Console → Settings → Users and permissions: add the account's email
-   with Restricted permission.
+   with Restricted permission, and in GA4 (property フナイログ, Property access
+   management) add it as Viewer for the users line (`GA4_PROPERTY_ID` overrides
+   the property).
 3. Store the JSON in 1Password (`funailog` vault, item `Google Search Console`,
    field `service_account_json`; `op.env` points there), and as
    `GOOGLE_SERVICE_ACCOUNT_KEY` in the cloud environment the routine runs in
