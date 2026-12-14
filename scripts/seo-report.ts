@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // Weekly SEO report for the seo-growth skill: site totals, changes due for a
-// verdict, the posts that miss the most clicks for their position, the posts
+// verdict, GA4 users by channel, the posts that miss the most clicks for their position, the posts
 // Google has not indexed (URL Inspection, the unread track), and the indexed
 // posts Google rarely shows (the reach track). Writes a
 // query CSV per candidate to $TMPDIR/funailog-seo/<date>/ for the seo-auditor
@@ -8,7 +8,9 @@
 //
 // Env: GOOGLE_SERVICE_ACCOUNT_KEY (the JSON key, raw or base64) of a service
 // account added to the Search Console property as a restricted user.
-// GSC_SITE_URL overrides the property (default sc-domain:funailog.com).
+// The same account reads GA4 users as a property Viewer.
+// GSC_SITE_URL overrides the property (default sc-domain:funailog.com),
+// GA4_PROPERTY_ID the GA4 property (default 347557826, フナイログ).
 // Usage: bun run seo:report [--today=YYYY-MM-DD]
 import { execFileSync } from 'node:child_process';
 import {
@@ -57,6 +59,7 @@ import {
 } from '../src/lib/seo-reach';
 
 const SITE = process.env.GSC_SITE_URL ?? 'sc-domain:funailog.com';
+const GA4_PROPERTY = process.env.GA4_PROPERTY_ID ?? '347557826';
 const LOG = 'src/data/growth-log.json';
 const CANDIDATES = 3;
 const today =
@@ -87,7 +90,8 @@ const accessToken = async (): Promise<string> => {
   const unsigned = `${base64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))}.${base64url(
     JSON.stringify({
       iss: client_email,
-      scope: 'https://www.googleapis.com/auth/webmasters.readonly',
+      scope:
+        'https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/analytics.readonly',
       aud: 'https://oauth2.googleapis.com/token',
       iat: now,
       exp: now + 3600,
@@ -198,6 +202,42 @@ const inspect = async (page: string): Promise<Inspection> => {
   );
 };
 
+type Ga4Row = {
+  dimensionValues?: { value: string }[];
+  metricValues: { value: string }[];
+};
+/** GA4 active users and sessions per window, optionally split by a dimension. */
+const ga4 = async (windows: Window[], dimensions: string[] = []) => {
+  const response = await fetch(
+    `https://analyticsdata.googleapis.com/v1beta/properties/${GA4_PROPERTY}:runReport`,
+    {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${token}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        dateRanges: windows.map((w) => ({
+          startDate: w.start,
+          endDate: w.end,
+        })),
+        dimensions: dimensions.map((name) => ({ name })),
+        metrics: [{ name: 'activeUsers' }, { name: 'sessions' }],
+        orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      }),
+    },
+  );
+  if (!response.ok)
+    throw new Error(`GA4: HTTP ${response.status} ${await response.text()}`);
+  return (((await response.json()) as { rows?: Ga4Row[] }).rows ?? []).map(
+    (r) => ({
+      keys: r.dimensionValues?.map((d) => d.value) ?? [],
+      users: Number(r.metricValues[0]!.value),
+      sessions: Number(r.metricValues[1]!.value),
+    }),
+  );
+};
+
 const totals = (rows: Row[]): Totals => ({
   clicks: rows.reduce((n, r) => n + r.clicks, 0),
   impressions: rows.reduce((n, r) => n + r.impressions, 0),
@@ -255,12 +295,28 @@ const log: GrowthEntry[] = JSON.parse(readFileSync(LOG, 'utf-8'));
 const { current, previous } = recentWindows(today);
 const out: string[] = [`# SEO report ${today}`, ''];
 
+const usersSection = async () => {
+  // With two date ranges GA4 adds a date_range_N dimension after the others.
+  const byRange = await ga4([current, previous]);
+  const range = (n: number) =>
+    byRange.find((r) => r.keys.at(-1) === `date_range_${n}`) ?? {
+      users: 0,
+      sessions: 0,
+    };
+  const channels = await ga4([current], ['sessionDefaultChannelGroup']);
+  return [
+    `GA4, same window: ${range(0).users} active users, ${range(0).sessions} sessions (previous 28 days: ${range(1).users}, ${range(1).sessions}).`,
+    `By channel: ${channels.map((c) => `${c.keys[0]} ${c.users}`).join(', ') || 'no data'} (users).`,
+  ];
+};
+
 const [now, before] = await Promise.all([
   siteTotals(current),
   siteTotals(previous),
 ]);
 out.push(
   `Site, ${current.start}..${current.end}: ${now.clicks} clicks, ${now.impressions} impressions (previous 28 days: ${before.clicks}, ${before.impressions}).`,
+  ...(await usersSection()),
   `This week's tracks, in order: ${trackOrder(log).join(' → ')} (take the first with something to do).`,
   '',
   '## Due for a verdict',
