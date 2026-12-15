@@ -65,8 +65,9 @@
   // MD036: Emphasis used instead of a heading
   "MD036": false,
 
-  // MD037: Spaces inside emphasis markers
-  "MD037": true,
+  // MD037: Spaces inside emphasis markers - disabled: it reads the draft marker
+  // `{/* 要確認: ... */}` (an MDX comment, gated by lint:content) as emphasis
+  "MD037": false,
 
   // MD038: Spaces inside code span elements
   "MD038": true,
