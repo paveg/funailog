@@ -26,7 +26,7 @@ import AffiliateCard from '@/components/AffiliateCard.astro';
 
 2026年8月に NELL の公式サイトで、シングルを2枚買いました。クーポンを使って135,830円です。
 
-{/* 要確認: NELL マットレスの AffiliateCard（Amazon の取り扱いと ASIN を確かめる）。Amazon の API が AssociateNotEligible で使えず、ページも取得できなかったので未確認 */}
+NELL は[公式サイト](https://nell.life/)で買えます。
 
 #### なぜ買ったか
 
@@ -53,7 +53,11 @@ import AffiliateCard from '@/components/AffiliateCard.astro';
 
 2026年6月に楽天で、3人掛けのオットマン付きを買いました。モダンデコの aqua ミドル（グレー×ブラック）で、55,999円です。
 
-{/* 要確認: ソファの AffiliateCard（楽天の商品リンク）。op.env の「Rakuten Web Service」が 1Password に無く楽天 API で検索できず、Web 検索でも楽天の AQUA の商品ページが見つからなかったので未確認 */}
+<AffiliateCard
+  title="モダンデコ aqua L字カウチソファ ミドル（3人掛け、オットマン付き）"
+  description="硬めの座り心地で、ポケットコイルなので寝転べる。来客用のデイベッドにもなる"
+  rakuten={{ href: 'https://item.rakuten.co.jp/dondon/ds-001/' }}
+/>
 
 #### なぜ買ったか
 
@@ -82,7 +86,13 @@ import AffiliateCard from '@/components/AffiliateCard.astro';
 
 2026年10月にメルカリで、新品未開封のものを214,500円で買いました。メルカリにしたのは価格のためです。
 
-{/* 要確認: XGIMI HORIZON 20 Pro の AffiliateCard（Amazon の ASIN を確かめる）。Amazon の API が AssociateNotEligible で使えず、ページも取得できなかったので未確認 */}
+{/* 要確認: B0FR997ZTP が 20 Pro のバリエーションか確認 */}
+
+<AffiliateCard
+  title="XGIMI HORIZON 20 Pro"
+  description="4K のプロジェクター。明るさ、画質、音が良い"
+  amazon={{ asin: 'B0FR997ZTP' }}
+/>
 
 #### なぜ買ったか
 
@@ -133,13 +143,16 @@ Netflix や TVer で映画やバラエティを観るほか、ゲームもしま
 />
 
 <AffiliateCard
-  title="TP-Link Tapo P110M（電力計測スマートプラグ）"
+  title="TP-Link Tapo P110M（Amazon.co.jp 限定 Matter プラグミニ）"
   description="Matter 対応・電力計測付き・HA にローカル接続。コンセント系統別の消費電力を見るのに便利（1500W まで）"
-  amazon={{ asin: 'B0C9PYN7RN' }}
-  yahoo={{ jan: '4895252503210' }}
+  amazon={{ asin: 'B0C9PYJZJ7' }}
 />
 
-{/* 要確認: Aqara FP1E の AffiliateCard（Amazon の ASIN を確かめる）。Amazon の API が AssociateNotEligible で使えず、ページも取得できなかったので未確認 */}
+<AffiliateCard
+  title="Aqara 人感センサー FP1E"
+  description="ミリ波レーダーの人感センサー。Nature Remo のセンサーより遥かに精度が良かった"
+  amazon={{ asin: 'B0D5QPH3T6' }}
+/>
 
 #### なぜ買ったか
 
@@ -175,7 +188,17 @@ FP1E の精度が高いです。ほかの人感センサーと比べたわけで
 | TF8 グリス                         |  ¥1,345 |
 | 合計                               | ¥63,186 |
 
-{/* 要確認: Ryzen 7 5800X3D の AffiliateCard（Amazon の ASIN を確かめる）。Amazon の API が AssociateNotEligible で使えず、ページも取得できなかったので未確認 */}
+<AffiliateCard
+  title="AMD Ryzen 7 5800X3D 10th Edition（クーラーなし）"
+  description="AM4 のまま換装できる CPU。Apex で120fps に張り付くようになった"
+  amazon={{ asin: 'B0H41D4KFT' }}
+/>
+
+<AffiliateCard
+  title="Thermalright Phantom Spirit 120 SE"
+  description="5800X3D と一緒に買った空冷の CPU クーラー"
+  amazon={{ asin: 'B0DDY32TQS' }}
+/>
 
 #### なぜ買ったか
 
@@ -201,7 +224,11 @@ AM4 のまま CPU を買い替えようと考えている人に勧めます。�
 
 2026年9月に Amazon で、フレンチロースト9点セットを12,732円で買いました。
 
-{/* 要確認: インジニオ・ネオ フレンチロースト 9点セットの AffiliateCard（Amazon の ASIN を確かめる）。Amazon の API が AssociateNotEligible で使えず、ページも取得できなかったので未確認 */}
+<AffiliateCard
+  title="ティファール インジニオ・ネオ フレンチロースト 9点セット"
+  description="ガス火専用の9点セット。そのまま食卓に出せて、冷蔵庫にも入れられる"
+  amazon={{ asin: 'B09XZZZKZY' }}
+/>
 
 #### なぜ買ったか
 
@@ -259,7 +286,17 @@ AM4 のまま CPU を買い替えようと考えている人に勧めます。�
 
 2026年10月に Amazon で買いました。ALPAKA HUB Carabiner が5,500円、KeyUnity のマグネットリリーサー（チタン、KA62）が4,400円で、合計9,900円です。
 
-{/* 要確認: ALPAKA HUB Carabiner と KeyUnity KA62 の AffiliateCard（Amazon の ASIN を確かめる）。Amazon の API が AssociateNotEligible で使えず、ページも取得できなかったので未確認 */}
+<AffiliateCard
+  title="ALPAKA HUB Carabiner"
+  description="マグネットで着脱できるカラビナ。ベルトループに鍵を付けている"
+  amazon={{ asin: 'B0FGD8Z3RX' }}
+/>
+
+<AffiliateCard
+  title="KeyUnity マグネットリリーサー チタン KA62BK"
+  description="車のスマートキーをワンタッチで外せるチタンのマグネットリリーサー"
+  amazon={{ asin: 'B0GVN1R6XM' }}
+/>
 
 #### なぜ買ったか
 
