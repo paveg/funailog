@@ -336,7 +336,7 @@ projects:
       end: null
     description: |
       RFC 9457 Problem Details準拠のHono向けエラーレスポンスミドルウェア。
-      app.onError に1行足すと、すべてのエラーが application/problem+json で返る。
+      app.onErrorに1行足すと、すべてのエラーがapplication/problem+jsonで返る。
     techStack:
       - Hono
       - TypeScript
@@ -348,7 +348,7 @@ projects:
       start: '2026-03'
       end: null
     description: |
-      Cloudflare Workers の request.cf を使った Hono 向けアクセス制御ミドルウェア。
+      Cloudflare Workersのrequest.cfを使ったHono向けアクセス制御ミドルウェア。
       国・ASN単位のブロックとメンテナンスモードを宣言的に書ける。
     techStack:
       - Hono
@@ -375,7 +375,7 @@ projects:
       start: '2026-01'
       end: null
     description: |
-      Stripe方式の Idempotency-Key に対応した Hono 向け冪等性ミドルウェア。
+      Stripe方式のIdempotency-Keyに対応したHono向け冪等性ミドルウェア。
       リトライ時は初回のレスポンスを返し、処理の二重実行を防ぐ。
       ストアはメモリ、Redis、Cloudflare KV・D1・Durable Objects。
     techStack:
@@ -389,13 +389,54 @@ projects:
       start: '2026-04'
       end: null
     description: |
-      DPoP（RFC 9449）の Proof を検証する Hono 向けミドルウェア。
-      署名・htm・htu・iat の検証、jti のリプレイ防止、アクセストークンとの鍵の紐付けを行う。
+      DPoP（RFC 9449）のProofを検証するHono向けミドルウェア。
+      署名・htm・htu・iatの検証、jtiのリプレイ防止、アクセストークンとの鍵の紐付けを行う。
     techStack:
       - Hono
       - TypeScript
       - Web Crypto API
     repository: https://github.com/paveg/hono-dpop
+
+  - name: axum-contract
+    type: oss
+    period:
+      start: '2026-12'
+      end: null
+    description: |
+      axum（Rust）向けの型付きバリデーションとRFC 9457 Problem Details。
+      エラーのtypeを1つの契約にまとめ、OpenAPI、TypeScriptの型、zod・valibotのスキーマを生成する。crates.ioで公開。
+    techStack:
+      - Rust
+      - axum
+      - TypeScript
+    repository: https://github.com/paveg/axum-contract
+
+  - name: blueprism
+    type: oss
+    period:
+      start: '2026-12'
+      end: null
+    description: |
+      Playwright向けの薄いページオブジェクトDSL。
+      要素はすべて素のLocatorのまま扱える。npmで公開。
+    techStack:
+      - TypeScript
+      - Playwright
+    url: https://paveg.github.io/blueprism/
+    repository: https://github.com/paveg/blueprism
+
+  - name: abx
+    type: oss
+    period:
+      start: '2026-11'
+      end: null
+    description: |
+      zshでfish風の略語展開を行うツール。Rust製で、Homebrewで配布。
+    techStack:
+      - Rust
+      - Zsh
+    url: https://paveg.github.io/abx/
+    repository: https://github.com/paveg/abx
 
   - name: Tuck
     type: personal

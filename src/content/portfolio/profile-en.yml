@@ -397,6 +397,47 @@ projects:
       - Web Crypto API
     repository: https://github.com/paveg/hono-dpop
 
+  - name: axum-contract
+    type: oss
+    period:
+      start: '2026-12'
+      end: null
+    description: |
+      Typed validation and RFC 9457 Problem Details for axum (Rust).
+      Every error type sits in one contract that OpenAPI, TypeScript types and zod / valibot schemas are generated from. Published on crates.io.
+    techStack:
+      - Rust
+      - axum
+      - TypeScript
+    repository: https://github.com/paveg/axum-contract
+
+  - name: blueprism
+    type: oss
+    period:
+      start: '2026-12'
+      end: null
+    description: |
+      Thin page-object DSL for Playwright,
+      where every element is a plain Locator. Published on npm.
+    techStack:
+      - TypeScript
+      - Playwright
+    url: https://paveg.github.io/blueprism/
+    repository: https://github.com/paveg/blueprism
+
+  - name: abx
+    type: oss
+    period:
+      start: '2026-11'
+      end: null
+    description: |
+      Fish-style abbreviations for zsh, written in Rust. Installed with Homebrew.
+    techStack:
+      - Rust
+      - Zsh
+    url: https://paveg.github.io/abx/
+    repository: https://github.com/paveg/abx
+
   - name: Tuck
     type: personal
     period:
