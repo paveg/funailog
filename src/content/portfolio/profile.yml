@@ -334,7 +334,9 @@ projects:
     period:
       start: '2026-01'
       end: null
-    description: RFC 9457 Problem Details準拠のHono向けエラーレスポンスミドルウェア。
+    description: |
+      RFC 9457 Problem Details準拠のHono向けエラーレスポンスミドルウェア。
+      app.onErrorに1行足すと、すべてのエラーがapplication/problem+jsonで返る。
     techStack:
       - Hono
       - TypeScript
@@ -346,8 +348,8 @@ projects:
       start: '2026-03'
       end: null
     description: |
-      Cloudflare Workers の request.cf プロパティを利用した
-      Hono 向けアクセスコントロールミドルウェア。
+      Cloudflare Workersのrequest.cfを使ったHono向けアクセス制御ミドルウェア。
+      国・ASN単位のブロックとメンテナンスモードを宣言的に書ける。
     techStack:
       - Hono
       - TypeScript
@@ -372,11 +374,69 @@ projects:
     period:
       start: '2026-01'
       end: null
-    description: Hono向け冪等性ミドルウェア。リクエストの重複実行を防止する。
+    description: |
+      Stripe方式のIdempotency-Keyに対応したHono向け冪等性ミドルウェア。
+      リトライ時は初回のレスポンスを返し、処理の二重実行を防ぐ。
+      ストアはメモリ、Redis、Cloudflare KV・D1・Durable Objects。
     techStack:
       - Hono
       - TypeScript
     repository: https://github.com/paveg/hono-idempotency
+
+  - name: hono-dpop
+    type: oss
+    period:
+      start: '2026-04'
+      end: null
+    description: |
+      DPoP（RFC 9449）のProofを検証するHono向けミドルウェア。
+      署名・htm・htu・iatの検証、jtiのリプレイ防止、アクセストークンとの鍵の紐付けを行う。
+    techStack:
+      - Hono
+      - TypeScript
+      - Web Crypto API
+    repository: https://github.com/paveg/hono-dpop
+
+  - name: axum-contract
+    type: oss
+    period:
+      start: '2026-12'
+      end: null
+    description: |
+      axum（Rust）向けの型付きバリデーションとRFC 9457 Problem Details。
+      エラーのtypeを1つの契約にまとめ、OpenAPI、TypeScriptの型、zod・valibotのスキーマを生成する。crates.ioで公開。
+    techStack:
+      - Rust
+      - axum
+      - TypeScript
+    repository: https://github.com/paveg/axum-contract
+
+  - name: blueprism
+    type: oss
+    period:
+      start: '2026-12'
+      end: null
+    description: |
+      Playwright向けの薄いページオブジェクトDSL。
+      要素はすべて素のLocatorのまま扱える。npmで公開。
+    techStack:
+      - TypeScript
+      - Playwright
+    url: https://paveg.github.io/blueprism/
+    repository: https://github.com/paveg/blueprism
+
+  - name: abx
+    type: oss
+    period:
+      start: '2026-11'
+      end: null
+    description: |
+      zshでfish風の略語展開を行うツール。Rust製で、Homebrewで配布。
+    techStack:
+      - Rust
+      - Zsh
+    url: https://paveg.github.io/abx/
+    repository: https://github.com/paveg/abx
 
   - name: Tuck
     type: personal
@@ -394,6 +454,23 @@ projects:
       - Drizzle ORM
       - Valibot
     url: https://gettuck.app
+
+  - name: enginebay
+    type: personal
+    period:
+      start: '2026-12'
+      end: null
+    description: |
+      実在するエンジンの構造を、スクロールに合わせて図解するサイト。日本語と英語に対応。
+      エンジンはデータで定義し、図面と分解図はそのデータから描く。
+    techStack:
+      - React
+      - TypeScript
+      - Cloudflare Workers
+      - anime.js
+      - Valibot
+    url: https://enginebay.pavegy.workers.dev/ja/
+    repository: https://github.com/paveg/enginebay
 
   - name: funailog
     type: personal
@@ -455,18 +532,19 @@ projects:
       - Android
     url: https://attain-app.com/lp
 
-  - name: dots
+  - name: dotfiles
     type: personal
     period:
-      start: '2020-01'
+      start: '2026-11'
       end: null
-    description: chezmoiで管理する個人の開発環境設定。
+    description: |
+      NixでmacOSとWSL2の開発環境を1コマンドで組み立てるdotfiles。
+      コーディングエージェントと同じツールを使える構成にし、ブートストラップはCIとTLA+で検証している。
     techStack:
-      - chezmoi
-      - Neovim
-      - Lua
+      - Nix
       - Zsh
-    repository: https://github.com/paveg/dots
+      - TLA+
+    repository: https://github.com/paveg/dotfiles
 
   - name: BIBGEN
     type: personal

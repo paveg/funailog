@@ -334,7 +334,9 @@ projects:
     period:
       start: '2026-01'
       end: null
-    description: RFC 9457 Problem Details middleware for Hono.
+    description: |
+      RFC 9457 Problem Details for Hono.
+      One app.onError line turns every error into an application/problem+json response.
     techStack:
       - Hono
       - TypeScript
@@ -346,7 +348,8 @@ projects:
       start: '2026-03'
       end: null
     description: |
-      Access control middleware for Hono leveraging Cloudflare Workers request.cf properties.
+      Access control for Hono on Cloudflare Workers, built on request.cf.
+      Country blocking, ASN blocking and maintenance mode, declared as rules.
     techStack:
       - Hono
       - TypeScript
@@ -371,11 +374,69 @@ projects:
     period:
       start: '2026-01'
       end: null
-    description: Idempotency middleware for Hono. Prevents duplicate request execution.
+    description: |
+      Stripe-style Idempotency-Key middleware for Hono.
+      A retried request replays the first response instead of running twice.
+      Stores: memory, Redis, Cloudflare KV, D1 and Durable Objects.
     techStack:
       - Hono
       - TypeScript
     repository: https://github.com/paveg/hono-idempotency
+
+  - name: hono-dpop
+    type: oss
+    period:
+      start: '2026-04'
+      end: null
+    description: |
+      DPoP (RFC 9449) proof verification middleware for Hono.
+      Checks the signature, htm, htu and iat, stops jti replays, and binds the proof to the access token.
+    techStack:
+      - Hono
+      - TypeScript
+      - Web Crypto API
+    repository: https://github.com/paveg/hono-dpop
+
+  - name: axum-contract
+    type: oss
+    period:
+      start: '2026-12'
+      end: null
+    description: |
+      Typed validation and RFC 9457 Problem Details for axum (Rust).
+      Every error type sits in one contract that OpenAPI, TypeScript types and zod / valibot schemas are generated from. Published on crates.io.
+    techStack:
+      - Rust
+      - axum
+      - TypeScript
+    repository: https://github.com/paveg/axum-contract
+
+  - name: blueprism
+    type: oss
+    period:
+      start: '2026-12'
+      end: null
+    description: |
+      Thin page-object DSL for Playwright,
+      where every element is a plain Locator. Published on npm.
+    techStack:
+      - TypeScript
+      - Playwright
+    url: https://paveg.github.io/blueprism/
+    repository: https://github.com/paveg/blueprism
+
+  - name: abx
+    type: oss
+    period:
+      start: '2026-11'
+      end: null
+    description: |
+      Fish-style abbreviations for zsh, written in Rust. Installed with Homebrew.
+    techStack:
+      - Rust
+      - Zsh
+    url: https://paveg.github.io/abx/
+    repository: https://github.com/paveg/abx
 
   - name: Tuck
     type: personal
@@ -393,6 +454,23 @@ projects:
       - Drizzle ORM
       - Valibot
     url: https://gettuck.app
+
+  - name: enginebay
+    type: personal
+    period:
+      start: '2026-12'
+      end: null
+    description: |
+      Scroll-driven explainers of real engines, in English and Japanese.
+      Each engine is data, and the drawings and exploded views are built from it.
+    techStack:
+      - React
+      - TypeScript
+      - Cloudflare Workers
+      - anime.js
+      - Valibot
+    url: https://enginebay.pavegy.workers.dev/
+    repository: https://github.com/paveg/enginebay
 
   - name: funailog
     type: personal
@@ -454,18 +532,19 @@ projects:
       - Android
     url: https://attain-app.com/lp
 
-  - name: dots
+  - name: dotfiles
     type: personal
     period:
-      start: '2020-01'
+      start: '2026-11'
       end: null
-    description: Personal development environment configuration managed with chezmoi.
+    description: |
+      Nix-based dotfiles that set up a macOS or WSL2 machine with one command.
+      Coding agents see the same tools I do, and the bootstrap is checked in CI and with TLA+ models.
     techStack:
-      - chezmoi
-      - Neovim
-      - Lua
+      - Nix
       - Zsh
-    repository: https://github.com/paveg/dots
+      - TLA+
+    repository: https://github.com/paveg/dotfiles
 
   - name: BIBGEN
     type: personal
