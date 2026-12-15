@@ -334,7 +334,9 @@ projects:
     period:
       start: '2026-01'
       end: null
-    description: RFC 9457 Problem Details middleware for Hono.
+    description: |
+      RFC 9457 Problem Details for Hono.
+      One app.onError line turns every error into an application/problem+json response.
     techStack:
       - Hono
       - TypeScript
@@ -346,7 +348,8 @@ projects:
       start: '2026-03'
       end: null
     description: |
-      Access control middleware for Hono leveraging Cloudflare Workers request.cf properties.
+      Access control for Hono on Cloudflare Workers, built on request.cf.
+      Country blocking, ASN blocking and maintenance mode, declared as rules.
     techStack:
       - Hono
       - TypeScript
@@ -371,11 +374,28 @@ projects:
     period:
       start: '2026-01'
       end: null
-    description: Idempotency middleware for Hono. Prevents duplicate request execution.
+    description: |
+      Stripe-style Idempotency-Key middleware for Hono.
+      A retried request replays the first response instead of running twice.
+      Stores: memory, Redis, Cloudflare KV, D1 and Durable Objects.
     techStack:
       - Hono
       - TypeScript
     repository: https://github.com/paveg/hono-idempotency
+
+  - name: hono-dpop
+    type: oss
+    period:
+      start: '2026-04'
+      end: null
+    description: |
+      DPoP (RFC 9449) proof verification middleware for Hono.
+      Checks the signature, htm, htu and iat, stops jti replays, and binds the proof to the access token.
+    techStack:
+      - Hono
+      - TypeScript
+      - Web Crypto API
+    repository: https://github.com/paveg/hono-dpop
 
   - name: Tuck
     type: personal

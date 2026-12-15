@@ -334,7 +334,9 @@ projects:
     period:
       start: '2026-01'
       end: null
-    description: RFC 9457 Problem Details準拠のHono向けエラーレスポンスミドルウェア。
+    description: |
+      RFC 9457 Problem Details準拠のHono向けエラーレスポンスミドルウェア。
+      app.onError に1行足すと、すべてのエラーが application/problem+json で返る。
     techStack:
       - Hono
       - TypeScript
@@ -346,8 +348,8 @@ projects:
       start: '2026-03'
       end: null
     description: |
-      Cloudflare Workers の request.cf プロパティを利用した
-      Hono 向けアクセスコントロールミドルウェア。
+      Cloudflare Workers の request.cf を使った Hono 向けアクセス制御ミドルウェア。
+      国・ASN単位のブロックとメンテナンスモードを宣言的に書ける。
     techStack:
       - Hono
       - TypeScript
@@ -372,11 +374,28 @@ projects:
     period:
       start: '2026-01'
       end: null
-    description: Hono向け冪等性ミドルウェア。リクエストの重複実行を防止する。
+    description: |
+      Stripe方式の Idempotency-Key に対応した Hono 向け冪等性ミドルウェア。
+      リトライ時は初回のレスポンスを返し、処理の二重実行を防ぐ。
+      ストアはメモリ、Redis、Cloudflare KV・D1・Durable Objects。
     techStack:
       - Hono
       - TypeScript
     repository: https://github.com/paveg/hono-idempotency
+
+  - name: hono-dpop
+    type: oss
+    period:
+      start: '2026-04'
+      end: null
+    description: |
+      DPoP（RFC 9449）の Proof を検証する Hono 向けミドルウェア。
+      署名・htm・htu・iat の検証、jti のリプレイ防止、アクセストークンとの鍵の紐付けを行う。
+    techStack:
+      - Hono
+      - TypeScript
+      - Web Crypto API
+    repository: https://github.com/paveg/hono-dpop
 
   - name: Tuck
     type: personal
