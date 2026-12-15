@@ -532,18 +532,19 @@ projects:
       - Android
     url: https://attain-app.com/lp
 
-  - name: dots
+  - name: dotfiles
     type: personal
     period:
-      start: '2020-01'
+      start: '2026-11'
       end: null
-    description: chezmoiで管理する個人の開発環境設定。
+    description: |
+      NixでmacOSとWSL2の開発環境を1コマンドで組み立てるdotfiles。
+      コーディングエージェントと同じツールを使える構成にし、ブートストラップはCIとTLA+で検証している。
     techStack:
-      - chezmoi
-      - Neovim
-      - Lua
+      - Nix
       - Zsh
-    repository: https://github.com/paveg/dots
+      - TLA+
+    repository: https://github.com/paveg/dotfiles
 
   - name: BIBGEN
     type: personal
