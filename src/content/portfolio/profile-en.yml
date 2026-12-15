@@ -487,21 +487,6 @@ projects:
     url: https://funailog.com
     repository: https://github.com/paveg/funailog
 
-  - name: devcard
-    type: personal
-    period:
-      start: '2025-12'
-      end: null
-    description: |
-      Web app for generating developer cards from GitHub profiles.
-      Also usable as OGP images.
-    techStack:
-      - Hono
-      - TypeScript
-      - Cloudflare Workers
-    url: https://devcard.pavegy.workers.dev/
-    repository: https://github.com/paveg/devcard
-
   - name: DailyDose
     type: personal
     period:
