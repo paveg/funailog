@@ -455,6 +455,23 @@ projects:
       - Valibot
     url: https://gettuck.app
 
+  - name: enginebay
+    type: personal
+    period:
+      start: '2026-12'
+      end: null
+    description: |
+      実在するエンジンの構造を、スクロールに合わせて図解するサイト。日本語と英語に対応。
+      エンジンはデータで定義し、図面と分解図はそのデータから描く。
+    techStack:
+      - React
+      - TypeScript
+      - Cloudflare Workers
+      - anime.js
+      - Valibot
+    url: https://enginebay.pavegy.workers.dev/ja/
+    repository: https://github.com/paveg/enginebay
+
   - name: funailog
     type: personal
     period:

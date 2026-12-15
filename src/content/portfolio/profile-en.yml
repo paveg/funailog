@@ -455,6 +455,23 @@ projects:
       - Valibot
     url: https://gettuck.app
 
+  - name: enginebay
+    type: personal
+    period:
+      start: '2026-12'
+      end: null
+    description: |
+      Scroll-driven explainers of real engines, in English and Japanese.
+      Each engine is data, and the drawings and exploded views are built from it.
+    techStack:
+      - React
+      - TypeScript
+      - Cloudflare Workers
+      - anime.js
+      - Valibot
+    url: https://enginebay.pavegy.workers.dev/
+    repository: https://github.com/paveg/enginebay
+
   - name: funailog
     type: personal
     period:
