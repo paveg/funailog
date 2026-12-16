@@ -24,7 +24,7 @@ contract holds (Ryota 2026-12-06).
 
 Prices are fetched at build time and need `RAKUTEN_APPLICATION_ID`, `RAKUTEN_ACCESS_KEY` and
 `YAHOO_CLIENT_ID` (Workers Builds variables; locally `.env` or `op run --env-file=op.env`). A shop
-without them shows no price. `daily-rebuild.yml` (deploy hook `CF_DEPLOY_HOOK_URL`, 06:00 JST) keeps
+without them shows no price. `daily-rebuild.yml` (deploy hook `CF_DEPLOY_HOOK_URL`, 05:23 JST) keeps
 them a day old at most.
 
 ## SEO contract

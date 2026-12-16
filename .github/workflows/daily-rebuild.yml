@@ -1,11 +1,12 @@
 # Rebuilds production every morning so build-time prices (AffiliateCard,
 # src/lib/shop-prices.ts) stay at most a day old. Calls a Workers Builds deploy
-# hook; the hook URL is the repository secret CF_DEPLOY_HOOK_URL.
+# hook; the hook URL is the repository secret CF_DEPLOY_HOOK_URL. The cron
+# avoids minute 0, where GitHub delays scheduled runs the most.
 name: Daily rebuild
 
 on:
   schedule:
-    - cron: '0 21 * * *' # 06:00 JST
+    - cron: '23 20 * * *' # 05:23 JST
   workflow_dispatch:
 
 permissions: {}
@@ -20,8 +21,8 @@ jobs:
           HOOK: ${{ secrets.CF_DEPLOY_HOOK_URL }}
         run: |
           if [ -z "$HOOK" ]; then
-            echo "CF_DEPLOY_HOOK_URL is not set; skipping."
-            exit 0
+            echo "::error::CF_DEPLOY_HOOK_URL is not set."
+            exit 1
           fi
           curl --fail --silent --show-error -X POST "$HOOK" > /dev/null
           echo "Rebuild triggered."
