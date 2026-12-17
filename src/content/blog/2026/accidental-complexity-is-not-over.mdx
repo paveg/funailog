@@ -19,7 +19,7 @@ shuymn さんの「[Software Factoryも形式検証も必要ありません](htt
 
 作り手が「何を作るか」という意志と理解を手放してはならない点には同意する。意志のない「死んだ機能」が害になることも、テストを通っただけでは価値が生まれないこともそのとおりだ。
 
-だが、道具の位置づけとそこから導いた結論は誤っている。反論は二つある。第一に、仕様を検証する道具は、元記事自身が引く Brooks の区分でも Essential Complexity に属する。第二に、Accidental Complexity に残る課題も、LLM が書くコードに欠陥が混ざる限り片づいていない。正しさを確かめる道具は Essential Complexity から逃げるためのものではなく、向き合うための足場だ。捨てる前提だからこそ、一回の試行を測るために正しいコードが要る。使える道具はすべて試し、外部の基準で測り、効かない道具も外れたプロダクトも削る。それが本稿の立場である。
+だが、道具の位置づけとそこから導いた結論は誤っている。反論は二つある。第一に、仕様を検証する道具は Brooks が本質と呼んだ仕様のデバッグに使えるので、元記事自身が引く Brooks の区分に照らしても Essential Complexity の側で働く。第二に、Accidental Complexity に残る課題も、LLM が書くコードに欠陥が混ざる限り片づいていない。正しさを確かめる道具は Essential Complexity から逃げるためのものではなく、向き合うための足場だ。捨てる前提だからこそ、一回の試行を測るために正しいコードが要る。使える道具はすべて試し、外部の基準で測り、効かない道具も外れたプロダクトも削る。それが本稿の立場である。なお、本稿は下書きと文章の骨格の壁打ちに AI（Claude）を使った。
 
 ## 1. 検証は仕様を考える道具
 
@@ -29,9 +29,9 @@ shuymn さんの「[Software Factoryも形式検証も必要ありません](htt
 >
 > — [Frederick P. Brooks, Jr., “No Silver Bullet”](https://www.cgl.ucsf.edu/Outreach/pc204/NoSilverBullet)
 
-難しいのは概念的な構造を仕様化し、設計し、テストすることであり、それをコードに書き起こす手間や、設計どおりに書けているかを確かめる手間ではない。ここで Brooks はテストを二つに分けている。コードが設計どおりかを確かめるテストは Accidental Complexity に属する。一方で、設計そのもの、つまり概念的な構造をテストする営みこそ、Brooks が難しさの中心に置いた Essential Complexity の仕事だ。型・テスト・形式検証をまとめて Accidental Complexity へ押し込むのは乱暴であり、少なくとも仕様や設計を検証する道具は Essential Complexity に属する。
+難しいのは概念的な構造を仕様化し、設計し、テストすることであり、それをコードに書き起こす手間や、設計どおりに書けているかを確かめる手間ではない。ここで Brooks はテストを二つに分けている。コードが設計どおりかを確かめるテストは Accidental Complexity に属する。一方で、設計そのもの、つまり概念的な構造をテストする営みこそ、Brooks が難しさの中心に置いた Essential Complexity の仕事だ。型・テスト・形式検証をまとめて Accidental Complexity へ押し込むのは乱暴であり、少なくとも仕様や設計を検証する道具は Essential Complexity の側で働く。
 
-![元記事は型・テスト・形式検証・ハーネスをすべて Accidental Complexity に置く。Brooks の区分では、仕様のデバッグに使う形式検証は Essential Complexity に、設計どおりかを確かめる型・テストは Accidental Complexity に属する](../../../assets/blog/2026/accidental-complexity-tool-classification.png)
+![元記事は型・テスト・形式検証・ハーネスをすべて Accidental Complexity に置く。本稿は Brooks の区分に照らし、仕様のデバッグに使う形式検証を Essential Complexity に、設計どおりかを確かめる型・テストを Accidental Complexity に置く](../../../assets/blog/2026/accidental-complexity-tool-classification.png)
 
 Brooks は同論文で program verification（プログラム検証）を「銀の弾丸」から外した。だが、その理由として挙げた一節こそが核心だ。
 
@@ -39,7 +39,7 @@ Brooks は同論文で program verification（プログラム検証）を「銀�
 >
 > — [Frederick P. Brooks, Jr., “No Silver Bullet”](https://www.cgl.ucsf.edu/Outreach/pc204/NoSilverBullet)
 
-検証が保証するのは、プログラムが仕様を満たすことまでだ。そして Brooks は、プログラムづくりの本質の多くは「仕様のデバッグ」にあると述べる。検証で本質の難しさは消えない。だが、その仕様のデバッグこそ、形式検証が実務で効いてきた現場そのものだ。
+検証が保証するのは、プログラムが仕様を満たすことまでだ。そして Brooks は、プログラムづくりの本質の多くは「仕様のデバッグ」にあると述べる。検証で本質の難しさは消えない。Brooks 自身も、検証を仕様のデバッグの道具とは呼んでいない。だが、その仕様のデバッグこそ、形式検証が実務で効いてきた現場そのものだ。
 
 Amazon Web Services（AWS）は、10の大規模システムに TLA+ を適用した結果を報告している（[Newcombe et al., 2015](https://cacm.acm.org/magazines/2015/4/184701-how-amazon-web-services-uses-formal-methods/fulltext)）。開発者は仕様を書くことで思考を突き詰めざるをえなくなり、設計から「もっともらしいごまかし（plausible hand waving）」を取り除けたという。DynamoDB では、設計レビューもコードレビューもテストもすり抜けた、最短35ステップを経て起きるデータ損失バグを突き止めた。仕様は仮説を試す（what-if）道具として機能し、エンジニアは2〜3週間で TLA+ を扱えるようになった。
 
@@ -55,7 +55,7 @@ LLM が書くコードは、放置すればこの種の欠陥を含む。Veracod
 
 道具を変えれば欠陥は現実に減る。Google は Android の新規コードにメモリ安全な言語を採用し、脆弱性全体に占めるメモリ安全性起因の割合を2019年の76%から2024年の24%へ引き下げた（[Google Security Blog, 2024](https://security.googleblog.com/2024/09/eliminating-memory-safety-vulnerabilities-Android.html)）。Rust による変更のロールバック率も C++ の半分未満だった。型と言語の保証は、開発者の手間だけでなく、利用者が被る脆弱性を減らしている。
 
-Intel も Pentium 4の浮動小数点ユニットや命令デコード部に形式検証を導入し、100件超の論理バグを発見した（[Bentley, DAC 2001](https://websrv.cecs.uci.edu/~papers/compendium94-03/papers/2001/dac01/pdffiles/16_1.pdf)）。うち約20件はほかの手段では見つけられなかったと見積もられており、見逃していればかつての FDIV バグのようなリコールにつながりえたという。
+Intel も Pentium 4の浮動小数点ユニットや命令デコード部に形式検証を導入し、100件超の論理バグを発見した（[Bentley, DAC 2001](https://cse.usf.edu/~haozheng/lib/verification/general/intel-2001.pdf)）。うち約20件はシリコン化前のほかの検証では見つからなかったと見積もられている。そのうち浮動小数点演算の2件は、見逃していればかつての FDIV バグのようなリコールにつながりえたという。
 
 元記事は、作り手が理解を手放していない限りという条件付きで、「捨てる前提に立てば、バグや考慮漏れは本質ではない」と述べた。もちろん、すべての試作やアプリに Pentium 4並みの形式検証を課す必要はなく、利用者に届くリスクの重さに応じて型・テスト・形式検証の強度を使い分けるのが現実的だ。だが、Accidental Complexity が終わったかどうかは、作り手の手間ではなく、利用者に届く欠陥で測るべきだ。テストケースの45%でセキュリティ欠陥が生じる現状を「もうおしまい」と呼ぶのは早すぎる。手間が減ったからといって、バグを防げる道具を一括りに手放す理由にはならない。
 
@@ -89,15 +89,15 @@ Microsoft の研究者らは、A/B テストの約6%で各群の割り当て比�
 
 元記事の2節は、もっともらしい出力を前に「いや、これは違う」と言えるかを問い、作り手が中身を理解し続ける必要を説く。元記事が引く Peter Naur の「Programming as Theory Building」の言葉で言えば、プログラムの背後にある「理論」を作り手が保持し続けろという主張だ。
 
-問いは鋭く、Naur が説いた「現実の問題とシステムを結びつける理論」の重要性も変わらない。だが答えは、全員が実装の細部まで読み込むことではない。人間が保持すべき理論の対象を、コードの全行から「仕様・不変条件・境界の設計」へ移すべきだ。生成コードを人間が全行読む前提はすでに一部で崩れつつある。StrongDM のソフトウェアファクトリーは「人間はコードを書いてはならない」「人間はコードをレビューしてはならない」という規則を掲げる（[Willison の紹介記事](https://simonwillison.net/2026/Feb/7/software-factory/), 2026）。極端な先行事例ではあるが、全行を読まずに出力の妥当性をどう判定するかという問いをすでに突きつけている。
+問いは鋭く、現実世界の事象とプログラム構造の結びつきを捉える、Naur の言う「理論」の重要性も変わらない。だが答えは、全員が実装の細部まで読み込むことではない。人間が保持すべき理論の対象を、コードの全行から「仕様・不変条件・境界の設計」へ移すべきだ。生成コードを人間が全行読む前提はすでに一部で崩れつつある。StrongDM のソフトウェアファクトリーは「人間はコードを書いてはならない」「人間はコードをレビューしてはならない」という規則を掲げる（[Willison の紹介記事](https://simonwillison.net/2026/Feb/7/software-factory/), 2026）。極端な先行事例ではあるが、全行を読まずに出力の妥当性をどう判定するかという問いをすでに突きつけている。
 
-手段はある。Kleppmann が指摘するとおり、証明検査器は無効な証明を一つも通さない。出力がどれほどもっともらしいかは無関係だ。StrongDM はエージェントから隠した検証シナリオを機械学習の holdout set のように使い、全シナリオを通じて利用者を満足させうる振る舞いの割合で評価している。いずれも人間の勘ではなく、外部の基準で出力を判定する仕組みだ。
+手段はある。Kleppmann が指摘するとおり、証明検査器はそれ自体が検証済みの小さなコードであり、無効な証明をすり抜けさせることは事実上不可能だ。出力がどれほどもっともらしいかは無関係だ。StrongDM はエージェントから隠した検証シナリオを機械学習の holdout set のように使い、全シナリオを通じて利用者を満足させうる振る舞いの割合で評価している。いずれも人間の勘ではなく、外部の基準で出力を判定する仕組みだ。
 
 もっとも、「それではもっともらしい誤りが実装から仕様やシナリオ側へ移るだけではないか」という批判は成り立つ。評価基準自体が現実の利用者を捉えていなければ、テストを通っても意味がない。だからこそ、人間の理解と Naur の言う「理論」はここに投じるべきだ。生成コードの細部を読む代わりに、仕様の抜け漏れを潰し、実際の利用者の反応や本番の障害を突き合わせて評価シナリオ自体を更新し続ける。評価基準の妥当性は、コードの精読ではなく、現実のフィードバックとの照合によって担保する。
 
 そもそも、自分の仕事の成果についてさえ人間の感覚は当てにならない。[METR の2025年調査](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)では、16人の熟練開発者が246件の課題に取り組んだ。開発者らは AI で24%速くなると予想し、作業後も20%速くなったと感じていたが、実測では19%遅くなっていた。数値自体は古くなったと METR も注記しているが、重要なのは開発者の手応えと実測値がここまで乖離するという事実だ。速度の体感と出力の正誤判定は別の能力だが、感覚より外部の測定を信用すべきだという教訓は変わらない。
 
-元記事が引く Bjork の研究も、摩擦が学習につながる条件を限定している。Bjork と Bjork（[2011](https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf)）によれば、困難が学習に役立つのは、学ぶ側にそれに応える知識や技能がある場合に限られる。さらに、何度も目にして得た「慣れ」は「理解」と容易に取り違えられるという。素養のない人にコード読解の摩擦を課しても「望ましい困難」にはならない。外から検証するテストや証明を用意するほうが効く。
+元記事が引く Bjork の「望ましい困難」についても、Bjork 自身がのちに、摩擦が学習につながる条件を限定している。Bjork と Bjork（[2011](https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf)）によれば、困難が学習に役立つのは、学ぶ側にそれに応える知識や技能がある場合に限られる。さらに、何度も目にして得た「慣れ」は「理解」と容易に取り違えられるという。素養のない人にコード読解の摩擦を課しても「望ましい困難」にはならない。外から検証するテストや証明を用意するほうが効く。
 
 限界はある。証明そのものが要件になる領域や、未知の障害を切り分ける局面では、実装や仕様の深部を理解する専門家が要る。Kleppmann も、形式仕様の読み書きには専門知識と慎重な思考が依然として欠かせないと述べる。だが、それは一部の専門家が担えばよく、全員に全実装の理解を課す理由にはならない。全員にコードの精読を求めるより、人間は仕様と評価基準の理論を握り、出力は外部の仕組みで判定するほうが、もっともらしい誤りに「違う」と言える場面を確実に増やせる。
 
@@ -113,7 +113,7 @@ DORA の2025年版[レポート](https://services.google.com/fh/files/misc/2025_
 
 ## 7. 測って削るスキル
 
-「使えるものは全部使え」は、あらゆる現場に重い道具を積み上げ続けよという意味ではない。リスクに見合う道具を入れて、測って、効かなければ削る。これから問われるのは、この「削る判断」だ。導入の時点で、何が測れなければ外すかも決めておく。
+使える道具はすべて試すといっても、あらゆる現場に重い道具を積み上げ続けよという意味ではない。リスクに見合う道具を入れて、測って、効かなければ削る。これから問われるのは、この「削る判断」だ。導入の時点で、何が測れなければ外すかも決めておく。
 
 ![試す、測る、削るの循環。道具はリスクに見合う分だけ試し、証明・シナリオ・利用者の反応という外部の基準で測り、効かない道具も外れたプロダクトも削る](../../../assets/blog/2026/accidental-complexity-try-measure-cut.png)
 
@@ -129,7 +129,7 @@ DORA の2025年版[レポート](https://services.google.com/fh/files/misc/2025_
 
 第一に、検証が保証するのはプログラムが仕様を満たすことまでであり、仕様自体の正しさは保証しない（Brooks）。だからこそ、仕様の矛盾を洗い出すデバッグ工程に検証を使う意味がある。
 
-第二に、利用者を中心に置かなければ、AI は誤った方向への歩みを速めるだけだ。DORA（2025）も、AI 支援チームは「間違った方向へ速く進んでいるだけかもしれない」と警告する。元記事の言う意志の問題と重なる。だが方向を確かめるためにも、正しく測れる試作と外部の判定手段は欠かせない。
+第二に、利用者を中心に置かなければ、AI は誤った方向への歩みを速めるだけだ。DORA（2025）も、AI で個人の生産性が大きく上がっても、利用者のニーズに焦点がなければ「間違った方向へ速く進んでいるのかもしれない」と警告する。元記事の言う意志の問題と重なる。だが方向を確かめるためにも、正しく測れる試作と外部の判定手段は欠かせない。
 
 第三に、作って捨てる進め方自体は正しい。Brooks もラピッドプロトタイピングを勧め、ソフトウェアは組み立てるのではなく「育てるもの（grown, not built）」だと述べた。本稿が退けるのは、捨てる前提だからバグは構わない、という飛躍だ。
 
@@ -143,7 +143,7 @@ Brooks が本質と呼んだ仕様のデバッグで形式検証は成果を上�
 
 バグを除ける道具は先に切り捨てず、試して確かめる。全員に実装の全理解を求めるのではなく、人間は仕様と評価基準の理論を握り、出力は外から判定する仕組みを作る。そのうえで、効かなかった道具も、外れたプロダクトも削る。
 
-正しさを確かめる道具の一部は初めから Essential Complexity に属する。そして Accidental Complexity に残る課題も、LLM の出力に欠陥が混ざる限り片づいていない。Accidental Complexity は、まだ終わっていない。
+正しさを確かめる道具の一部は、Essential Complexity の仕事である仕様のデバッグに使える。そして Accidental Complexity に残る課題も、LLM の出力に欠陥が混ざる限り片づいていない。Accidental Complexity は、まだ終わっていない。
 
 ---
 
@@ -169,7 +169,7 @@ Brooks が本質と呼んだ仕様のデバッグで形式検証は成果を上�
 - Elizabeth L. Bjork and Robert A. Bjork, “[Making Things Hard on Yourself, But in a Good Way: Creating Desirable Difficulties to Enhance Learning](https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf)”, _Psychology and the Real World_, 2011.
 - Chris Newcombe et al., “[How Amazon Web Services Uses Formal Methods](https://cacm.acm.org/magazines/2015/4/184701-how-amazon-web-services-uses-formal-methods/fulltext)”, _Communications of the ACM_, 2015.
 - Martin Kleppmann, “[Prediction: AI will make formal verification go mainstream](https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html)”, 2025.
-- Bob Bentley, “[Validating the Intel Pentium 4 Microprocessor](https://websrv.cecs.uci.edu/~papers/compendium94-03/papers/2001/dac01/pdffiles/16_1.pdf)”, _DAC 2001_.
+- Bob Bentley, “[Validating the Intel Pentium 4 Microprocessor](https://cse.usf.edu/~haozheng/lib/verification/general/intel-2001.pdf)”, _DAC 2001_.
 - Google Security Blog, “[Eliminating Memory Safety Vulnerabilities at the Source](https://security.googleblog.com/2024/09/eliminating-memory-safety-vulnerabilities-Android.html)”, 2024.
 - Veracode, “[October 2025 Update: GenAI Code Security Report](https://www.veracode.com/blog/2025-genai-code-security-report/)”, 2025.
 - Aleksander Fabijan et al. (Microsoft Experimentation Platform), “[Diagnosing Sample Ratio Mismatch in A/B Testing](https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/)”, Microsoft Research.
