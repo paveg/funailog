@@ -15,11 +15,11 @@ topic: ai
 
 ## はじめに
 
-shuymn さんの「[Software Factoryも形式検証も必要ありません](https://shuymn.me/posts/2026-12-17-rethinking-software-factory)」は、ソフトウェアファクトリーと LLM による形式検証の流行に異を唱える記事だ。同記事は「解こうとしている問題の設定自体がズレているように見える」と指摘し、型・テスト・形式検証・ハーネスを偶有的複雑性（Accidental Complexity）を解消する道具に分類したうえで、「LLMをAccidental Complexityの解消に使う話はもう十分」「Accidental Complexityはもうおしまい」（5節見出し）と結論づける。これからは本質的複雑性（Essential Complexity）に LLM を使うべきだ、という主張である。
+shuymn さんの「[Software Factoryも形式検証も必要ありません](https://shuymn.me/posts/2026-12-17-rethinking-software-factory)」は、ソフトウェアファクトリーと LLM による形式検証の流行に異を唱える記事だ。同記事は「解こうとしている問題の設定自体がズレているように見える」と指摘し、型・テスト・形式検証・ハーネスを偶有的複雑性（Accidental Complexity）を解消する道具に分類する。そのうえで「LLMをAccidental Complexityの解消に使う話はもう十分」「Accidental Complexityはもうおしまい」（5節見出し）と結論づける。これからは本質的複雑性（Essential Complexity）に LLM を使うべきだ、という主張である。
 
 作り手が「何を作るか」という意志と理解を手放してはならない点には同意する。意志のない「死んだ機能」が害になることも、テストを通っただけの出力に価値がないこともそのとおりだ。
 
-だが、道具の分類とそこから導いた結論は誤っている。反論は二つある。第一に、仕様を検証する道具は、元記事自身が引く Brooks の区分でも Essential Complexity に属する。第二に、Accidental Complexity に残る課題も、LLM が書くコードに欠陥が混ざる限り片づいていない。正しさを確かめる道具は Essential Complexity から逃げるためのものではなく、向き合うための足場だ。捨てる前提だからこそ、一回の試行を測るために正しいコードが要る。使える道具はすべて試し、外部の基準で測り、効かない道具も外れたプロダクトも削る——それが本稿の立場である。
+だが、道具の分類とそこから導いた結論は誤っている。反論は二つある。第一に、仕様を検証する道具は、元記事自身が引く Brooks の区分でも Essential Complexity に属する。第二に、Accidental Complexity に残る課題も、LLM が書くコードに欠陥が混ざる限り片づいていない。正しさを確かめる道具は Essential Complexity から逃げるためのものではなく、向き合うための足場だ。捨てる前提だからこそ、一回の試行を測るために正しいコードが要る。使える道具はすべて試し、外部の基準で測り、効かない道具も外れたプロダクトも削る。それが本稿の立場である。
 
 ## 1. 検証は仕様を考える道具
 
@@ -29,7 +29,7 @@ shuymn さんの「[Software Factoryも形式検証も必要ありません](htt
 >
 > — [Frederick P. Brooks, Jr., “No Silver Bullet”](https://www.cgl.ucsf.edu/Outreach/pc204/NoSilverBullet)
 
-難しいのは概念的な構造を仕様化し、設計し、テストすることであり、それをコードに書き起こす手間や、設計どおりに書けているかを確かめる手間ではない。ここで Brooks はテストを二つに分けている。コードが設計どおりかを確かめるテストは Accidental Complexity に属する。一方で、設計そのもの——概念的な構造をテストする営みこそ、Brooks が難しさの中心に置いた Essential Complexity の仕事だ。型・テスト・形式検証をまとめて Accidental Complexity へ押し込むのは乱暴であり、少なくとも仕様や設計を検証する道具は Essential Complexity に属する。
+難しいのは概念的な構造を仕様化し、設計し、テストすることであり、それをコードに書き起こす手間や、設計どおりに書けているかを確かめる手間ではない。ここで Brooks はテストを二つに分けている。コードが設計どおりかを確かめるテストは Accidental Complexity に属する。一方で、設計そのもの、つまり概念的な構造をテストする営みこそ、Brooks が難しさの中心に置いた Essential Complexity の仕事だ。型・テスト・形式検証をまとめて Accidental Complexity へ押し込むのは乱暴であり、少なくとも仕様や設計を検証する道具は Essential Complexity に属する。
 
 Brooks は同論文で program verification（プログラム検証）を「銀の弾丸」から外した。だが、その理由として挙げた一節こそが核心だ。
 
@@ -73,7 +73,7 @@ Microsoft の研究者らは、A/B テストの約6%で各群の割り当て比�
 
 ## 4. 作りすぎると良品が埋もれる
 
-元記事は、作り手が理解と意志を失うことを危惧する。だが、作ることがほぼ無料になった世界のボトルネックはもう一つある。<strong>作られたものが増えすぎて、良いプロダクトに誰も気づけなくなることだ。</strong>それは3節で述べた「正しい試作による検証」の前提——判定に足るフィードバック自体を希少資源に変えてしまう。
+元記事は、作り手が理解と意志を失うことを危惧する。だが、作ることがほぼ無料になった世界のボトルネックはもう一つある。<strong>作られたものが増えすぎて、良いプロダクトに誰も気づけなくなることだ。</strong>そうなると、3節で述べた「正しい試作による検証」の前提である、判定に足るフィードバック自体が希少資源になる。
 
 供給はすでに膨張している。[Appfigures の推定](https://appfigures.com/resources/insights/20251205/2-the-app-store-just-logged-its-biggest-release-year-in-nearly-a-decade)では、2025年の App Store 新規公開アプリは約55.7万本（前年比約24%増）に達した。[Sensor Tower](https://sensortower.com/report/future-of-digital-predictions-2027) は、2027年に iOS と Google Play で670万本が公開され、2024年のほぼ6倍になると予測する。予測の半分にとどまっても約3倍の規模だ。
 
