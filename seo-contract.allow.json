@@ -1,5 +1,7 @@
 {
   "removed": [],
-  "changed": {},
+  "changed": {
+    "/blog/tags/形式検証/": ["robots"]
+  },
   "redirects": []
 }
