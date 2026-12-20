@@ -11,5 +11,12 @@
     "metric": "index",
     "change": "internal link: /blog/2025/best-buy-2025/ → /blog/2019/best-buy-2019/",
     "hypothesis": "URL is unknown to Google で、他記事の本文からのリンクが 0 本。年違いの同シリーズで最もクリックのある 2025 年版の総評から 1 文でリンクすれば、クロールされインデックスされる。"
+  },
+  {
+    "id": "2026-12-harness-engineering-meetup-tokyo-1-report-reach-link",
+    "page": "/blog/2026/harness-engineering-meetup-tokyo-1-report/",
+    "metric": "reach",
+    "change": "internal link: /blog/2026/harness-engineering-landscape/ → /blog/2026/harness-engineering-meetup-tokyo-1-report/",
+    "hypothesis": "90 日の表示回数が 35 で、他記事の本文からのリンクが 0 本。参加記が答え合わせの対象にしている「現在地」記事のまとめから 1 文でリンクすれば、クロールと評価が進み表示回数が増える。"
   }
 ]
