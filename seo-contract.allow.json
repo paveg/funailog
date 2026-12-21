@@ -1,5 +1,7 @@
 {
   "removed": [],
-  "changed": {},
+  "changed": {
+    "/blog/tags/セキュリティ/": ["robots"]
+  },
   "redirects": []
 }
