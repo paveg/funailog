@@ -1,0 +1,209 @@
+---
+title: 'AI エージェントの鍵は 1Password、Secure Enclave、ghtkn の3層'
+heading: 'エージェントの鍵を3層に分ける'
+description: 'Claude Code と Codex を並列で動かす Mac で、シークレットと人の署名鍵は 1Password、エージェントのコミット署名は Secure Enclave、GitHub の通信は ghtkn の短命トークンに分けました。守る対象とトレードオフ、実装のハマりどころをまとめます。'
+published: 2026-12-22
+ai: drafted
+isPublished: true
+category: programming
+topic: devenv
+tags:
+  - セキュリティ
+  - Claude Code
+  - AIエージェント
+  - dotfiles
+  - 1Password
+  - GitHub
+---
+
+import Image from '@/components/markdown/Image.astro';
+import threeLayersFigure from '../../../assets/blog/2026/agent-keys-three-layers.png';
+import verifiedFigure from '../../../assets/blog/2026/agent-keys-three-layers-verified.png';
+
+## はじめに
+
+私用の Mac で Claude Code と Codex を並列に動かしていると、エージェントは一日中コミットし、`gh` を叩き、ときどきシークレットを使うコマンドも実行します。
+
+もともとは 1Password だけで全部を縛っていました。ただ、制約がガチガチすぎて使い勝手をかなり損なっていました。かといって、平文の鍵や長寿命のトークンをローカルに置くわけにもいきません。
+
+そこで、守る対象とリスクに応じて、鍵とトークンを **1Password**・**Secure Enclave**・**ghtkn** の3層に分けました。設定はすべて公開の dotfiles リポジトリで管理しています。
+
+## 全体像
+
+<Image
+  src={threeLayersFigure}
+  alt="1Password・Secure Enclave・ghtkn の3層で、人とエージェントの鍵とトークンを分ける構成図"
+  width={1200}
+  height={833}
+/>
+
+| 層             | 守るもの                                               | 使う人                             | トレードオフ                                       |
+| :------------- | :----------------------------------------------------- | :--------------------------------- | :------------------------------------------------- |
+| 1Password      | シークレット、人の署名鍵、他人のリポジトリへの書き込み | 人、エージェント（必要なときだけ） | 承認が要る（一度承認すると、しばらくは有効）       |
+| Secure Enclave | エージェントのコミット署名                             | エージェント                       | 同じユーザーのプロセスならどれでも署名できてしまう |
+| ghtkn          | GitHub API と git の通信                               | 人、エージェント                   | ghtkn のエージェントを解錠しておく必要がある       |
+
+どの層でも、長寿命の鍵やトークンをエージェントの環境変数に置きっぱなしにはしません。1Password は実行するコマンドにだけ値を渡し、ghtkn は短命トークンで権限を絞り、Secure Enclave の鍵はそもそも外へ取り出せません。
+
+最終的な防衛線は `main` ブランチの運用に置いています。依存更新などの一部自動マージを除き、`main` には人がプルリクエストをマージして反映します。
+
+## 1Password でシークレットを渡す
+
+以前はシークレットを平文のローカルファイルに置いていましたが、今はすべて 1Password に入れ、使うときだけ渡しています。
+
+- 環境変数で受け取るコマンドは `op run` を通して実行する
+- ファイルからしか読めないツールには `op inject` で書き出す（パーミッションは `0600`、git の管理外）
+- シェルの起動時には何も export しない
+
+`op://` 参照の解決には 1Password のアカウントが要るため、参照そのものは公開リポジトリにコミットしてかまいません。
+
+人のコミット署名にも 1Password の SSH 鍵を使っています。git の `gpg.ssh.program` に `op-ssh-sign` を指定してあり、署名時に Touch ID での承認を求められます。
+
+この層のトレードオフは承認の手間です。1Password の SSH エージェントは鍵ごと・アプリごとに承認を求め、一度承認してもロックや終了で切れます。また、`op-ssh-sign` は解錠に GUI を使うため、画面ロック中は署名できません。
+
+平文でディスクに置いたり環境変数に入れたりする案は、漏洩すると GitHub から消すまで使い放題になるため見送りました。その点、`SSH_AUTH_SOCK` 経由なら署名は要求できても秘密鍵の中身までは読み取れません。
+
+## Secure Enclave の署名鍵
+
+### 動機
+
+エージェントを並列で動かすと、1Password の承認ダイアログが1時間に数回は飛び出して作業が細切れになります。さらに厄介なのが離席中のコミットです。1Password がロックされた状態で `1Password: failed to fill whole buffer` が出て失敗したことがあり、その場は GitHub の GraphQL API でコミットを作って署名させるスクリプト（`scripts/remote-commit.sh`）でしのいでいました。
+
+そこで、エージェント用の署名鍵を 1Password から切り離すことにしました。
+
+### 鍵の作り方
+
+鍵は macOS 標準の仕組みで作ります。Secretive は使っていません。
+
+```shell title="鍵とハンドルの作成"
+sc_auth create-ctk-identity -l agent-signing -k p-256-ne -t none
+ssh-keygen -w /usr/lib/ssh-keychain.dylib -K
+```
+
+2行目で書き出されるのは Secure Enclave 上の鍵を指すハンドルファイルであり、秘密鍵そのものではありません。`sc_auth`、`/usr/lib/ssh-keychain.dylib`、`/usr/bin/ssh-keygen` はいずれも macOS の署名済みシステムボリューム（SSV）に含まれるため、署名の経路にサードパーティ製ソフトが入りません（macOS 27.3、OpenSSH_10.6p1 で確認）。
+
+Secretive を見送った理由はもう一つあります。Secretive は ssh-agent を動かすため、`SSH_AUTH_SOCK` にアクセスできるプロセスならその鍵で認証までできてしまいます。一方、`sc_auth` の鍵にはソケットがなく、ハンドルを明示的に指定したプロセスからしか署名できません。
+
+作成後、`sc_auth export-ctk-identity` が `hardware bounded and cannot be exported` で失敗することと、画面ロック中でも承認なしで署名・検証まで通ることを確認しました。
+
+### 人とエージェントを分ける
+
+鍵を使い分けるには、コミットしているのが人かエージェントかを git 側で見分ける必要があります。最初に思いつく `includeIf "gitdir:"` は使えません。エージェントは linked worktree で作業することが多く、その git ディレクトリは誰が作ってもメイン側の `.git/worktrees/<名前>` になるため区別がつかないからです。
+
+そこでディレクトリではなく、起動元のプログラムで分けます。`PATH` 上の `claude` と `codex` をランチャーにし、本物のバイナリを起動する前に git の設定を1行足します。
+
+```bash title="nix/agent-git-env.sh（コメントを除いて抜粋）"
+n=${GIT_CONFIG_COUNT:-0}
+if [[ ! $n =~ ^[0-9]{1,10}$ ]] || ((10#$n >= 2147483647)); then
+  echo "agent-git-env: GIT_CONFIG_COUNT is not a count the include fits after" >&2
+  exit 1
+fi
+n=$((10#$n))
+export "GIT_CONFIG_KEY_$n=include.path" "GIT_CONFIG_VALUE_$n=~/.config/git/agent.gitconfig" \
+  "GIT_CONFIG_COUNT=$((n + 1))"
+exec "$real" "$@"
+```
+
+呼び出し側がすでに設定している `GIT_CONFIG_*` を上書きしないよう、末尾（`GIT_CONFIG_COUNT` 番目）に `include.path` を追記して件数を1つ増やしています。読み込む `agent.gitconfig` では、ハンドルと署名プログラムをセットで指定します。
+
+```ini title="~/.config/git/agent.gitconfig（ハンドルのファイル名は省略）"
+[user]
+  signingkey = ~/.config/git/agent-signing/<ハンドル>
+[gpg "ssh"]
+  program = ~/.local/bin/agent-ssh-sign
+```
+
+### 署名ラッパー
+
+`agent-ssh-sign` は `ssh-keygen` をラップするスクリプトで、役割は3つあります。
+
+- git が使う `ssh-keygen -Y` の形（`sign` / `verify` / `find-principals` / `check-novalidate`）以外を、起動前に拒否する
+- `SSH_AUTH_SOCK` を消し、Secure Enclave 用のプロバイダーは署名時だけ渡す
+- 鍵のフィンガープリントを固定し、別の鍵では署名しない（対になる `.pub` ではなく、ハンドルファイルから直接計算する）
+
+署名の分岐は次のとおりです。
+
+```bash title="nix/agent-ssh-sign.sh（署名の分岐を抜粋）"
+unset SSH_AUTH_SOCK SSH_SK_PROVIDER
+
+# The key and the payload must be files: ssh-keygen reads "-" as stdin, and
+# git passes neither as an option.
+if [[ $# == 7 && $1 == -Y && $2 == sign && $3 == -n && $4 == git && $5 == -f && $6 != -* && $7 != -* ]]; then
+  got=''
+  read -r _ got _ < <("$ssh_keygen" -y -f "$6" 2>/dev/null | "$ssh_keygen" -l -f - 2>/dev/null) || :
+  [[ $got == "$fingerprint" ]] || refuse "the key's fingerprint is '$got', not $fingerprint"
+  SSH_SK_PROVIDER=/usr/lib/ssh-keychain.dylib exec "$ssh_keygen" "$@"
+fi
+```
+
+`$fingerprint` と `$ssh_keygen`（Apple 標準の `/usr/bin/ssh-keygen`）は、Nix がビルド時に先頭へ埋め込みます。このラッパーが防ぐのは意図しない鍵での誤署名までで、エージェントが直接 `ssh-keygen` を叩くこと自体は防げません。
+
+### 割り切った点
+
+この設計で割り切った点は2つです。
+
+1つ目は、**同じユーザーのプロセスならどれでも承認なしで署名できてしまう**ことです。Verified が保証するのは「この Mac 上のどこかのプロセスが署名した」ことだけで、僕が承認した証明にはなりません。ただ、Mac の盗難や別プロセスからの悪用はよほどのことがない限り起きないと判断し、最終的な判断はこれまでどおりプルリクエストのマージに委ねています。
+
+2つ目は、鍵の振り分けに強制力がないことです。環境変数をクリアされたり `-c` で上書きされたりすればバイパス自体は可能です。1Password 側に落ちれば承認が要りますが、前の承認が有効な間は毎回聞かれるとは限りません。
+
+被害を広げないため、この鍵は GitHub に Signing key としてだけ登録し、認証鍵や `authorized_keys` には一切入れません。認証まで兼ねさせると、どのエージェントからも無承認で push できてしまうためです。
+
+### ハマりどころ
+
+実装では3つの罠を踏みました。
+
+1つ目は `GIT_CONFIG_COUNT` です。最初は0番目を直接書いていたため、呼び出し側の設定を普通に壊していました。また、git は `010` を10、`08` を8と10進数で読みますが、シェルの算術式は先頭が0だと8進数として扱います。そのためランチャー側で `10#$n` を明示しています。
+
+2つ目は `ssh-keygen` の `-` です。ペイロードに `-` を渡すと標準入力の内容に署名できてしまうため、鍵やペイロードが `-` で始まる場合は弾いています（上記コードの `$6 != -*` と `$7 != -*`）。
+
+3つ目は Codex のサンドボックスです。サンドボックス内からは Secure Enclave にアクセスできず、`device not found` で署名が失敗しました。外で実行すれば 1Password の承認なしで署名できるため、現在は `git commit` だけサンドボックス外で実行する承認を出す運用にしています。
+
+最終的に Signing key として登録し、エージェントのコミットに Verified が付くことを確認しました。
+
+<Image
+  src={verifiedFigure}
+  alt="Secure Enclave の鍵で署名したコミットに GitHub の Verified が付いた画面。ユーザー名とフィンガープリントは塗りつぶしています"
+  width={1265}
+  height={266}
+/>
+
+### 鍵をなくしたとき
+
+OS の再インストールや買い替えで Secure Enclave の鍵を失った場合は、鍵とハンドルを作り直し、新しいフィンガープリントを反映して GitHub の Signing key を入れ替えます。`sc_auth` の SSH 利用は資料が少なく macOS の更新で壊れるおそれもあるため、ラッパーが失敗したときの退避先として `remote-commit.sh` を残しています。
+
+## ghtkn の短命トークン
+
+### 実行ファイルのラッパーに変えた理由
+
+`gh auth login` やシェルの export で置いたトークンは、どのエージェントからも参照できてしまいます。以前は `gh` を zsh の関数でラップして `ghtkn exec` を通していましたが、非対話シェルはこの関数を読み込まないため、エージェントは気づかないまま素の `gh` を叩いていました。
+
+そこで、本物の `gh` を `PATH` から外し、Nix ストアのパスを呼ぶ実行ファイル形式のラッパーに切り替えました。
+
+- `ghtkn exec -e GH_TOKEN:<app> -- <本物の gh>` を実行し、GitHub App の短命トークンをそのコマンドにだけ渡す
+- git 通信も HTTPS に統一し、`ghtkn git-credential` を資格情報ヘルパーにする（先頭に空のヘルパーを挟み、macOS のキーチェーンが先に使われないようにする）
+- ghtkn のエージェントがロック中、または未認証なら終了コード111で止め、`ghtkn agent unlock --enable-refresh` を案内する
+- CI など最初から `GH_TOKEN` を持つ環境では、そのまま本物の `gh` を実行する
+
+これにより、非対話の `zsh -c` で動くエージェントも、対話シェルを使う僕と同じ短命トークンを通ります。なお、`gh auth token` を叩けば短命トークン自体は読めますが、寿命と GitHub App（自分のアカウントに Contents の読み書き権限でインストール）の範囲に被害を閉じ込めています。
+
+### 他人のリポジトリに書くとき
+
+GitHub App はリポジトリの持ち主しかインストールできないため、他人のリポジトリで Issue を閉じたり PR にコメントしたりすると `Resource not accessible by integration` で拒否されます（fine-grained トークンでも書けません）。
+
+ここだけは例外として、`public_repo` スコープだけの classic トークンを 1Password に入れ、`op run` で実行時だけ渡しています。読み取りは App トークンで素通しし、書き込みのときだけ第1層の 1Password で承認を挟む形です。他人のリポジトリ向けに `gh auth login` を使う案は、キーチェーンに入ったトークンをエージェントが承認なしで使えるようになるため見送りました。
+
+### 運用で困っていること
+
+日常の手間としては、ghtkn のエージェントを解錠しておく必要があります（初回認証のデバイスフローは自動開始されないため、App ごとに一度 `ghtkn auth` を実行します）。
+
+ただ、それ以上に困っているのが、App をインストールしていないリポジトリへのコミットや権限外の操作です。たとえば OSS へのコントリビューションがまさにそうで、ここはまだ運用上のネックになっています。
+
+## 最後に
+
+3層に分けてから、AI エージェントが細かくコミットを積む場面で作業が止まらなくなりました。ただし Codex だけは、サンドボックスの外で実行する承認がまだ要ります。
+
+残る課題は、Secure Enclave の鍵が1台の Mac に閉じていること、WSL2 で ghtkn のエージェントを動かせるか未検証なこと、そして TTY のないエージェントから `op run` の承認を通せるか確かめていないことです。
+
+なお、この記事は ADR・プルリクエスト・スクリプトからの抜粋と下書きに AI（Claude）を使い、僕が校正して仕上げています。
+
+それでは、またね。
