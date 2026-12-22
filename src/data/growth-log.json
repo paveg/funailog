@@ -13,10 +13,40 @@
     "hypothesis": "URL is unknown to Google で、他記事の本文からのリンクが 0 本。年違いの同シリーズで最もクリックのある 2025 年版の総評から 1 文でリンクすれば、クロールされインデックスされる。"
   },
   {
+    "id": "2026-12-kanademono-desk-review-title",
+    "page": "/blog/2023/kanademono-desk-review/",
+    "change": "title: KANADEMONO（かなでもの）デスクの評判・口コミ｜3年使用レビューと耐久性の実感 → KANADEMONO（かなでもの）デスクの評判・口コミ｜3年使用レビュー",
+    "hypothesis": "title が上限 32 を超えて検索結果で切れている。「評判・口コミ」「レビュー」を残して短くすれば、順位とクリックを保ったまま共有時にも読みやすくなる。"
+  },
+  {
+    "id": "2026-12-preducts-first-impression-title",
+    "page": "/blog/2023/preducts-first-impression/",
+    "change": "title: PREDUCTSデスクのレビュー｜FlexiSpot E7と鬼目ナットで作るDIY昇降デスク → PREDUCTS デスクのレビュー｜FlexiSpot E7 と鬼目ナットで自作",
+    "hypothesis": "title が上限 32 を超えて検索結果で切れている。「PREDUCTS」「レビュー」「FlexiSpot E7」「鬼目ナット」を残して短くすれば、順位とクリックを保ったまま共有時にも読みやすくなる。"
+  },
+  {
+    "id": "2026-12-unifi-network-vlan-wifi7-title",
+    "page": "/blog/2026/unifi-network-vlan-wifi7/",
+    "change": "title: 賃貸のUniFiでVLANを3分割する：ゲートウェイ1台・AP1台の構成とWi-Fi 7実測 → UniFi の VLAN で賃貸のネットワークを3つに分けた",
+    "hypothesis": "title が上限 32 を超えて検索結果で切れている。先頭を「UniFi の VLAN」にして短くすれば、unifi vlan のクリックを保ったまま共有時にも読みやすくなる。"
+  },
+  {
+    "id": "2026-12-isp-migration-nuro-to-enhikari-title",
+    "page": "/blog/2026/isp-migration-nuro-to-enhikari/",
+    "change": "title: NURO 1G から en ひかりクロス 10G へ——光コラボ乗り換えの実際 → NURO 光 1G から en ひかりクロス 10G に乗り換えた",
+    "hypothesis": "title の「——光コラボ乗り換えの実際」を外し「NURO 光」と「乗り換えた」を残せば、クリックを保ったまま共有時にも読みやすくなる。"
+  },
+  {
+    "id": "2026-12-home-assistant-multi-vendor-integration-title",
+    "page": "/blog/2026/home-assistant-multi-vendor-integration/",
+    "change": "title: Home AssistantにNature Remoなど5社のIoT機器を束ねる：IRハブ計画が崩れて「制御=Nature・センシング=Aqara」に行き着くまで → Home Assistant で Nature Remo など5社の機器をまとめる",
+    "hypothesis": "title が上限 32 を超えて検索結果で切れている。「Home Assistant」「Nature Remo」を先頭に残して短くすれば、クリックを保ったまま共有時にも読みやすくなる。"
+  },
+  {
     "id": "2026-12-harness-engineering-meetup-tokyo-1-report-reach-link",
     "page": "/blog/2026/harness-engineering-meetup-tokyo-1-report/",
     "metric": "reach",
-    "change": "internal link: /blog/2026/harness-engineering-landscape/ → /blog/2026/harness-engineering-meetup-tokyo-1-report/",
+    "change": "internal link: /blog/2026/harness-engineering-landscape/ → /blog/2026/harness-engineering-meetup-tokyo-1-report/; title: Harness Engineering Meetup Tokyo #1参加記：5流派分類と「やりすぎた話」から見えた到達点 → Harness Engineering Meetup Tokyo #1参加記",
     "hypothesis": "90 日の表示回数が 35 で、他記事の本文からのリンクが 0 本。参加記が答え合わせの対象にしている「現在地」記事のまとめから 1 文でリンクすれば、クロールと評価が進み表示回数が増える。"
   }
 ]

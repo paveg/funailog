@@ -44,14 +44,14 @@
     "image": {
       "src": "/.cache/embed/381857778f8afedab1ce3a2f047c9963256988d65908e9aa490fee4801a5f54e.avif"
     },
-    "title": "賃貸2LDKスマートホーム設計——引越前に決めたこと全部 | フナイログ"
+    "title": "賃貸2LDK のスマートホーム設計｜引っ越し前に決めたこと | フナイログ"
   },
   "https://funailog.com/blog/2026/tuck-read-it-later-indie-dev": {
     "description": "Pocketの終了をきっかけに、5日間でAI搭載のRead-it-laterアプリ「Tuck」を開発。Cloudflare Workers + Hono + React 19の技術スタックと、個人開発の裏側を公開。",
     "image": {
       "src": "/.cache/embed/20fb9578e5e3403a5f2c45221e9e9cc45a0604cab82ecafbc43fcbc3bb6b809d.avif"
     },
-    "title": "自分用に作ったRead-it-laterアプリをProduct Huntに出してみた【Tuck開発記】 | フナイログ"
+    "title": "自作の Read-it-later アプリ Tuck を Product Hunt に出すまで | フナイログ"
   },
   "https://gettuck.app": {
     "description": "AI-powered read-it-later app that summarizes articles and supports your reading habits.",
@@ -460,56 +460,56 @@
     "image": {
       "src": "/.cache/embed/b95a9445c5298e65a6fe229e53ef196f72246e6ed04c46ad63e58f4d6c73f874.avif"
     },
-    "title": "Logicool MX Ergoレビュー｜トラックボール初心者が使って分かったメリットと設定方法 | フナイログ"
+    "title": "Logicool MX Ergo レビュー｜初めてのトラックボール | フナイログ"
   },
   "https://www.funailog.com/blog/2023/preducts-first-impression": {
     "description": "PREDUCTSのFOREST天板（180cm×75cm）とFlexiSpot E7を組み合わせた昇降デスクのDIY記録。鬼目ナット埋め込み手順とデバイス配置を詳しく紹介します。",
     "image": {
       "src": "/.cache/embed/45d9d6d87a231130e63d408c8e7c58974229cb16bdb43c80ffedb9db00c2231b.avif"
     },
-    "title": "PREDUCTSデスク導入レビュー｜FlexiSpot E7と鬼目ナットでDIY昇降デスク【デスクツアー2023】 | フナイログ"
+    "title": "PREDUCTS デスクのレビュー｜FlexiSpot E7 と鬼目ナットで自作 | フナイログ"
   },
   "https://www.funailog.com/blog/2023/travel-hokkaido-1": {
     "description": "2022年末から2023年始にかけての北海道旅行記前編。宗谷岬、稚内、富良野を巡った4泊5日の詳細ルート、宿泊先、グルメ情報をまとめました。",
     "image": {
       "src": "/.cache/embed/40b02995924b02cb071c9be79ef9f8a098011449d993111b753ae552c0911d67.avif"
     },
-    "title": "北海道旅行記2022-2023年末年始｜宗谷岬・稚内・富良野を巡る4泊5日【前編】 | フナイログ"
+    "title": "年末年始の北海道旅行記 前編｜宗谷岬・稚内・富良野 | フナイログ"
   },
   "https://www.funailog.com/blog/2023/travel-hokkaido-2": {
     "description": "北海道旅行記後編。白銀荘の絶景サウナ、北海道ホテルの朝ウナ、帯広豚丼、小樽海鮮丼など4日目・5日目の全行程と費用を詳しく紹介します。",
     "image": {
       "src": "/.cache/embed/40b02995924b02cb071c9be79ef9f8a098011449d993111b753ae552c0911d67.avif"
     },
-    "title": "北海道旅行記2022-2023年末年始｜白銀荘サウナ・北海道ホテル・小樽グルメ【後編】 | フナイログ"
+    "title": "年末年始の北海道旅行記 後編｜白銀荘・北海道ホテル・小樽 | フナイログ"
   },
   "https://www.funailog.com/blog/2024/blog-replacement": {
     "description": "Next.jsからAstro+Cloudflare Pagesにブログを移行した理由と実装記録。技術スタック、パフォーマンス改善、実装機能を詳しく解説します。",
     "image": {
       "src": "/.cache/embed/1d388d6b62424cff231732248f657b6a18fe50c45a424ec1ab831c0243dc92a3.avif"
     },
-    "title": "Next.jsからAstroへブログ移行｜LightHouseフルスコア達成までの技術選定と実装 | フナイログ"
+    "title": "ブログを Next.js から Astro に移行した理由と実装 | フナイログ"
   },
   "https://www.funailog.com/blog/2024/handle-jsonld-on-astro": {
     "description": "AstroブログにJSON-LDを実装してSEOを改善する方法を解説。Schema.orgの基礎から実装手順、リッチリザルトテストまで初心者向けに詳しく説明します。",
     "image": {
       "src": "/.cache/embed/13e0bcd9b0d6b30abc1acd2eab7196e5e3646fdff45822b24f9b620978af0935.avif"
     },
-    "title": "AstroブログにJSON-LDを実装してSEO強化する方法 | フナイログ"
+    "title": "Astro のブログに JSON-LD を実装する方法 | フナイログ"
   },
   "https://www.funailog.com/blog/2024/preducts-desk-controller": {
     "description": "PREDUCTSオリジナルのデスクコントローラーをレビュー。FlexiSpot純正との違い、取り付け手順、使用感を詳しく解説します。",
     "image": {
       "src": "/.cache/embed/9ed3cd9f565827e10bfbb5066e126d90b44a24f2c14996c3823a11ddc7f87242.avif"
     },
-    "title": "PREDUCTS Desk Controllerレビュー｜FlexiSpot純正との違いと取り付け方法 | フナイログ"
+    "title": "PREDUCTS Desk Controller レビュー｜FlexiSpot 純正との違い | フナイログ"
   },
   "https://www.funailog.com/blog/2024/review-monitors-u4025qw-dell": {
     "description": "5K2K ウルトラワイドモニター DELL U4025QW を 2 年以上使った実機レビュー。デュアルモニターからの移行、PBP/PIP、Dell Display Manager と不具合対応を率直に解説。",
     "image": {
       "src": "/.cache/embed/600564b0c2fbf83d47aa3a558fb9ef14d544247034171cfbedeb06f17a0a714d.avif"
     },
-    "title": "DELL U4025QW を 2 年使ったレビュー｜5K2K 40 インチウルトラワイドの実用性 | フナイログ"
+    "title": "DELL U4025QW レビュー｜5K2K 40インチを2年以上使用 | フナイログ"
   },
   "https://www.funailog.com/blog/en/2023/rebuild-wsl2-with-alacritty": {
     "description": "お探しのページは見つかりませんでした。",
