@@ -543,6 +543,10 @@
 
 .image-zoom {
   @apply bg-background text-foreground m-0 h-dvh max-h-none w-screen max-w-none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fade-in var(--duration-fast) var(--ease-soft);
+  }
 }
 html:has(.image-zoom[open]) {
   overflow: hidden;
@@ -556,8 +560,11 @@ html:has(.image-zoom[open]) {
     max-width: min(100%, (100dvh - 2rem) * var(--ratio));
   }
 
-  &.is-actual > :is(img, svg) {
-    @apply max-w-none shrink-0 cursor-zoom-out;
+  /* 56rem is about 2.5 times a phone's width: text in a diagram becomes
+     readable while enough of the diagram stays in view. */
+  &.is-enlarged > :is(img, svg) {
+    @apply shrink-0 cursor-zoom-out;
+    max-width: max(100%, 56rem);
   }
 }
 .image-zoom-bar {

@@ -83,9 +83,9 @@ const t = useTranslations(defaultLang);
     stage.tabIndex = 0;
 
     // x and y are the point to centre, as fractions of the image.
-    const setActualSize = (actual: boolean, x = 0.5, y = 0.5) => {
-      stage.classList.toggle('is-actual', actual);
-      sizeButton.setAttribute('aria-pressed', String(actual));
+    const setEnlarged = (enlarged: boolean, x = 0.5, y = 0.5) => {
+      stage.classList.toggle('is-enlarged', enlarged);
+      sizeButton.setAttribute('aria-pressed', String(enlarged));
       stage.scrollTo({
         left: x * stage.scrollWidth - stage.clientWidth / 2,
         top: y * stage.scrollHeight - stage.clientHeight / 2,
@@ -93,7 +93,7 @@ const t = useTranslations(defaultLang);
       });
     };
     const toggle = (x?: number, y?: number) =>
-      setActualSize(!stage.classList.contains('is-actual'), x, y);
+      setEnlarged(!stage.classList.contains('is-enlarged'), x, y);
 
     const open = (view: View) => {
       view.addEventListener('click', (event) => {
@@ -111,10 +111,10 @@ const t = useTranslations(defaultLang);
       stage.replaceChildren(view);
       dialog.showModal();
       closeButton.focus();
-      setActualSize(false);
-      sizeButton.hidden =
-        view.getBoundingClientRect().width >=
-        Number(view.getAttribute('width'));
+      setEnlarged(true);
+      const enlargedWidth = view.getBoundingClientRect().width;
+      setEnlarged(false);
+      sizeButton.hidden = view.getBoundingClientRect().width >= enlargedWidth;
     };
 
     const createTrigger = () => {
