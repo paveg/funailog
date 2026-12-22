@@ -37,7 +37,7 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
             <li class={item.depth === 3 ? 'pl-3' : undefined}>
               <a
                 href={`#${item.slug}`}
-                class="toc-link text-muted-foreground hover:text-foreground block truncate border-l-2 border-transparent py-1 pl-3 transition-all duration-150"
+                class="toc-link text-muted-foreground hover:text-foreground block border-l-2 border-transparent py-2 pl-3 transition-all duration-150"
               >
                 {item.text}
               </a>
@@ -55,7 +55,7 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
             <li class={item.depth === 3 ? 'pl-3' : undefined}>
               <a
                 href={`#${item.slug}`}
-                class="toc-link text-muted-foreground hover:text-foreground block truncate border-l-2 border-transparent py-1 pl-3 transition-all duration-150"
+                class="toc-link text-muted-foreground hover:text-foreground block border-l-2 border-transparent py-1 pl-3 transition-all duration-150"
               >
                 {item.text}
               </a>
@@ -96,7 +96,7 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
           e.preventDefault();
           const target = document.getElementById(id);
           if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            target.scrollIntoView();
             history.replaceState(null, '', `#${id}`);
           }
         });
@@ -111,22 +111,14 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
           if (entry.isIntersecting) {
             allLinks.forEach(({ links }) =>
               links.forEach((link) => {
-                link.classList.remove(
-                  'text-foreground',
-                  'font-medium',
-                  'border-foreground',
-                );
+                link.classList.remove('text-foreground', 'border-foreground');
                 link.classList.add('border-transparent');
               }),
             );
             const active = allLinks.find((item) => item.el === entry.target);
             if (active) {
               active.links.forEach((link) => {
-                link.classList.add(
-                  'text-foreground',
-                  'font-medium',
-                  'border-foreground',
-                );
+                link.classList.add('text-foreground', 'border-foreground');
                 link.classList.remove('border-transparent');
               });
             }

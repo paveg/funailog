@@ -1,0 +1,160 @@
+---
+/**
+ * Opens an article image or mermaid diagram in a full-screen
+ * dialog. It starts fitted to the screen and toggles to a larger size,
+ * which scrolls. Without JavaScript the images stay plain images.
+ */
+import { defaultLang } from '@/i18n/ui';
+import { useTranslations } from '@/i18n/utils';
+
+const t = useTranslations(defaultLang);
+---
+
+<dialog
+  id="image-zoom"
+  class="image-zoom"
+  aria-label={t('zoom.title')}
+  data-diagram-label={t('zoom.diagram')}
+>
+  <div class="image-zoom-stage" role="group" aria-label={t('zoom.title')}></div>
+  <div class="image-zoom-bar">
+    <button
+      type="button"
+      class="image-zoom-size"
+      aria-pressed="false"
+      aria-label={t('zoom.enlarge')}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m21 21-5-5M8 11h6"></path>
+        <path class="image-zoom-plus" d="M11 8v6"></path>
+      </svg>
+    </button>
+    <button type="button" class="image-zoom-close" aria-label={t('zoom.close')}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 6 6 18M6 6l12 12"></path>
+      </svg>
+    </button>
+  </div>
+</dialog>
+
+<script>
+  type View = HTMLImageElement | SVGSVGElement;
+
+  const dialog = document.querySelector<HTMLDialogElement>('#image-zoom');
+  const stage = dialog?.querySelector<HTMLElement>('.image-zoom-stage');
+  const sizeButton =
+    dialog?.querySelector<HTMLButtonElement>('.image-zoom-size');
+  const closeButton =
+    dialog?.querySelector<HTMLButtonElement>('.image-zoom-close');
+
+  const imageView = (image: HTMLImageElement): View => {
+    // Astro lists the srcset narrowest first, so the last one is the widest.
+    const [src, width = ''] = image.srcset.split(', ').at(-1)?.split(' ') ?? [];
+    // Read the attributes, because naturalWidth is 0 until the image loads.
+    const ratio =
+      Number(image.getAttribute('width')) /
+      Number(image.getAttribute('height'));
+    const view = new Image(parseInt(width, 10) || image.naturalWidth);
+    view.height = Math.round(view.width / ratio);
+    view.style.setProperty('--ratio', String(ratio));
+    view.alt = image.alt;
+    // Show the inline image until the wide one has loaded.
+    view.style.backgroundImage = `url("${image.currentSrc}")`;
+    view.onload = () => {
+      view.style.backgroundImage = '';
+    };
+    view.src = src || image.src;
+    return view;
+  };
+
+  const diagramView = (svg: SVGSVGElement): View => {
+    const view = svg.cloneNode(true) as SVGSVGElement;
+    const { width, height } = svg.viewBox.baseVal;
+    view.setAttribute('width', String(width));
+    view.setAttribute('height', String(height));
+    view.style.maxWidth = '';
+    view.style.setProperty('--ratio', String(width / height));
+    return view;
+  };
+
+  if (dialog && stage && sizeButton && closeButton) {
+    // An enlarged image scrolls, so the keyboard must reach it (WCAG 2.1.1).
+    stage.tabIndex = 0;
+
+    // x and y are the point to centre, as fractions of the image.
+    const setEnlarged = (enlarged: boolean, x = 0.5, y = 0.5) => {
+      stage.classList.toggle('is-enlarged', enlarged);
+      sizeButton.setAttribute('aria-pressed', String(enlarged));
+      stage.scrollTo({
+        left: x * stage.scrollWidth - stage.clientWidth / 2,
+        top: y * stage.scrollHeight - stage.clientHeight / 2,
+        behavior: 'instant',
+      });
+    };
+    const toggle = (x?: number, y?: number) =>
+      setEnlarged(!stage.classList.contains('is-enlarged'), x, y);
+
+    const open = (view: View) => {
+      view.addEventListener('click', (event) => {
+        if (sizeButton.hidden) {
+          dialog.close();
+          return;
+        }
+        const { clientX, clientY } = event as MouseEvent;
+        const box = view.getBoundingClientRect();
+        toggle(
+          (clientX - box.left) / box.width,
+          (clientY - box.top) / box.height,
+        );
+      });
+      stage.replaceChildren(view);
+      dialog.showModal();
+      closeButton.focus();
+      setEnlarged(true);
+      const enlargedWidth = view.getBoundingClientRect().width;
+      setEnlarged(false);
+      sizeButton.hidden = view.getBoundingClientRect().width >= enlargedWidth;
+    };
+
+    const createTrigger = () => {
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'image-zoom-trigger';
+      trigger.setAttribute('aria-haspopup', 'dialog');
+      return trigger;
+    };
+
+    document
+      .querySelectorAll<HTMLImageElement>('article img[data-zoomable]')
+      .forEach((image) => {
+        if (!image.alt || image.closest('a')) return;
+        const trigger = createTrigger();
+        image.replaceWith(trigger);
+        trigger.append(image);
+        trigger.addEventListener('click', () => open(imageView(image)));
+      });
+
+    // Mermaid redraws the <pre>, so its button lies over it instead of around it.
+    document
+      .querySelectorAll<HTMLElement>('article pre.mermaid')
+      .forEach((diagram) => {
+        const frame = document.createElement('div');
+        frame.className = 'image-zoom-diagram';
+        const trigger = createTrigger();
+        trigger.setAttribute('aria-label', dialog.dataset.diagramLabel ?? '');
+        diagram.replaceWith(frame);
+        frame.append(diagram, trigger);
+        trigger.addEventListener('click', () => {
+          const svg = diagram.querySelector('svg');
+          if (svg) open(diagramView(svg));
+        });
+      });
+
+    sizeButton.addEventListener('click', () => toggle());
+    stage.addEventListener('click', (event) => {
+      if (event.target === stage) dialog.close();
+    });
+    closeButton.addEventListener('click', () => dialog.close());
+  }
+</script>

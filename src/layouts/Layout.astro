@@ -96,7 +96,7 @@ if (!meta) {
     />
     <meta
       name="theme-color"
-      content="#0a0a0a"
+      content="#141414"
       media="(prefers-color-scheme: dark)"
     />
     <meta name="generator" content={Astro.generator} />
@@ -180,7 +180,7 @@ if (!meta) {
     >
       {tLayout('a11y.skipToContent')}
     </a>
-    <Header />
+    <Header wide={wide} />
     <div
       class:list={[
         'mx-auto space-y-4 px-(--gutter) py-5',

@@ -44,6 +44,11 @@ export const ui = {
     'a11y.scrollToTop': 'ページ上部へ戻る',
     'a11y.readingProgress': '読了率',
     'a11y.externalLink': '外部リンク',
+    // Image zoom
+    'zoom.title': '画像の拡大表示',
+    'zoom.diagram': '図を拡大表示',
+    'zoom.enlarge': 'さらに拡大',
+    'zoom.close': '閉じる',
     // TOC
     'toc.title': '目次',
     'toc.ariaLabel': '目次',
@@ -106,6 +111,11 @@ export const ui = {
     'a11y.scrollToTop': 'Scroll to top',
     'a11y.readingProgress': 'Reading progress',
     'a11y.externalLink': 'external link',
+    // Image zoom
+    'zoom.title': 'Enlarged image',
+    'zoom.diagram': 'Enlarge diagram',
+    'zoom.enlarge': 'Zoom in',
+    'zoom.close': 'Close',
     // TOC
     'toc.title': 'Contents',
     'toc.ariaLabel': 'Table of contents',
