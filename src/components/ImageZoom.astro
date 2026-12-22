@@ -1,6 +1,6 @@
 ---
 /**
- * ImageZoom — opens an article image or mermaid diagram in a full-screen
+ * Opens an article image or mermaid diagram in a full-screen
  * dialog. It starts fitted to the screen and toggles to a larger size,
  * which scrolls. Without JavaScript the images stay plain images.
  */
@@ -51,7 +51,7 @@ const t = useTranslations(defaultLang);
   const imageView = (image: HTMLImageElement): View => {
     // Astro lists the srcset narrowest first, so the last one is the widest.
     const [src, width = ''] = image.srcset.split(', ').at(-1)?.split(' ') ?? [];
-    // The attributes hold the ratio before the inline image has loaded.
+    // Read the attributes, because naturalWidth is 0 until the image loads.
     const ratio =
       Number(image.getAttribute('width')) /
       Number(image.getAttribute('height'));
@@ -59,7 +59,7 @@ const t = useTranslations(defaultLang);
     view.height = Math.round(view.width / ratio);
     view.style.setProperty('--ratio', String(ratio));
     view.alt = image.alt;
-    // The inline image stands in until the wide one has loaded.
+    // Show the inline image until the wide one has loaded.
     view.style.backgroundImage = `url("${image.currentSrc}")`;
     view.onload = () => {
       view.style.backgroundImage = '';

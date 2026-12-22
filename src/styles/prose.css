@@ -389,7 +389,7 @@
         text-align: end;
         font-variant-numeric: tabular-nums;
 
-        /* A number that names the row starts at the edge like any row name. */
+        /* The first column names the row, so align its numbers like text. */
         &:first-child {
           text-align: start;
         }
@@ -486,7 +486,7 @@
       /* Images and figures */
       & img {
         @apply mx-auto my-5 rounded-md;
-        /* Image.astro sets --ratio; a tall photo stays within one screen. */
+        /* Image.astro sets --ratio; this limits a tall photo to 80% of the screen height. */
         max-width: min(100%, 80svh * var(--ratio, 999));
       }
 
@@ -509,7 +509,7 @@
           @apply absolute inset-0 my-0;
         }
 
-        /* Nothing to enlarge until mermaid has drawn the diagram. */
+        /* Hide the button until mermaid has drawn the diagram. */
         &:not(:has(svg)) .image-zoom-trigger {
           display: none;
         }
@@ -552,7 +552,7 @@ html:has(.image-zoom[open]) {
 
   & > :is(img, svg) {
     @apply m-auto h-auto cursor-zoom-in rounded-md bg-cover;
-    /* A height limit alone would stretch it, since its width is definite. */
+    /* max-height would stretch the image, because its width is fixed. */
     max-width: min(100%, (100dvh - 2rem) * var(--ratio));
   }
 
