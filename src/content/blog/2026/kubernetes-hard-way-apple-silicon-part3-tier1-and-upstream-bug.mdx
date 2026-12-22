@@ -1,6 +1,6 @@
 ---
-title: 'Apple Silicon Mac で Kubernetes The Hard Way 2026年版 - Tier 1深堀り編 + 公式の隠れたバグ G25'
-heading: 'K8s Hard Way: 深堀り編'
+title: 'Apple Silicon Mac で Kubernetes The Hard Way｜深掘り編'
+heading: 'K8s Hard Way: 深掘り編'
 description: 'シリーズ Part 3。完走したクラスターで etcd backup/restore (Tier 1 B) と CoreDNS 手動 deploy (Tier 1 A) を行う。CoreDNS が READY 0/1で停滞した原因は Hard Way 2024公式テンプレート2ファイル間の Service CIDR 不整合 (G25) という、上流バグだった。lima 関係なく踏む。'
 published: 2026-04-30
 tags:
@@ -16,7 +16,7 @@ seriesOrder: 3
 
 ## はじめに
 
-[Part 1](/blog/2026/kubernetes-hard-way-apple-silicon-part1-environment) で環境構築、[Part 2](/blog/2026/kubernetes-hard-way-apple-silicon-part2-bootstrap) で Hard Way Chapter 1-12完走まで来ました。Part 3は完走後の**深堀り** です。テーマは3つ:
+[Part 1](/blog/2026/kubernetes-hard-way-apple-silicon-part1-environment) で環境構築、[Part 2](/blog/2026/kubernetes-hard-way-apple-silicon-part2-bootstrap) で Hard Way Chapter 1-12完走まで来ました。Part 3は完走後の**深掘り** です。テーマは3つ:
 
 - Tier 1 B: etcd backup/restore (動いてる K8s クラスターの etcd を入れ替えても state が生き残るか)
 - Tier 1 A: CoreDNS 手動 deploy (Hard Way には CoreDNS が無いので、kubeadm が裏でやっている工程を素手で経験する)

@@ -12,8 +12,10 @@ messages name the fix.
   page with only the title and date (not in the sitemap, lists or RSS), so it can be registered
   on an event calendar early.
 - `ai` says how much AI did; the intro's last sentence says what for.
-- `title` (the `<title>`) leads with the search terms; details go in `description`. `heading` (the
-  on-page H1) keeps the key term of `title`.
+- `title` (the `<title>`, OG card and share text) is one plain phrase that says what the post is
+  about to someone who knows none of the products, with its search term near the front. At most one
+  `｜`; product lists and details go in `description`. `heading` (the on-page H1) keeps the key term
+  of `title`.
 - `series` must match the other parts letter for letter, or the series links break.
 - A new `topic` goes in `src/lib/topics.ts` first, then `bun run emoji:add`. A new `category`
   goes in `CATEGORIES` in `src/config/site.ts`.
