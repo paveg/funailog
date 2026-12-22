@@ -16,6 +16,8 @@ const t = useTranslations(defaultLang);
 const isInternal = props.href.startsWith('/');
 const isAnchor = props.href.startsWith('#');
 const linkClass = linkStyles.base;
+// set:html, because whitespace around a <slot /> would be underlined too.
+const label = await Astro.slots.render('default');
 ---
 
 {
@@ -24,21 +26,14 @@ const linkClass = linkStyles.base;
       <slot />
     </LinkCard>
   ) : isAnchor || isInternal ? (
-    <a {...props} class={linkClass}>
-      <slot />
-    </a>
+    <a {...props} class={linkClass} set:html={label} />
   ) : (
     <a
       {...props}
       target="_blank"
       rel="noopener noreferrer"
       class={cn(linkClass, 'external-link')}
-    >
-      <slot />
-      <span class="external-mark" aria-hidden="true">
-        ↗
-      </span>
-      <span class="sr-only">（{t('a11y.externalLink')}）</span>
-    </a>
+      set:html={`${label}<span class="external-mark" aria-hidden="true">↗</span><span class="sr-only">（${t('a11y.externalLink')}）</span>`}
+    />
   )
 }

@@ -2,6 +2,7 @@
 import { Image as AstroImage } from 'astro:assets';
 
 const { src, alt, loading = 'lazy', fetchpriority, ...props } = Astro.props;
+const size = typeof src === 'string' ? props : src;
 const imageProps = {
   src,
   alt,
@@ -10,7 +11,9 @@ const imageProps = {
     ? { inferSize: true }
     : {}),
   widths: [576, 768, 992, 1200, 1400, 1600],
-  sizes: '(min-width: 1200px) 720px, (min-width: 780px) calc(100vw - 32px)',
+  // The article column: 64rem at most, minus the gutter on both sides.
+  sizes:
+    '(min-width: 1024px) 960px, (min-width: 768px) calc(100vw - 64px), calc(100vw - 40px)',
   ...props,
 };
 ---
@@ -19,5 +22,9 @@ const imageProps = {
   loading={loading}
   fetchpriority={fetchpriority}
   class="rounded"
+  data-zoomable
+  style={size.width && size.height
+    ? `--ratio: ${size.width / size.height}`
+    : undefined}
   {...imageProps}
 />

@@ -8,12 +8,17 @@
   body {
     article {
       /* prose with responsive font size */
-      @apply prose dark:prose-invert max-w-none flex-grow break-words;
-      @apply text-base;
+      @apply prose max-w-none flex-grow break-words;
+      font-size: var(--text-body);
       --tw-prose-body: var(--foreground);
+      --tw-prose-headings: var(--foreground);
+      --tw-prose-bold: var(--foreground);
+      --tw-prose-code: var(--foreground);
+      --tw-prose-kbd: var(--foreground);
+      --tw-prose-hr: var(--border);
       --tw-prose-bullets: var(--muted-foreground);
       --tw-prose-counters: var(--muted-foreground);
-      line-height: 1.8;
+      line-height: var(--leading-body);
 
       /* Let JA punctuation hang at line end for cleaner right edges
        (Safari only) and opt into browser's default JA spacing trim */
@@ -52,7 +57,7 @@
       }
 
       & li {
-        @apply my-2 leading-relaxed;
+        @apply my-2;
 
         @media (min-width: 48rem) {
           text-wrap: pretty;
@@ -85,18 +90,18 @@
         letter-spacing: -0.01em;
       }
       & h2 {
-        @apply font-heading text-foreground mt-8 mb-3;
-        @apply text-lg md:text-xl;
+        @apply font-heading text-foreground mt-12 mb-4;
+        font-size: var(--text-h2);
         font-weight: 600;
       }
       & h3 {
-        @apply font-heading text-foreground mt-6 mb-2;
-        @apply text-base md:text-lg;
+        @apply font-heading text-foreground mt-8 mb-3;
+        font-size: var(--text-h3);
         font-weight: 600;
       }
       & h4 {
-        @apply font-heading text-foreground mt-5 mb-2;
-        @apply text-sm md:text-base;
+        @apply font-heading text-foreground mt-6 mb-2;
+        font-size: var(--text-body);
         font-weight: 600;
       }
       & h5 {
@@ -114,6 +119,10 @@
       h4,
       h5,
       h6 {
+        /* `a:not(...)` below is as specific, so this needs the extra :has(). */
+        a:not(.not-prose *):has(> span.heading-link-icon) {
+          text-decoration: none;
+        }
         @media (hover: none) {
           a:has(> span.heading-link-icon) {
             display: none;
@@ -135,7 +144,7 @@
           }
         }
       }
-      & a:not(.not-prose *) {
+      & a:not(.not-prose *, .link-card) {
         @apply text-link underline underline-offset-3 transition-[color,text-decoration-color];
         /* Fallback for browsers without color-mix() (Safari < 16.2) */
         text-decoration-color: var(--color-link);
@@ -291,11 +300,19 @@
 
       & sup {
         font-size: var(--text-caption);
+
+        /* A word joiner on each side keeps the button off a line start and the
+           punctuation after it from wrapping alone. */
+        &::before,
+        &::after {
+          content: '\2060';
+        }
       }
 
       & .footnote-ref {
         min-width: 24px;
         min-height: 24px;
+        margin-inline: -0.3em;
         padding: 0 0.2em;
         color: var(--link);
         font-size: var(--text-caption);
@@ -371,6 +388,11 @@
       & .num {
         text-align: end;
         font-variant-numeric: tabular-nums;
+
+        /* A number that names the row starts at the edge like any row name. */
+        &:first-child {
+          text-align: start;
+        }
       }
 
       & small {
@@ -463,7 +485,34 @@
 
       /* Images and figures */
       & img {
-        @apply my-5 rounded-md;
+        @apply mx-auto my-5 rounded-md;
+        /* Image.astro sets --ratio; a tall photo stays within one screen. */
+        max-width: min(100%, 80svh * var(--ratio, 999));
+      }
+
+      & .image-zoom-trigger {
+        @apply my-5 block w-full cursor-zoom-in rounded-md;
+
+        & img {
+          @apply my-0;
+        }
+      }
+
+      & .image-zoom-diagram {
+        @apply relative my-6;
+
+        & pre {
+          @apply my-0;
+        }
+
+        & .image-zoom-trigger {
+          @apply absolute inset-0 my-0;
+        }
+
+        /* Nothing to enlarge until mermaid has drawn the diagram. */
+        &:not(:has(svg)) .image-zoom-trigger {
+          display: none;
+        }
       }
 
       /* YouTube embed (astro-embed lite-youtube) */
@@ -489,5 +538,45 @@
         }
       }
     }
+  }
+}
+
+.image-zoom {
+  @apply bg-background text-foreground m-0 h-dvh max-h-none w-screen max-w-none;
+}
+html:has(.image-zoom[open]) {
+  overflow: hidden;
+}
+.image-zoom-stage {
+  @apply flex h-full overflow-auto overscroll-contain p-4;
+
+  & > :is(img, svg) {
+    @apply m-auto h-auto cursor-zoom-in rounded-md bg-cover;
+    /* A height limit alone would stretch it, since its width is definite. */
+    max-width: min(100%, (100dvh - 2rem) * var(--ratio));
+  }
+
+  &.is-actual > :is(img, svg) {
+    @apply max-w-none shrink-0 cursor-zoom-out;
+  }
+}
+.image-zoom-bar {
+  @apply absolute top-2 right-2 flex gap-2;
+
+  & button {
+    @apply border-input bg-background flex size-(--target) cursor-pointer items-center justify-center rounded-full border;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  & svg {
+    @apply size-5 fill-none stroke-current stroke-2;
+    stroke-linecap: round;
+  }
+
+  & [aria-pressed='true'] .image-zoom-plus {
+    display: none;
   }
 }

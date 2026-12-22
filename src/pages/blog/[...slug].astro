@@ -15,6 +15,7 @@ import ReadingProgress from '@/components/article/ReadingProgress.astro';
 import RelatedArticles from '@/components/article/RelatedArticles.astro';
 import SeriesNav from '@/components/article/SeriesNav.astro';
 import Figure from '@/components/Figure.astro';
+import ImageZoom from '@/components/ImageZoom.astro';
 import Link from '@/components/Link.astro';
 import Image from '@/components/markdown/Image.astro';
 import ScrollToTop from '@/components/ScrollToTop.astro';
@@ -201,6 +202,7 @@ const relatedPosts = getRelatedPosts(post, publishedPosts, 3, seriesNeighbours);
     )
   }
   {!scheduled && <ScrollToTop />}
+  {!scheduled && <ImageZoom />}
   <script is:inline slot="page-scripts">
     (function () {
       document
