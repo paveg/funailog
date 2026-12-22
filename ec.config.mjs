@@ -1,4 +1,9 @@
-import { defineEcConfig } from 'astro-expressive-code';
+import { defineEcConfig, pluginFramesTexts } from 'astro-expressive-code';
+
+pluginFramesTexts.overrideTexts(undefined, {
+  copyButtonTooltip: 'コードをコピー',
+  copyButtonCopied: 'コピーしました',
+});
 
 export default defineEcConfig({
   themes: ['github-light', 'github-dark'],
@@ -12,7 +17,8 @@ export default defineEcConfig({
     codeFontSize: '0.875rem',
     borderRadius: '0.5rem',
     frames: {
-      tooltipSuccessBackground: 'var(--accent)',
+      tooltipSuccessBackground: 'var(--foreground)',
+      tooltipSuccessForeground: 'var(--background)',
       frameBoxShadowCssValue: 'none',
       inlineButtonBorder: 'transparent',
       inlineButtonBackgroundIdleOpacity: '0',

@@ -117,9 +117,22 @@
   @apply brightness-75;
 }
 
+/* A 2rem button inside a tap area that stays --target wide. */
 :root .expressive-code .copy button {
+  --tap-inset: calc((var(--target) - 2rem) / 2);
   width: var(--target);
   height: var(--target);
+  margin: calc(-1 * var(--tap-inset));
+  padding: var(--tap-inset);
+  background-clip: content-box;
+
+  & div {
+    inset: var(--tap-inset);
+  }
+
+  &::after {
+    margin: calc(var(--tap-inset) + 0.5rem);
+  }
 }
 
 .affiliate-card {
