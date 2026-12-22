@@ -29,5 +29,6 @@
     }
   },
   "logpush": true,
+  "preview_urls": true,
   "previews": {}
 }
