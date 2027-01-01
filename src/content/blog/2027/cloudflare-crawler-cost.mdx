@@ -1,0 +1,134 @@
+---
+title: 'クローラーで Cloudflare の請求が跳ねる前に、費用を見直した'
+heading: 'Cloudflare の請求急増を防ぐ'
+description: 'クローラーに巡回されても Cloudflare の請求が跳ねないように、公開ページの費用を見直しました。Workers、D1、KV の単価から1日$20になる量を計算し、静的配信への切り替え、D1 のインデックス、回数制限、支出上限で費用を抑える方法をまとめました。'
+published: 2027-01-05
+ai: drafted
+isPublished: true
+category: programming
+topic: infra
+tags:
+  - Cloudflare
+  - Cloudflare Workers
+  - 個人開発
+---
+
+import Image from '@/components/markdown/Image.astro';
+import costPathFigure from '../../../assets/blog/2027/cloudflare-crawler-cost-path.svg';
+
+## はじめに
+
+個人開発のサイトがクローラーに巡回されても Cloudflare の請求が跳ねないように、公開ページの費用を見直しました。まだ跳ねてはいません（予防です）。
+
+以前、[Cloudflare と Expo で筋トレアプリを作った記事](/blog/2025/modern-edge-tech-stack/)に「Requests 単位の課金は非常に安価」と書きました。単価が安いのは本当です。ただ、回数と1回あたりの処理量に上限がなければ、請求額にも上限がありません。
+
+AI（Claude）には、プルリクエストからの抜粋、D1 の計測、下書きを任せています。
+
+### 想定読者
+
+Cloudflare Workers の有料プランで、ログインなしで見られるページや API を公開している人です。
+
+## 1日$20になる量
+
+どれくらいのアクセスで請求が跳ねるのかを知るために、1日$20に届く量を計算しました。有料プランに含まれる分を使い切ったあとの単価で計算しています。
+
+| 課金対象            |             単価 | 1日$20になる量 | 1秒あたり |
+| :------------------ | ---------------: | -------------: | --------: |
+| Worker のリクエスト |  $0.30 / 100万回 |    約6,667万回 |   約772回 |
+| D1 の読み取り       | $0.001 / 100万行 |        200億行 |  約23万行 |
+| D1 の書き込み       |  $1.00 / 100万行 |      2,000万行 |   約231行 |
+| KV の読み取り       |  $0.50 / 100万回 |      4,000万回 |   約463回 |
+| KV の書き込み       |  $5.00 / 100万回 |        400万回 |    約46回 |
+
+単価は[公式の料金表](https://developers.cloudflare.com/workers/platform/pricing/)で2027年1月2日に確認したものです。
+
+Worker のリクエストだけで$20に届くには、毎秒772回のアクセスが要ります。一方、D1 の課金対象は返した行数ではなく、読み取った行数です。10万行のテーブルを毎回すべて読むクエリなら、**毎秒2.3回のアクセスで1日$20**に届きます。攻撃と呼ぶほどの量ではありません。
+
+<Image
+  src={costPathFigure}
+  alt="クローラーのリクエストが静的アセットで返れば無料で、Worker に届くとリクエスト、D1 の読み取り、KV の書き込みに課金される図"
+/>
+
+## 1回あたりの費用を下げる
+
+回数制限より先に、1回あたりの費用を下げます。IP アドレスごとの制限は、相手が IP を増やせばその数だけ通るからです。
+
+### Worker を起動せずに返す
+
+エンジンの仕組みを3Dで見せる [enginebay](https://github.com/paveg/enginebay) は、全ページをビルド時に HTML にしていました。ところが `run_worker_first` が `["/**"]` になっていて、ページも画像も404も、すべて Worker を通っていました。しかも Worker は、ビルド済みの HTML を使わずに毎回 React で描画していました。
+
+[静的アセットへのリクエストは無料で、回数の制限もありません](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)。そこで Worker のスクリプトをなくし、ビルド結果だけを配信するようにしました（[プルリクエスト](https://github.com/paveg/enginebay/pull/55)）。
+
+```jsonc title="deploy/wrangler.jsonc"
+{
+  "name": "enginebay",
+  "compatibility_date": "2026-03-24",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": { "directory": "../dist/client", "not_found_handling": "404-page" },
+}
+```
+
+`main` がないので、動かすスクリプトがありません。ミドルウェアで付けていたセキュリティヘッダーは `_headers` に移し、動的に返していた `robots.txt` と `sitemap.xml` はビルド時に書き出すようにしました。
+
+| 経路                    | 変更前の CPU 時間（ローカルで計測） | Worker の起動（変更前 → 変更後） |
+| :---------------------- | ----------------------------------: | :------------------------------- |
+| `/engines/*`            |                              7.9 ms | 1回 → 0回                        |
+| `/`                     |                              3.7 ms | 1回 → 0回                        |
+| 存在しない URL          |                              3.1 ms | 1回 → 0回                        |
+| JS、CSS、画像、フォント |                              2.5 ms | 1回 → 0回                        |
+
+変更後の0回は、デプロイ前の確認（`wrangler deploy --dry-run`）でスクリプトが含まれないことから判断しました。
+
+設定に `main` か `run_worker_first` が戻ったら失敗するテストも足しています。フレームワークが設定を生成する構成では、知らないうちに戻っていても気づけません。
+
+### D1 の読み取り行数を減らす
+
+クエリやインデックスの有無でどれだけ変わるか、10万行のテーブルを作ってローカルの D1（Miniflare 4）で `meta.rows_read` を測りました。
+
+| クエリ                                         | 返した行 | 読んだ行 |
+| :--------------------------------------------- | -------: | -------: |
+| `slug` で1件取得、該当なし（インデックスなし） |        0 |  100,000 |
+| `slug` で1件取得、該当なし（インデックスあり） |        0 |        0 |
+| `slug` で1件取得、該当あり（インデックスあり） |        1 |        1 |
+| `COUNT(*)`                                     |        1 |  100,000 |
+| `LIKE '%…%'` と `LIMIT 20`、該当なし           |        0 |  100,000 |
+| `LIMIT 20 OFFSET 90000`                        |       20 |   90,020 |
+| `WHERE id > 90000` と `LIMIT 20`               |       20 |       20 |
+
+見落としやすいのは該当なしの場合です。クローラーは存在しない URL にも来ます。インデックスがないと、何も返さない404のために全件を読みます。
+
+`LIMIT` も当てになりません。同じ `LIKE` でも、該当が多い語なら20件見つかったところで止まります。手元でよくある語を試しているうちは、全件読み取りに気づけないわけです。
+
+### ログインなしでは書き込まない
+
+KV の書き込みは100万回で$5.00と、読み取りの10倍です。自分のコードで書き込んでいなくても、セッションや OAuth、回数制限のライブラリが書き込んでいることがあります。
+
+公開の `GET` では何も書き込まないことにしました。回数制限のカウンターも KV には置かず、[Rate Limiting バインディング](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)を使います。
+
+## Worker の手前で止める
+
+Worker の中で断っても、リクエストの料金はかかります。止めるなら手前です。
+
+独自ドメインなら [WAF のレート制限ルール](https://developers.cloudflare.com/waf/rate-limiting-rules/)を置けます。ただし、自分のゾーンのルールは `workers.dev` には効きません。独自ドメインで配信しているなら、`workers_dev` と `preview_urls` を `false` にして抜け道をふさぎます。enginebay は `workers.dev` で配信しているので WAF のレート制限は使えず、静的配信だけで守っています。
+
+`robots.txt` で断る方法もありますが、従うかどうかは相手次第です。
+
+## 上限と通知
+
+ここまでやっても、見落としは残ります。Cloudflare 側の歯止めは2つあります。
+
+| 仕組み                                                                                                | 対象                              | 止まるか                   |
+| :---------------------------------------------------------------------------------------------------- | :-------------------------------- | :------------------------- |
+| [支出上限](https://developers.cloudflare.com/workers/platform/spend-management/)                      | 全 Worker のリクエストと CPU 時間 | 止まる                     |
+| [予算アラート](https://developers.cloudflare.com/changelog/post/2026-06-15-budget-alerts-default-on/) | アカウント全体の従量課金          | 止まらない（メールが届く） |
+
+Workers の支出上限は D1、KV、R2 には効きません。また、上限に達するとアカウント内の Worker がすべて止まります。僕は月$20で設定しました。
+
+予算アラートは、対象の従量課金アカウントなら$10で自動的に有効になります。ただし請求期間の累計で判定するので、1日単位の急増を知るには、前日の使用量を GraphQL Analytics API で取得して確認します。取得に使うクエリは、次に挙げるスキルに載せています。
+
+## 最後に
+
+見直しで確認した項目は、[ルール](https://github.com/paveg/dotfiles/blob/main/home/.claude/rules/cloudflare-cost.md)と[スキル](https://github.com/paveg/dotfiles/tree/main/home/agents/skills/cloudflare-cost)にして、エージェントが Cloudflare の設定を触るときに読ませています。公開 URL は休みなく巡回される前提で、1リクエストの費用から考えるようにしました。
+
+それでは、またね。

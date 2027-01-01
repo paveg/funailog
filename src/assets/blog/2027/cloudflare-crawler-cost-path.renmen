@@ -1,0 +1,13 @@
+title Worker を起動しなければ費用は増えない
+lead 公開ページへのリクエストで課金が発生する場所
+lane 送信元
+  bot クローラー | 公開 URL を巡回 @ext
+lane 配信
+  asset 静的アセット | 無料、回数無制限 @ok
+  worker Worker | 100万回 $0.30 @warn
+lane データ
+  d1 D1 | 読み取り100万行\n$0.001 [store] @warn
+  kv KV | 書き込み100万回\n$5.00 [store] @bad
+edge bot -> asset @ok
+edge bot -> worker @warn
+edge worker -> d1 kv @warn
